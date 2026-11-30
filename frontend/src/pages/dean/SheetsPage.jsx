@@ -8,7 +8,7 @@ import { useData } from "../../data/store.js";
 import { sheetDetails } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR, SHEET_STATUS } from "../../data/constants.js";
 import { semesterKey } from "../../utils/semester.js";
-import { fullName, toOptions } from "../../utils/format.js";
+import { toOptions } from "../../utils/format.js";
 
 export default function SheetsPage() {
   const navigate = useNavigate();
@@ -29,7 +29,7 @@ export default function SheetsPage() {
         (!departmentId || d.department.id === departmentId)
     )
     .map((d) => ({ id: d.sheet.id, ...d }))
-    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.code.localeCompare(b.subject.code));
+    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.name.localeCompare(b.subject.name, "hy"));
 
   return (
     <>
@@ -63,9 +63,9 @@ export default function SheetsPage() {
           onRowClick={(r) => navigate(`/sheets/${r.id}`)}
           columns={[
             { key: "group", label: "Խումբ", render: (r) => r.group.code },
-            { key: "subject", label: "Առարկա", render: (r) => `${r.subject.code} ${r.subject.name}` },
+            { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
             { key: "department", label: "Ամբիոն", render: (r) => r.department.name },
-            { key: "responsible", label: "Պատասխանատու", render: (r) => fullName(r.responsible) },
+            { key: "responsible", label: "Պատասխանատու", render: (r) => r.responsibleLabel },
             { key: "status", label: "Կարգավիճակ", render: (r) => <SheetStatusBadge status={r.sheet.status} /> },
           ]}
         />

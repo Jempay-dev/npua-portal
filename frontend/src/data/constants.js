@@ -50,10 +50,20 @@ export const GENDERS = {
   female: "Իգական",
 };
 
+// Staff account types (shown on the Օգտատերեր page).
+// Students have type "student"; their accounts are made on the Ուսանողներ page.
 export const USER_TYPES = {
   dean: "Դեկանատ",
   department: "Ամբիոն",
 };
+
+export const ROOM_STATUS = {
+  usable: { label: "Օգտագործելի", tone: "success" },
+  repair: { label: "Վերանորոգման մեջ", tone: "warning" },
+};
+
+// Shown instead of names when the whole ամբիոն is responsible for an exam.
+export const COMMISSION_LABEL = "Հանձնաժողով";
 
 // Permissions the դեկանատ can give to each account.
 export const PERMISSIONS = {

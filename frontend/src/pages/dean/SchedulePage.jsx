@@ -1,26 +1,32 @@
 import { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader.jsx";
+import Badge from "../../components/ui/Badge.jsx";
 import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
 import { DownloadIcon, WandIcon } from "../../components/ui/Icons.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { getData, newId, setValues, useData } from "../../data/store.js";
-import { byId, studentsOfGroup } from "../../data/queries.js";
+import { byId, examinersLabel, examsToSchedule } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
-import { findConflicts, generateSchedule } from "../../utils/scheduler.js";
+import { findConflicts, generateSchedule, roomFits } from "../../utils/scheduler.js";
 import { semesterKey, semesterLabel } from "../../utils/semester.js";
 import { formatDate, fullName } from "../../utils/format.js";
 import { downloadExcel } from "../../utils/exportExcel.js";
 
 const CURRENT = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 
+// Steps: settings → "Կազմել" (generate) → fix by hand → "Հաստատել և հրապարակել".
+// Only a published schedule is visible to ամբիոններ and students.
+
 export default function SchedulePage() {
   const data = useData();
-  const { settings, items, unplaced = [] } = data.schedule;
+  const { user } = useAuth();
+  const { settings, items, unplaced = [], published } = data.schedule;
   const [form, setForm] = useState({ ...settings, times: settings.times.join(", ") });
   const [groupId, setGroupId] = useState("");
   const [error, setError] = useState("");
 
-  const groupSize = (id) => studentsOfGroup(data, id).length;
-  const conflicts = findConflicts(items, data.rooms, settings, groupSize);
+  const conflicts = findConflicts(items, data.rooms, settings);
+  const conflictCount = Object.keys(conflicts).length;
   const visible = items.filter((i) => !groupId || i.groupId === groupId);
 
   const saveSchedule = (changes) => setValues({ schedule: { ...getData().schedule, ...changes } });
@@ -36,24 +42,31 @@ export default function SchedulePage() {
       return setError("Նշեք ճիշտ ժամանակահատված։");
     }
     if (newSettings.times.length === 0) return setError("Նշեք առնվազն մեկ ժամ (օր.՝ 10:00, 15:00)։");
-    if (items.length && !confirm("Ընթացիկ քննատախտակը կփոխարինվի նորով։ Շարունակե՞լ։")) return;
+    if (items.length && !confirm("Ընթացիկ քննատախտակը կփոխարինվի նորով և կհանվի հրապարակումից։ Շարունակե՞լ։")) return;
     setError("");
 
-    // Every final exam of the current semester (ստուգարքները չեն մտնում).
-    const exams = data.assignments
-      .filter((a) => a.semester === CURRENT && byId(data.subjects, a.subjectId).type === "exam")
-      .map((a) => ({ groupId: a.groupId, subjectId: a.subjectId, examinerId: a.responsibleId, size: groupSize(a.groupId) }));
-
-    const result = generateSchedule(exams, data.rooms, newSettings);
+    const result = generateSchedule(examsToSchedule(data, CURRENT), data.rooms, newSettings);
     saveSchedule({
       settings: newSettings,
       items: result.items.map((i) => ({ id: newId("ex"), ...i })),
       unplaced: result.unplaced,
+      published: false,
     });
   };
 
   const updateExam = (id, changes) =>
     saveSchedule({ items: getData().schedule.items.map((i) => (i.id === id ? { ...i, ...changes } : i)) });
+
+  const publish = () => {
+    if (conflictCount && !confirm(`Քննատախտակում կա ${conflictCount} խնդիր։ Միևնույն է հրապարակե՞լ։`)) return;
+    saveSchedule({ published: true, publishedAt: new Date().toISOString(), publishedBy: fullName(user) });
+  };
+
+  const unpublish = () => {
+    if (confirm("Հանե՞լ քննատախտակը հրապարակումից։ Ամբիոններն ու ուսանողներն այլևս չեն տեսնի այն։")) {
+      saveSchedule({ published: false });
+    }
+  };
 
   const exportToExcel = () => {
     downloadExcel(
@@ -65,7 +78,7 @@ export default function SchedulePage() {
         Օր: formatDate(i.date),
         Ժամ: i.time,
         Լսարան: byId(data.rooms, i.roomId)?.name,
-        Քննող: fullName(byId(data.users, i.examinerId)),
+        Քննող: examinersLabel(data, i),
       }))
     );
   };
@@ -111,7 +124,10 @@ export default function SchedulePage() {
             <WandIcon /> Կազմել քննատախտակը
           </button>
         </div>
-        <p className="hint-text">Շաբաթ և կիրակի օրերը բաց են թողնվում։ Խումբն օրական ունի առավելագույնը մեկ քննություն։</p>
+        <p className="hint-text">
+          Շաբաթ և կիրակի օրերը բաց են թողնվում։ Խումբն օրական ունի առավելագույնը մեկ քննություն։ Լսարանը ընտրվում է առարկայի
+          ամբիոնի կամ ընդհանուր լսարաններից։
+        </p>
         {error && <p className="notice notice--danger">{error}</p>}
       </section>
 
@@ -125,6 +141,31 @@ export default function SchedulePage() {
 
       {items.length > 0 && (
         <>
+          <section className="card publish-bar">
+            {published ? (
+              <>
+                <Badge tone="success">Հրապարակված</Badge>
+                <span className="muted">
+                  {data.schedule.publishedBy} · {formatDate(data.schedule.publishedAt?.slice(0, 10))} · տեսանելի է ամբիոններին և
+                  ուսանողներին
+                </span>
+                <button type="button" className="btn btn--ghost btn--sm" onClick={unpublish}>
+                  Հանել հրապարակումից
+                </button>
+              </>
+            ) : (
+              <>
+                <Badge tone="warning">Չհրապարակված</Badge>
+                <span className="muted">
+                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն դեկանատն է տեսնում
+                </span>
+                <button type="button" className="btn btn--primary btn--sm" onClick={publish}>
+                  Հաստատել և հրապարակել
+                </button>
+              </>
+            )}
+          </section>
+
           <FilterBar>
             <div className="filter-row">
               <SelectFilter
@@ -176,14 +217,17 @@ export default function SchedulePage() {
                       </td>
                       <td>
                         <select className="input input--sm" value={item.roomId} onChange={(e) => updateExam(item.id, { roomId: e.target.value })} aria-label="Լսարան">
-                          {data.rooms.map((r) => (
-                            <option key={r.id} value={r.id}>
-                              {r.name} ({r.capacity} տեղ)
-                            </option>
-                          ))}
+                          {/* Only rooms allowed for this exam (plus the current one, if it was set by hand) */}
+                          {data.rooms
+                            .filter((r) => roomFits(r, item) || r.id === item.roomId)
+                            .map((r) => (
+                              <option key={r.id} value={r.id}>
+                                {r.name} ({r.capacity} տեղ)
+                              </option>
+                            ))}
                         </select>
                       </td>
-                      <td className="nowrap">{fullName(byId(data.users, item.examinerId))}</td>
+                      <td>{examinersLabel(data, item)}</td>
                     </tr>
                   ))}
                 </tbody>

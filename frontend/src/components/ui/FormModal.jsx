@@ -5,7 +5,8 @@ import Modal from "./Modal.jsx";
  * A modal with a form built from a list of fields.
  *
  * fields: [{ name, label, type, options, required, full }]
- *   type: "text" | "email" | "number" | "date" | "select" | "checkboxes"
+ *   type: "text" | "email" | "number" | "date" | "select" | "checkboxes" | "yesno"
+ *   ("yesno" is an Այո / Ոչ choice that gives true / false)
  *   options (select / checkboxes): [{ value, label }]
  *   full: take the whole row instead of half
  *   hidden(values): return true to hide the field
@@ -13,7 +14,8 @@ import Modal from "./Modal.jsx";
 export default function FormModal({ title, fields, initialValues = {}, submitLabel = "Պահպանել", onSubmit, onClose }) {
   const [values, setValues] = useState(() => {
     const start = {};
-    for (const f of fields) start[f.name] = initialValues[f.name] ?? (f.type === "checkboxes" ? [] : "");
+    const empty = { checkboxes: [], yesno: false };
+    for (const f of fields) start[f.name] = initialValues[f.name] ?? empty[f.type] ?? "";
     return start;
   });
   const [error, setError] = useState("");
@@ -64,6 +66,15 @@ export default function FormModal({ title, fields, initialValues = {}, submitLab
 }
 
 function FieldInput({ field, value, onChange }) {
+  if (field.type === "yesno") {
+    return (
+      <select className="input" value={value ? "yes" : "no"} onChange={(e) => onChange(e.target.value === "yes")} aria-label={field.label}>
+        <option value="yes">Այո</option>
+        <option value="no">Ոչ</option>
+      </select>
+    );
+  }
+
   if (field.type === "select") {
     return (
       <select className="input" value={value} onChange={(e) => onChange(e.target.value)} aria-label={field.label}>

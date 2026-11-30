@@ -2,7 +2,7 @@ import { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
-import Modal from "../../components/ui/Modal.jsx";
+import ActivationCodeModal, { randomCode } from "../../components/ui/ActivationCodeModal.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
@@ -12,7 +12,7 @@ import { byId } from "../../data/queries.js";
 import { PERMISSIONS, POSITIONS, USER_TYPES } from "../../data/constants.js";
 import { fullName, matches, toOptions } from "../../utils/format.js";
 
-const randomCode = () => String(Math.floor(100000 + Math.random() * 900000));
+// Staff accounts only. Student accounts are created on the Ուսանողներ page.
 
 export default function UsersPage() {
   const data = useData();
@@ -26,6 +26,7 @@ export default function UsersPage() {
 
   const users = data.users.filter(
     (u) =>
+      u.type !== "student" &&
       (matches(fullName(u), search) || matches(u.email, search)) &&
       (!type || u.type === type) &&
       (!departmentId || u.departmentId === departmentId)
@@ -162,23 +163,7 @@ export default function UsersPage() {
         />
       )}
 
-      {codeFor && (
-        <Modal
-          title="Ակտիվացման կոդ"
-          onClose={() => setCodeFor(null)}
-          footer={
-            <button type="button" className="btn btn--primary" onClick={() => setCodeFor(null)}>
-              Լավ
-            </button>
-          }
-        >
-          <p>
-            Փոխանցեք այս կոդը <strong>{fullName(codeFor)}</strong>-ին ({codeFor.email})։ Նա այն կմուտքագրի «Ակտիվացրեք ձեր
-            հաշիվը» էջում և կստեղծի իր գաղտնաբառը։
-          </p>
-          <p className="activation-code">{codeFor.activationCode}</p>
-        </Modal>
-      )}
+      {codeFor && <ActivationCodeModal user={codeFor} onClose={() => setCodeFor(null)} />}
     </>
   );
 }

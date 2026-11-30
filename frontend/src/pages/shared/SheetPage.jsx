@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader.jsx";
+import Modal from "../../components/ui/Modal.jsx";
 import { SheetStatusBadge } from "../../components/ui/Badge.jsx";
+import { confirmPassword } from "../../api/auth.js";
 import { ArrowLeftIcon, PrintIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { updateItem, useData } from "../../data/store.js";
@@ -9,7 +11,7 @@ import { byId, sheetDetails } from "../../data/queries.js";
 import { SUBJECT_TYPES } from "../../data/constants.js";
 import { MAX, formatNumber, subjectResult } from "../../utils/grading.js";
 import { semesterLabel } from "../../utils/semester.js";
-import { fullName } from "../../utils/format.js";
+import { formatDate, fullName } from "../../utils/format.js";
 import { sheetAccess } from "../../utils/sheetRules.js";
 
 // Grade sheet (քննական տեղեկագիր / ведомость) of one group in one subject.
@@ -34,6 +36,7 @@ function SheetEditor({ details }) {
   const [rows, setRows] = useState(sheet.rows);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState(null); // { tone, text }
+  const [signing, setSigning] = useState(false); // password dialog open
 
   if (!access.canView) return <Navigate to="/" replace />;
 
@@ -63,6 +66,24 @@ function SheetEditor({ details }) {
     updateItem("sheets", sheet.id, { rows, status });
   };
 
+  // Main button: signing steps ask for the password first.
+  const nextStep = () => {
+    if (!access.nextStep.sign) return moveTo(access.nextStep.status);
+    if (problems.length) return setMessage({ tone: "danger", text: problems[0] });
+    setSigning(true);
+  };
+
+  const sign = () => {
+    const signature = { userId: auth.user.id, name: fullName(auth.user), at: new Date().toISOString() };
+    updateItem("sheets", sheet.id, { rows, status: "approved", signature });
+  };
+
+  const unsign = () => {
+    if (confirm("Չեղարկե՞լ ստորագրությունը։ Տեղեկագիրը կվերադառնա «Դեկանատում» վիճակին և կարող եք ուղղել այն։")) {
+      updateItem("sheets", sheet.id, { status: "dean_review", signature: null });
+    }
+  };
+
   return (
     <>
       <div className="no-print">
@@ -71,7 +92,7 @@ function SheetEditor({ details }) {
         </button>
         <PageHeader
           title={`Տեղեկագիր · ${group.code}`}
-          subtitle={`${subject.code} ${subject.name}`}
+          subtitle={subject.name}
           actions={
             <button type="button" className="btn btn--ghost" onClick={() => window.print()}>
               <PrintIcon /> Տպել / PDF
@@ -88,13 +109,13 @@ function SheetEditor({ details }) {
 
       <section className="card sheet-info">
         <Info label="Խումբ" value={group.code} />
-        <Info label="Առարկա" value={`${subject.code} ${subject.name}`} />
+        <Info label="Առարկա" value={subject.name} />
         <Info label="Տեսակ" value={`${SUBJECT_TYPES[subject.type]} · ${subject.credits} կրեդիտ`} />
         <Info label="Կիսամյակ" value={semesterLabel(assignment.semester)} />
         <Info label="Ամբիոն" value={department.name} />
         <Info label="Դասախոսություն" value={teacher(assignment.lecturerId)} />
         <Info label="Լաբ. / գործնական" value={teacher(assignment.labTeacherId)} />
-        <Info label="Պատասխանատու" value={teacher(assignment.responsibleId)} />
+        <Info label="Պատասխանատու" value={details.responsibleLabel} />
         <div className="no-print">
           <span className="info__label">Կարգավիճակ</span>
           <SheetStatusBadge status={sheet.status} />
@@ -172,16 +193,22 @@ function SheetEditor({ details }) {
         </p>
       </section>
 
+      {sheet.signature && <SignatureStamp signature={sheet.signature} />}
+
       {/* Signature lines, only on paper */}
       <div className="print-only signatures">
-        <p>Քննող՝ ____________________ {teacher(assignment.responsibleId)}</p>
+        <p>Քննող՝ ____________________ {details.responsibleLabel}</p>
         <p>Ամբիոնի վարիչ՝ ____________________</p>
-        <p>Դեկան՝ ____________________</p>
       </div>
 
       {message && <p className={`notice notice--${message.tone} no-print`}>{message.text}</p>}
 
       <div className="sheet-actions no-print">
+        {access.canUnsign && (
+          <button type="button" className="btn btn--ghost" onClick={unsign}>
+            Չեղարկել ստորագրությունը
+          </button>
+        )}
         {access.canEdit && (
           <button type="button" className="btn btn--ghost" onClick={save} disabled={!dirty}>
             Պահպանել
@@ -193,12 +220,77 @@ function SheetEditor({ details }) {
           </button>
         )}
         {access.nextStep && (
-          <button type="button" className="btn btn--primary" onClick={() => moveTo(access.nextStep.status)}>
+          <button type="button" className="btn btn--primary" onClick={nextStep}>
             {access.nextStep.label}
           </button>
         )}
       </div>
+
+      {signing && <SignDialog userId={auth.user.id} onSigned={sign} onClose={() => setSigning(false)} />}
     </>
+  );
+}
+
+/** The դեկանատ's electronic signature, shown on screen and on paper. */
+function SignatureStamp({ signature }) {
+  const at = new Date(signature.at);
+  return (
+    <div className="signature-stamp">
+      <p className="signature-stamp__title">Էլեկտրոնային ստորագրություն · ՀԱՊՀ Դեկանատ</p>
+      <p>
+        Ստորագրեց՝ <strong>{signature.name}</strong>
+      </p>
+      <p>
+        {formatDate(signature.at.slice(0, 10))}, {at.toLocaleTimeString("hy-AM", { hour: "2-digit", minute: "2-digit" })}
+      </p>
+    </div>
+  );
+}
+
+/** Asks for the password before the դեկանատ signature is put on the sheet. */
+function SignDialog({ userId, onSigned, onClose }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const submit = async (e) => {
+    e.preventDefault();
+    try {
+      await confirmPassword({ userId, password });
+      onSigned();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
+  return (
+    <Modal
+      title="Ստորագրել տեղեկագիրը"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn btn--ghost" onClick={onClose}>
+            Չեղարկել
+          </button>
+          <button type="submit" form="sign-form" className="btn btn--primary">
+            Ստորագրել և հաստատել
+          </button>
+        </>
+      }
+    >
+      <form id="sign-form" className="form-field" onSubmit={submit}>
+        <p className="muted">Տեղեկագիրը կստորագրվի դեկանատի էլեկտրոնային ստորագրությամբ։ Հաստատելու համար մուտքագրեք ձեր գաղտնաբառը։</p>
+        <input
+          className="input"
+          type="password"
+          autoFocus
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          aria-label="Գաղտնաբառ"
+          placeholder="Գաղտնաբառ"
+        />
+        {error && <p className="form-error">{error}</p>}
+      </form>
+    </Modal>
   );
 }
 

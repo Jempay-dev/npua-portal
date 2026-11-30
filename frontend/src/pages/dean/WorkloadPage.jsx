@@ -7,7 +7,7 @@ import { FilterBar, SelectFilter, SemesterFilter } from "../../components/ui/Fil
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { getData, newId, setValues, updateItem, useData } from "../../data/store.js";
-import { byId, sheetOfAssignment } from "../../data/queries.js";
+import { byId, courseOf, responsibleLabel, sheetOfAssignment } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR, SUBJECT_TYPES } from "../../data/constants.js";
 import { groupSemesterNo, semesterKey } from "../../utils/semester.js";
 import { fullName } from "../../utils/format.js";
@@ -29,22 +29,22 @@ export default function WorkloadPage() {
     .map((a) => ({
       ...a,
       group: byId(data.groups, a.groupId),
-      subject: byId(data.subjects, a.subjectId),
+      subject: courseOf(data, a),
       sheet: sheetOfAssignment(data, a.id),
     }))
-    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.code.localeCompare(b.subject.code));
+    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.name.localeCompare(b.subject.name, "hy"));
 
   const groupOptions = data.groups.map((g) => ({ value: g.id, label: g.code }));
   const teacherOptions = data.users
     .filter((u) => u.type === "department")
     .map((t) => ({ value: t.id, label: `${fullName(t)} (${byId(data.departments, t.departmentId)?.name})` }));
 
-  // Only subjects that match the group's level and its semester of study.
+  // Only subjects of the group's specialty plan for its current semester of study.
   const subjectOptionsFor = (id) => {
     const group = byId(data.groups, id);
-    return data.subjects
-      .filter((s) => s.level === group.level && s.semesterNo === groupSemesterNo(group, semester))
-      .map((s) => ({ value: s.id, label: `${s.code} ${s.name}` }));
+    return data.curriculum
+      .filter((c) => c.specialtyId === group.specialtyId && c.semesterNo === groupSemesterNo(group, semester))
+      .map((c) => ({ value: c.subjectId, label: byId(data.subjects, c.subjectId).name }));
   };
 
   const save = (values) => {
@@ -60,12 +60,14 @@ export default function WorkloadPage() {
         semester,
         groupId: values.groupId,
         subjectId: values.subjectId,
-        responsibleId: values.lecturerId,
+        responsibleIds: [values.lecturerId],
+        commission: false,
         ...teachers,
       };
+      const sheet = { id: newId("sh"), assignmentId: assignment.id, status: "draft", signature: null, rows: {} };
       setValues({
         assignments: [...current.assignments, assignment],
-        sheets: [...current.sheets, { id: newId("sh"), assignmentId: assignment.id, status: "draft", rows: {} }],
+        sheets: [...current.sheets, sheet],
       });
     }
     setEditing(null);
@@ -85,11 +87,11 @@ export default function WorkloadPage() {
 
   const columns = [
     { key: "group", label: "Խումբ", render: (r) => r.group.code },
-    { key: "subject", label: "Առարկա", render: (r) => `${r.subject.code} ${r.subject.name}` },
+    { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
     { key: "type", label: "Տեսակ", render: (r) => SUBJECT_TYPES[r.subject.type] },
     { key: "lecturer", label: "Դասախոսություն", render: (r) => fullName(byId(data.users, r.lecturerId)) },
     { key: "lab", label: "Լաբ. / գործնական", render: (r) => (r.labTeacherId ? fullName(byId(data.users, r.labTeacherId)) : "—") },
-    { key: "responsible", label: "Պատասխանատու", render: (r) => fullName(byId(data.users, r.responsibleId)) },
+    { key: "responsible", label: "Պատասխանատու", render: (r) => responsibleLabel(data, r) },
     { key: "status", label: "Տեղեկագիր", render: (r) => r.sheet && <SheetStatusBadge status={r.sheet.status} /> },
     {
       key: "actions",

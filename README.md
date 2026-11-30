@@ -1,6 +1,6 @@
 # ՀԱՊՀ ուսումնական պորտալ
 
-University project: a staff portal for the դեկանատ and the ամբիոններ
+University project: a portal for the դեկանատ, the ամբիոններ and students
 (students data, grade sheets, exam schedule, academic progress).
 
 | Folder        | What                                             |
@@ -30,6 +30,7 @@ Password for all accounts: `password123`
 | `secretary@polytech.am` | Դեկանատ, only "edit data"              | data pages, no schedule / accounts          |
 | `head@polytech.am`      | Ամբիոնի վարիչ (ծրագրային ապ. և կիբեր.) | own subjects + "Ամբիոն" page                |
 | `teacher@polytech.am`   | Teacher in the same ամբիոն             | own subjects and grade sheets               |
+| `student@polytech.am`   | Student of group SS-311                | own grades, առաջադիմություն, exam schedule  |
 | `new@polytech.am`       | Not activated yet                      | use "Activate" with code `123456`           |
 
 **Reset the demo data:** sign in as `dean@polytech.am` → "Վերականգնել դեմո տվյալները" on the home page.

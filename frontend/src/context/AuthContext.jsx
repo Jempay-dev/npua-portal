@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import { useData } from "../data/store.js";
-import { isHeadOf } from "../data/queries.js";
+import { byId, isHeadOf } from "../data/queries.js";
 
 // Remembers who is signed in.
 // "Remember me" → localStorage (survives closing the browser), otherwise sessionStorage.
@@ -43,6 +43,8 @@ export function AuthProvider({ children }) {
   const value = {
     user,
     isDean: user?.type === "dean",
+    isStudent: user?.type === "student",
+    student: user?.type === "student" ? byId(data.students, user.studentId) : null, // the student record
     headOf: isHeadOf(data, user), // the ամբիոն this user leads, or null
     can: (permission) => Boolean(user?.permissions.includes(permission)),
     login,

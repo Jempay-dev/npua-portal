@@ -33,11 +33,18 @@ const DEAN_MENU = [
 
 const DEPARTMENT_MENU = [
   { to: "/", label: "Իմ առարկաները", icon: BookIcon },
+  { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
   { to: "/department", label: "Ամբիոն", icon: BuildingIcon, headOnly: true },
 ];
 
-export function menuFor({ isDean, headOf, can }) {
-  const menu = isDean ? DEAN_MENU : DEPARTMENT_MENU;
+const STUDENT_MENU = [
+  { to: "/", label: "Իմ գնահատականները", icon: SheetIcon },
+  { to: "/my-progress", label: "Առաջադիմություն", icon: ChartIcon },
+  { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
+];
+
+export function menuFor({ isDean, isStudent, headOf, can }) {
+  const menu = isDean ? DEAN_MENU : isStudent ? STUDENT_MENU : DEPARTMENT_MENU;
   return menu.filter((item) => {
     if (item.permission && !can(item.permission)) return false;
     if (item.headOnly && !headOf) return false;

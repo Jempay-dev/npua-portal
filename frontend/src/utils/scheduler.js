@@ -5,11 +5,15 @@
 //  2. A group has at most one exam per day, and after an exam it rests
 //     at least `gapDays` days (gap 3: exam on the 10th → next one the 14th at the earliest).
 //  3. An examiner can't be in two exams at the same date + time.
-//  4. A room holds one exam at a time and must have enough seats.
+//     Հանձնաժողով exams (the whole ամբիոն) have no examiner list, so they are not checked.
+//  4. A room holds one exam at a time, must have enough seats, must be usable
+//     (not under repair) and must belong to the subject's ամբիոն or be shared (no ամբիոն).
 //
 // Method (greedy): groups with the most exams go first; each exam takes the
 // earliest day/time/room that breaks no rule. Exams that don't fit are returned
 // in `unplaced` so the դեկանատ can widen the period or shorten the gap.
+//
+// An exam: { groupId, subjectId, departmentId, examinerIds: [], commission, size }
 
 const DAY = 24 * 60 * 60 * 1000;
 const toTime = (iso) => Date.parse(`${iso}T00:00:00Z`);
@@ -26,9 +30,17 @@ export function workingDays(start, end) {
   return days;
 }
 
+/** Can this room be used for this exam at all (ignoring time)? */
+export const roomFits = (room, exam) =>
+  room.status === "usable" &&
+  room.capacity >= exam.size &&
+  (!room.departmentId || room.departmentId === exam.departmentId);
+
+const shareExaminer = (a, b) => a.examinerIds.some((id) => b.examinerIds.includes(id));
+
 /**
- * exams: [{ groupId, subjectId, examinerId, size }]
- * rooms: [{ id, capacity }]
+ * exams: see the comment at the top
+ * rooms: [{ id, capacity, departmentId, status }]
  * settings: { start, end, gapDays, times: ["10:00", ...] }
  * → { items: [{ ...exam, date, time, roomId }], unplaced: [exam] }
  */
@@ -53,16 +65,17 @@ export function generateSchedule(exams, rooms, settings) {
 
 function findSlot(exam, items, days, rooms, settings) {
   const groupDates = items.filter((i) => i.groupId === exam.groupId).map((i) => i.date);
-  const fitsRooms = rooms.filter((r) => r.capacity >= exam.size).sort((a, b) => a.capacity - b.capacity);
+  // Smallest suitable room first, so big rooms stay free for big groups.
+  const suitableRooms = rooms.filter((r) => roomFits(r, exam)).sort((a, b) => a.capacity - b.capacity);
 
   for (const date of days) {
     if (groupDates.some((d) => daysBetween(d, date) <= settings.gapDays)) continue;
 
     for (const time of settings.times) {
       const sameSlot = items.filter((i) => i.date === date && i.time === time);
-      if (sameSlot.some((i) => i.examinerId === exam.examinerId)) continue;
+      if (sameSlot.some((i) => shareExaminer(i, exam))) continue;
 
-      const room = fitsRooms.find((r) => !sameSlot.some((i) => i.roomId === r.id));
+      const room = suitableRooms.find((r) => !sameSlot.some((i) => i.roomId === r.id));
       if (room) return { date, time, roomId: room.id };
     }
   }
@@ -73,7 +86,7 @@ function findSlot(exam, items, days, rooms, settings) {
  * Checks a (possibly hand-edited) schedule.
  * Returns { [itemId]: "reason" } for every item that breaks a rule.
  */
-export function findConflicts(items, rooms, settings, groupSize) {
+export function findConflicts(items, rooms, settings) {
   const problems = {};
   const flag = (item, reason) => (problems[item.id] ??= reason);
 
@@ -85,7 +98,9 @@ export function findConflicts(items, rooms, settings, groupSize) {
     if (isWeekend(item.date)) flag(item, "Շաբաթ / կիրակի օր");
 
     const room = rooms.find((r) => r.id === item.roomId);
-    if (room && room.capacity < groupSize(item.groupId)) flag(item, "Լսարանում տեղերը չեն բավականացնում");
+    if (room?.status !== "usable") flag(item, "Լսարանը վերանորոգման մեջ է");
+    else if (room.capacity < item.size) flag(item, "Լսարանում տեղերը չեն բավականացնում");
+    else if (room.departmentId && room.departmentId !== item.departmentId) flag(item, "Լսարանը պատկանում է այլ ամբիոնի");
 
     for (const other of items) {
       if (other.id === item.id || !other.date) continue;
@@ -95,7 +110,7 @@ export function findConflicts(items, rooms, settings, groupSize) {
         flag(item, `Խմբի քննությունների միջև ${settings.gapDays} օրից քիչ է`);
       }
       if (sameSlot && other.roomId === item.roomId) flag(item, "Լսարանն այդ ժամին զբաղված է");
-      if (sameSlot && other.examinerId === item.examinerId) flag(item, "Քննողն այդ ժամին զբաղված է");
+      if (sameSlot && shareExaminer(other, item)) flag(item, "Քննողն այդ ժամին զբաղված է");
     }
   }
   return problems;

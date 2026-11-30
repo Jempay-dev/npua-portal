@@ -8,13 +8,18 @@ import { fullName } from "../../utils/format.js";
 
 // Ակադեմիական տեղեկանք — one student's approved grades, laid out as an A4 page.
 // "Download PDF" opens the browser print dialog → choose "Save as PDF".
+//
+// Used twice:
+//   /students/:id/transcript  → the դեկանատ opens any student (id from the URL)
+//   /my-progress              → a student sees their own (studentId given as a prop)
 
-export default function TranscriptPage() {
-  const { id } = useParams();
+export default function TranscriptPage({ studentId }) {
+  const params = useParams();
   const navigate = useNavigate();
   const data = useData();
-  const student = byId(data.students, id);
-  if (!student) return <Navigate to="/students" replace />;
+  const ownPage = Boolean(studentId);
+  const student = byId(data.students, studentId ?? params.id);
+  if (!student) return <Navigate to="/" replace />;
 
   const group = byId(data.groups, student.groupId);
   const specialty = specialtyOf(group);
@@ -23,9 +28,13 @@ export default function TranscriptPage() {
   return (
     <>
       <div className="transcript-toolbar no-print">
-        <button type="button" className="link-btn back-btn" onClick={() => navigate(-1)}>
-          <ArrowLeftIcon size={16} /> Հետ
-        </button>
+        {ownPage ? (
+          <h1 className="page-header__title">Առաջադիմություն</h1>
+        ) : (
+          <button type="button" className="link-btn back-btn" onClick={() => navigate(-1)}>
+            <ArrowLeftIcon size={16} /> Հետ
+          </button>
+        )}
         <button type="button" className="btn btn--primary" onClick={() => window.print()}>
           <DownloadIcon /> Ներբեռնել PDF
         </button>
@@ -70,7 +79,6 @@ export default function TranscriptPage() {
             <table className="paper-table">
               <thead>
                 <tr>
-                  <th>Ծածկագիր</th>
                   <th>Դասընթացի անվանում</th>
                   <th className="num">Կրեդիտ</th>
                   <th className="num">Գնահատական</th>
@@ -80,7 +88,6 @@ export default function TranscriptPage() {
               <tbody>
                 {results.map(({ subject, result }) => (
                   <tr key={subject.id}>
-                    <td className="nowrap">{subject.code}</td>
                     <td>{subject.name}</td>
                     <td className="num">{subject.credits}</td>
                     <td className="num">{result.type === "credit" ? result.label : result.total ?? "—"}</td>
@@ -92,6 +99,9 @@ export default function TranscriptPage() {
 
             <SummaryRow title="Կիսամյակային արդյունքներ" summary={summary} />
             <SummaryRow title="Կուտակային արդյունքներ" summary={cumulative} />
+            <p className="paper__category">
+              Կիսամյակային առաջադիմություն՝ <strong>{summary.category}</strong>
+            </p>
           </section>
         ))}
       </article>

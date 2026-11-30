@@ -183,6 +183,13 @@
   color: var(--muted);
 }
 
+/* Ամբիոն page: responsible names + edit button */
+.responsible-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 /* Grade sheet */
 .sheet-info {
   display: grid;
@@ -237,6 +244,22 @@
   color: var(--muted);
 }
 
+/* Դեկանատ electronic signature */
+.signature-stamp {
+  width: fit-content;
+  margin: 0 0 20px auto;
+  padding: 10px 16px;
+  border: 2px solid var(--blue-600);
+  border-radius: var(--radius);
+  color: var(--blue-600);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.signature-stamp__title {
+  font-weight: 700;
+}
+
 .sheet-actions {
   display: flex;
   justify-content: flex-end;
@@ -251,16 +274,18 @@
   font-weight: 600;
 }
 
-.legend {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 4px 24px;
-  margin: 0;
-  padding: 14px 16px;
-  border-top: 1px solid var(--border);
-  list-style: none;
-  font-size: 13px;
-  color: var(--muted);
+/* Subject names as column headers: wrap onto several lines */
+.table th.progress-table__subject {
+  min-width: 110px;
+  max-width: 150px;
+  white-space: normal;
+  text-align: center;
+  vertical-align: bottom;
+  line-height: 1.3;
+}
+
+.progress-table td.num {
+  text-align: center;
 }
 
 .summary-table th,
@@ -379,6 +404,10 @@
 
 .paper-table--summary td {
   text-align: center;
+}
+
+.paper__category {
+  margin-top: 4px;
 }
 
 @media (max-width: 600px) {

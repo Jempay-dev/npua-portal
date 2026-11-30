@@ -61,8 +61,8 @@ function ProgressTable({ progress }) {
               <th className="num">Հ/Հ</th>
               <th>Ազգանուն Անուն Հայրանուն</th>
               {subjects.map((s) => (
-                <th key={s.id} className="num" title={s.name}>
-                  {s.code}
+                <th key={s.id} className="progress-table__subject">
+                  {s.name}
                 </th>
               ))}
               <th className="num">Կիս. ՄՈԳ</th>
@@ -96,14 +96,6 @@ function ProgressTable({ progress }) {
           </tbody>
         </table>
       </div>
-
-      <ul className="legend">
-        {subjects.map((s) => (
-          <li key={s.id}>
-            <strong>{s.code}</strong> {s.name}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

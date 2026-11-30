@@ -19,6 +19,14 @@ export async function signIn({ email, password }) {
   return user;
 }
 
+/** Asks the signed-in user for their password again (used before signing). */
+export async function confirmPassword({ userId, password }) {
+  await wait(300);
+  const user = getData().users.find((u) => u.id === userId);
+  if (!user || user.password !== password) throw new Error("Գաղտնաբառը սխալ է։");
+  return true;
+}
+
 export async function verifyActivationCode({ email, code }) {
   await wait();
   if (code.length !== 6) throw new Error("Մուտքագրեք 6 նիշանոց կոդը։");

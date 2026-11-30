@@ -30,14 +30,20 @@ import UsersPage from "./pages/dean/UsersPage.jsx";
 import TeacherHome from "./pages/department/TeacherHome.jsx";
 import DepartmentPage from "./pages/department/DepartmentPage.jsx";
 
+// Ուսանող
+import StudentGrades from "./pages/student/StudentGrades.jsx";
+
 // Shared
 import SheetPage from "./pages/shared/SheetPage.jsx";
+import ExamsPage from "./pages/shared/ExamsPage.jsx";
 
 export default function App() {
-  const { isDean, headOf, can } = useAuth();
+  const { isDean, isStudent, student, headOf, can } = useAuth();
 
   // Wraps a page so only the դեկանատ (optionally with a permission) can open it.
   const dean = (page, permission) => <Guard allowed={isDean && (!permission || can(permission))}>{page}</Guard>;
+
+  const home = isDean ? <DeanHome /> : isStudent ? <StudentGrades /> : <TeacherHome />;
 
   return (
     <Routes>
@@ -51,8 +57,10 @@ export default function App() {
       </Route>
 
       <Route element={<AppLayout />}>
-        <Route path="/" element={isDean ? <DeanHome /> : <TeacherHome />} />
-        <Route path="/sheets/:id" element={<SheetPage />} />
+        <Route path="/" element={home} />
+        <Route path="/sheets/:id" element={<Guard allowed={!isStudent}><SheetPage /></Guard>} />
+        <Route path="/exams" element={<Guard allowed={!isDean}><ExamsPage /></Guard>} />
+        <Route path="/my-progress" element={<Guard allowed={isStudent}><TranscriptPage studentId={student?.id} /></Guard>} />
 
         <Route path="/students" element={dean(<StudentsPage />)} />
         <Route path="/students/:id/transcript" element={dean(<TranscriptPage />)} />

@@ -3,14 +3,18 @@ import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
 import Badge from "../../components/ui/Badge.jsx";
-import { FilterBar, SearchBox, Segmented, SelectFilter } from "../../components/ui/Filters.jsx";
+import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { addItem, newId, removeItem, updateItem, useData } from "../../data/store.js";
+import { getData, newId, removeItem, setValues, useData } from "../../data/store.js";
 import { byId } from "../../data/queries.js";
-import { LEVELS, SUBJECT_TYPES } from "../../data/constants.js";
+import { SPECIALTIES, SUBJECT_TYPES } from "../../data/constants.js";
 import { matches, toOptions } from "../../utils/format.js";
 
+// Առարկաներ = the ուսումնական պլան of one specialty.
+// A subject (name + ամբիոն) is shared; semester, credits and type are set per specialty.
+
+const NEW_SUBJECT = "new";
 const SEMESTER_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: String(n), label: `${n}-րդ կիսամյակ` }));
 
 export default function SubjectsPage() {
@@ -18,69 +22,102 @@ export default function SubjectsPage() {
   const { can } = useAuth();
   const canEdit = can("editData");
 
+  const [specialtyId, setSpecialtyId] = useState(SPECIALTIES[0].id);
   const [search, setSearch] = useState("");
-  const [level, setLevel] = useState("");
   const [semesterNo, setSemesterNo] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [editing, setEditing] = useState(null);
 
-  const subjects = data.subjects.filter(
-    (s) =>
-      (matches(s.name, search) || matches(s.code, search)) &&
-      (!level || s.level === level) &&
-      (!semesterNo || s.semesterNo === Number(semesterNo)) &&
-      (!departmentId || s.departmentId === departmentId)
-  );
+  const rows = data.curriculum
+    .filter((c) => c.specialtyId === specialtyId)
+    .map((c) => ({ ...c, subject: byId(data.subjects, c.subjectId) }))
+    .filter(
+      (r) =>
+        matches(r.subject.name, search) &&
+        (!semesterNo || r.semesterNo === Number(semesterNo)) &&
+        (!departmentId || r.subject.departmentId === departmentId)
+    )
+    .sort((a, b) => a.semesterNo - b.semesterNo || a.subject.name.localeCompare(b.subject.name, "hy"));
 
   const departmentOptions = data.departments.map((d) => ({ value: d.id, label: d.name }));
+  const isNew = editing && !editing.id;
+
+  // Subjects that are not in this specialty's plan yet, plus "new subject".
+  const subjectChoices = [
+    { value: NEW_SUBJECT, label: "+ Նոր առարկա" },
+    ...data.subjects
+      .filter((s) => !data.curriculum.some((c) => c.specialtyId === specialtyId && c.subjectId === s.id))
+      .map((s) => ({ value: s.id, label: s.name })),
+  ];
+  const typingName = (v) => !isNew || v.subjectId === NEW_SUBJECT;
 
   const fields = [
-    { name: "code", label: "Ծածկագիր", required: true },
-    { name: "credits", label: "Կրեդիտ", type: "number", required: true },
-    { name: "name", label: "Անվանում", required: true, full: true },
-    { name: "type", label: "Տեսակ", type: "select", required: true, options: toOptions(SUBJECT_TYPES) },
-    { name: "level", label: "Աստիճան", type: "select", required: true, options: toOptions(LEVELS) },
+    { name: "subjectId", label: "Առարկա", type: "select", required: true, full: true, options: subjectChoices, hidden: () => !isNew },
+    { name: "name", label: "Անվանում", required: true, full: true, hidden: (v) => !typingName(v) },
+    { name: "departmentId", label: "Ամբիոն", type: "select", required: true, full: true, options: departmentOptions, hidden: (v) => !typingName(v) },
     { name: "semesterNo", label: "Կիսամյակ", type: "select", required: true, options: SEMESTER_NUMBERS },
-    { name: "departmentId", label: "Ամբիոն", type: "select", required: true, options: departmentOptions },
+    { name: "credits", label: "Կրեդիտ", type: "number", required: true },
+    { name: "type", label: "Տեսակ", type: "select", required: true, full: true, options: toOptions(SUBJECT_TYPES) },
   ];
 
   const save = (values) => {
-    const subject = { ...values, semesterNo: Number(values.semesterNo) };
-    if (editing.id) updateItem("subjects", editing.id, subject);
-    else addItem("subjects", { id: newId("s"), ...subject });
+    const current = getData();
+    let subjects = current.subjects;
+    let subjectId = isNew ? values.subjectId : editing.subjectId;
+
+    if (subjectId === NEW_SUBJECT) {
+      subjectId = newId("s");
+      subjects = [...subjects, { id: subjectId, name: values.name, departmentId: values.departmentId }];
+    } else if (!isNew) {
+      // Name and ամբիոն belong to the subject, so they change in every specialty.
+      subjects = subjects.map((s) => (s.id === subjectId ? { ...s, name: values.name, departmentId: values.departmentId } : s));
+    }
+
+    const plan = { semesterNo: Number(values.semesterNo), credits: values.credits, type: values.type };
+    const curriculum = isNew
+      ? [...current.curriculum, { id: newId("c"), specialtyId, subjectId, ...plan }]
+      : current.curriculum.map((c) => (c.id === editing.id ? { ...c, ...plan } : c));
+
+    setValues({ subjects, curriculum });
     setEditing(null);
   };
 
-  const remove = (subject) => {
-    if (data.assignments.some((a) => a.subjectId === subject.id)) {
-      return alert("Այս առարկան օգտագործվում է բեռնվածության մեջ և չի կարող ջնջվել։");
-    }
-    if (confirm(`Ջնջե՞լ «${subject.name}» առարկան։`)) removeItem("subjects", subject.id);
+  const remove = (row) => {
+    const used = data.assignments.some(
+      (a) => a.subjectId === row.subjectId && byId(data.groups, a.groupId)?.specialtyId === specialtyId
+    );
+    if (used) return alert("Այս առարկան օգտագործվում է բեռնվածության մեջ և չի կարող հանվել պլանից։");
+    if (confirm(`Հանե՞լ «${row.subject.name}» առարկան այս մասնագիտության պլանից։`)) removeItem("curriculum", row.id);
   };
 
   const columns = [
-    { key: "code", label: "Ծածկագիր", className: "nowrap" },
-    { key: "name", label: "Անվանում" },
+    { key: "name", label: "Առարկա", render: (r) => r.subject.name },
+    { key: "department", label: "Ամբիոն", render: (r) => byId(data.departments, r.subject.departmentId)?.name },
+    { key: "semesterNo", label: "Կիսամյակ", className: "num" },
     { key: "credits", label: "Կրեդիտ", className: "num" },
     {
       key: "type",
       label: "Տեսակ",
-      render: (s) => <Badge tone={s.type === "exam" ? "info" : "neutral"}>{SUBJECT_TYPES[s.type]}</Badge>,
+      render: (r) => <Badge tone={r.type === "exam" ? "info" : "neutral"}>{SUBJECT_TYPES[r.type]}</Badge>,
     },
-    { key: "level", label: "Աստիճան", render: (s) => LEVELS[s.level].label },
-    { key: "semesterNo", label: "Կիսամյակ", className: "num" },
-    { key: "department", label: "Ամբիոն", render: (s) => byId(data.departments, s.departmentId)?.name },
     {
       key: "actions",
       label: "",
       className: "table__actions",
-      render: (s) =>
+      render: (r) =>
         canEdit && (
           <div className="row-actions">
-            <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing({ ...s, semesterNo: String(s.semesterNo) })}>
+            <button
+              type="button"
+              className="icon-btn"
+              title="Խմբագրել"
+              onClick={() =>
+                setEditing({ ...r, name: r.subject.name, departmentId: r.subject.departmentId, semesterNo: String(r.semesterNo) })
+              }
+            >
               <EditIcon />
             </button>
-            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(s)}>
+            <button type="button" className="icon-btn icon-btn--danger" title="Հանել պլանից" onClick={() => remove(r)}>
               <TrashIcon />
             </button>
           </div>
@@ -88,14 +125,16 @@ export default function SubjectsPage() {
     },
   ];
 
+  const specialty = SPECIALTIES.find((s) => s.id === specialtyId);
+
   return (
     <>
       <PageHeader
         title="Առարկաներ"
-        subtitle={`${subjects.length} առարկա`}
+        subtitle={`${specialty.name} · ${rows.length} առարկա`}
         actions={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+            <button type="button" className="btn btn--primary" onClick={() => setEditing({ subjectId: NEW_SUBJECT, type: "exam" })}>
               <PlusIcon /> Ավելացնել առարկա
             </button>
           )
@@ -103,26 +142,26 @@ export default function SubjectsPage() {
       />
 
       <FilterBar>
-        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման կամ ծածկագրի" />
         <div className="filter-row">
-          <SelectFilter label="Ամբիոն" value={departmentId} onChange={setDepartmentId} allLabel="Բոլոր ամբիոնները" options={departmentOptions} />
+          <SelectFilter
+            label="Մասնագիտություն"
+            value={specialtyId}
+            onChange={setSpecialtyId}
+            options={SPECIALTIES.map((s) => ({ value: s.id, label: s.name }))}
+          />
           <SelectFilter label="Կիսամյակ" value={semesterNo} onChange={setSemesterNo} allLabel="Բոլոր կիսամյակները" options={SEMESTER_NUMBERS} />
+          <SelectFilter label="Ամբիոն" value={departmentId} onChange={setDepartmentId} allLabel="Բոլոր ամբիոնները" options={departmentOptions} />
         </div>
-        <Segmented
-          label="Աստիճան"
-          value={level}
-          onChange={setLevel}
-          options={[{ value: "", label: "Բոլորը" }, ...toOptions(LEVELS)]}
-        />
+        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման" />
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={subjects} empty="Առարկաներ չեն գտնվել" />
+        <DataTable columns={columns} rows={rows} empty="Առարկաներ չեն գտնվել" />
       </section>
 
       {editing && (
         <FormModal
-          title={editing.id ? "Խմբագրել առարկան" : "Նոր առարկա"}
+          title={isNew ? `Նոր առարկա · ${specialty.name}` : `Խմբագրել · ${specialty.name}`}
           fields={fields}
           initialValues={editing}
           onSubmit={save}

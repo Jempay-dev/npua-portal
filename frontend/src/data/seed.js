@@ -55,7 +55,7 @@ const TEACHERS = [
   ["t13", "Եղիազարյան", "Գոռ", "Արտակի", "d5", "Դոցենտ", "g.yeghiazaryan@polytech.am"],
 ];
 
-function buildUsers() {
+function buildStaff() {
   const teachers = TEACHERS.map(([id, lastName, firstName, middleName, departmentId, position, email]) => ({
     id,
     type: "department",
@@ -119,98 +119,116 @@ function buildUsers() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Subjects (curriculum)                                               */
+/* Subjects and curriculum (ուսումնական պլան)                          */
 /* ------------------------------------------------------------------ */
 
-// One list per semester of study: [name, departmentId, credits, type]
-const CURRICULUM = {
-  bachelor: [
-    [
-      ["Բարձրագույն մաթեմատիկա 1", "d2", 6, "exam"],
-      ["Ֆիզիկա 1", "d3", 5, "exam"],
-      ["Ծրագրավորման հիմունքներ", "d1", 6, "exam"],
-      ["Անգլերեն 1", "d4", 2, "credit"],
-    ],
-    [
-      ["Բարձրագույն մաթեմատիկա 2", "d2", 6, "exam"],
-      ["Ֆիզիկա 2", "d3", 5, "exam"],
-      ["Օբյեկտ կողմնորոշված ծրագրավորում", "d1", 6, "exam"],
-      ["Անգլերեն 2", "d4", 2, "credit"],
-    ],
-    [
-      ["Դիսկրետ մաթեմատիկա", "d2", 5, "exam"],
-      ["Տվյալների կառուցվածքներ և ալգորիթմներ", "d1", 6, "exam"],
-      ["Համակարգչային ճարտարապետություն", "d5", 5, "exam"],
-      ["Անգլերեն 3", "d4", 2, "credit"],
-    ],
-    [
-      ["Հավանականությունների տեսություն", "d2", 5, "exam"],
-      ["Օպերացիոն համակարգերի հիմունքներ", "d1", 6, "exam"],
-      ["Տվյալների բազաներ", "d1", 6, "exam"],
-      ["Մասնագիտական անգլերեն", "d4", 2, "credit"],
-    ],
-    [
-      ["Համակարգչային ցանցեր", "d5", 6, "exam"],
-      ["Վեբ ծրագրավորում", "d1", 6, "exam"],
-      ["Կրիպտոգրաֆիայի հիմունքներ", "d1", 5, "exam"],
-      ["Կուրսային աշխատանք 1", "d1", 2, "credit"],
-    ],
-    [
-      ["Ծրագրային ճարտարագիտություն", "d1", 6, "exam"],
-      ["Տեղեկատվական անվտանգության հիմունքներ", "d1", 6, "exam"],
-      ["Թվային մեթոդներ", "d2", 5, "exam"],
-      ["Կուրսային աշխատանք 2", "d1", 2, "credit"],
-    ],
-    [
-      ["Բաշխված համակարգեր", "d5", 6, "exam"],
-      ["Մեքենայական ուսուցում", "d1", 6, "exam"],
-      ["Ցանցային անվտանգություն", "d1", 5, "exam"],
-      ["Արտադրական պրակտիկա", "d1", 3, "credit"],
-    ],
-    [
-      ["Ծրագրային ապահովման թեստավորում", "d1", 6, "exam"],
-      ["Ներթափանցման թեստավորում", "d1", 5, "exam"],
-      ["Նախագծերի կառավարում", "d1", 4, "exam"],
-      ["Նախադիպլոմային պրակտիկա", "d1", 3, "credit"],
-    ],
+// Default plan: one list per semester of study: [name, departmentId, credits, type]
+const BACHELOR_PLAN = [
+  [
+    ["Բարձրագույն մաթեմատիկա 1", "d2", 6, "exam"],
+    ["Ֆիզիկա 1", "d3", 5, "exam"],
+    ["Ծրագրավորման հիմունքներ", "d1", 6, "exam"],
+    ["Անգլերեն 1", "d4", 2, "credit"],
   ],
-  master: [
-    [
-      ["Կիբերանվտանգության ժամանակակից մեթոդներ", "d1", 6, "exam"],
-      ["Ալգորիթմների վերլուծություն", "d1", 6, "exam"],
-      ["Գիտական հետազոտության մեթոդներ", "d2", 4, "exam"],
-      ["Ակադեմիական անգլերեն", "d4", 2, "credit"],
-    ],
-    [
-      ["Անվտանգ ծրագրավորում", "d1", 6, "exam"],
-      ["Թվային դատաբժշկություն", "d1", 6, "exam"],
-      ["Ամպային համակարգերի անվտանգություն", "d5", 5, "exam"],
-      ["Գիտահետազոտական աշխատանք", "d1", 3, "credit"],
-    ],
+  [
+    ["Բարձրագույն մաթեմատիկա 2", "d2", 6, "exam"],
+    ["Ֆիզիկա 2", "d3", 5, "exam"],
+    ["Օբյեկտ կողմնորոշված ծրագրավորում", "d1", 6, "exam"],
+    ["Անգլերեն 2", "d4", 2, "credit"],
   ],
+  [
+    ["Դիսկրետ մաթեմատիկա", "d2", 5, "exam"],
+    ["Տվյալների կառուցվածքներ և ալգորիթմներ", "d1", 6, "exam"],
+    ["Համակարգչային ճարտարապետություն", "d5", 5, "exam"],
+    ["Անգլերեն 3", "d4", 2, "credit"],
+  ],
+  [
+    ["Հավանականությունների տեսություն", "d2", 5, "exam"],
+    ["Օպերացիոն համակարգերի հիմունքներ", "d1", 6, "exam"],
+    ["Տվյալների բազաներ", "d1", 6, "exam"],
+    ["Մասնագիտական անգլերեն", "d4", 2, "credit"],
+  ],
+  [
+    ["Համակարգչային ցանցեր", "d5", 6, "exam"],
+    ["Վեբ ծրագրավորում", "d1", 6, "exam"],
+    ["Կրիպտոգրաֆիայի հիմունքներ", "d1", 5, "exam"],
+    ["Կուրսային աշխատանք 1", "d1", 2, "credit"],
+  ],
+  [
+    ["Ծրագրային ճարտարագիտություն", "d1", 6, "exam"],
+    ["Տեղեկատվական անվտանգության հիմունքներ", "d1", 6, "exam"],
+    ["Թվային մեթոդներ", "d2", 5, "exam"],
+    ["Կուրսային աշխատանք 2", "d1", 2, "credit"],
+  ],
+  [
+    ["Բաշխված համակարգեր", "d5", 6, "exam"],
+    ["Մեքենայական ուսուցում", "d1", 6, "exam"],
+    ["Ցանցային անվտանգություն", "d1", 5, "exam"],
+    ["Արտադրական պրակտիկա", "d1", 3, "credit"],
+  ],
+  [
+    ["Ծրագրային ապահովման թեստավորում", "d1", 6, "exam"],
+    ["Ներթափանցման թեստավորում", "d1", 5, "exam"],
+    ["Նախագծերի կառավարում", "d1", 4, "exam"],
+    ["Նախադիպլոմային պրակտիկա", "d1", 3, "credit"],
+  ],
+];
+
+const MASTER_PLAN = [
+  [
+    ["Կիբերանվտանգության ժամանակակից մեթոդներ", "d1", 6, "exam"],
+    ["Ալգորիթմների վերլուծություն", "d1", 6, "exam"],
+    ["Գիտական հետազոտության մեթոդներ", "d2", 4, "exam"],
+    ["Ակադեմիական անգլերեն", "d4", 2, "credit"],
+  ],
+  [
+    ["Անվտանգ ծրագրավորում", "d1", 6, "exam"],
+    ["Թվային դատաբժշկություն", "d1", 6, "exam"],
+    ["Ամպային համակարգերի անվտանգություն", "d5", 5, "exam"],
+    ["Գիտահետազոտական աշխատանք", "d1", 3, "credit"],
+  ],
+];
+
+// The same subject can sit in another semester or have other credits per specialty.
+// Here: Տեղեկատվական անվտանգություն learns cryptography earlier and databases later.
+const PLAN_CHANGES = {
+  sp2: {
+    "Կրիպտոգրաֆիայի հիմունքներ": { semesterNo: 4, credits: 6 },
+    "Տվյալների բազաներ": { semesterNo: 5, credits: 5 },
+  },
 };
 
-function buildSubjects() {
+const PLANS = { sp1: BACHELOR_PLAN, sp2: BACHELOR_PLAN, sp3: MASTER_PLAN };
+
+function buildSubjectsAndCurriculum() {
   const subjects = [];
-  for (const [level, semesters] of Object.entries(CURRICULUM)) {
-    semesters.forEach((list, index) => {
-      const semesterNo = index + 1;
-      list.forEach(([name, departmentId, credits, type], i) => {
-        const levelNo = level === "bachelor" ? 1 : 2;
-        subjects.push({
-          id: `s${subjects.length + 1}`,
-          code: `${levelNo}.${String(semesterNo).padStart(2, "0")}.${departmentId.slice(1)}.${String(i + 1).padStart(3, "0")}`,
-          name,
+  const curriculum = [];
+
+  const subjectId = (name, departmentId) => {
+    let subject = subjects.find((s) => s.name === name);
+    if (!subject) {
+      subject = { id: `s${subjects.length + 1}`, name, departmentId };
+      subjects.push(subject);
+    }
+    return subject.id;
+  };
+
+  for (const [specialtyId, plan] of Object.entries(PLANS)) {
+    plan.forEach((list, index) => {
+      for (const [name, departmentId, credits, type] of list) {
+        curriculum.push({
+          id: `c${curriculum.length + 1}`,
+          specialtyId,
+          subjectId: subjectId(name, departmentId),
+          semesterNo: index + 1,
           credits,
           type,
-          level,
-          semesterNo,
-          departmentId,
+          ...PLAN_CHANGES[specialtyId]?.[name],
         });
-      });
+      }
     });
   }
-  return subjects;
+  return { subjects, curriculum };
 }
 
 /* ------------------------------------------------------------------ */
@@ -249,11 +267,12 @@ function buildStudents(groups) {
       const gender = random() < 0.55 ? "male" : "female";
       const firstName = pick(gender === "male" ? MALE_NAMES : FEMALE_NAMES);
       const birthYear = group.admissionYear - (group.level === "master" ? 22 : 18) + between(-1, 0);
+      const studentNo = `${group.level === "master" ? "MS" : "BS"}${group.admissionYear % 100}${digits(8)}`;
 
       students.push({
         id: `st${students.length + 1}`,
         groupId: group.id,
-        studentNo: `${group.level === "master" ? "MS" : "BS"}${group.admissionYear % 100}${digits(8)}`,
+        studentNo,
         lastName: pick(SURNAMES),
         firstName,
         middleName: `${pick(MALE_NAMES)}ի`,
@@ -262,6 +281,7 @@ function buildStudents(groups) {
         admissionDate: `${group.admissionYear}-09-${between(10, 15)}`,
         orderNo: `01-05/${between(1900, 3400)}`,
         funding: random() < 0.45 ? "state" : "paid",
+        email: `${studentNo.toLowerCase()}@polytech.am`,
         passport: `${pick(["AL", "AS", "AV", "AN"])}0${digits(6)}`,
         phone: `+374 9${between(1, 9)} ${digits(6)}`,
         address: `${pick(ADDRESSES)} ${between(1, 120)}`,
@@ -272,9 +292,33 @@ function buildStudents(groups) {
   return students.sort((a, b) => a.lastName.localeCompare(b.lastName, "hy"));
 }
 
+/** One ready-to-use student account (first student of SS-311). */
+function buildDemoStudentAccount(students) {
+  const student = students.find((s) => s.groupId === "g3");
+  student.email = "student@polytech.am";
+  return {
+    id: "us1",
+    type: "student",
+    studentId: student.id,
+    lastName: student.lastName,
+    firstName: student.firstName,
+    middleName: student.middleName,
+    departmentId: null,
+    position: "Ուսանող",
+    email: student.email,
+    password: "password123",
+    active: true,
+    activationCode: null,
+    permissions: [],
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Workload (teacher ↔ subject ↔ group) and grade sheets              */
 /* ------------------------------------------------------------------ */
+
+// Subjects where the whole ամբիոն (Հանձնաժողով) is responsible.
+const COMMISSION_SUBJECTS = ["Ցանցային անվտանգություն", "Արտադրական պրակտիկա", "Նախադիպլոմային պրակտիկա"];
 
 function allSemesterKeys() {
   const keys = [];
@@ -287,15 +331,15 @@ function allSemesterKeys() {
   return keys;
 }
 
-function makeRow(subject, ability, withFinal) {
-  if (subject.type === "credit") {
+function makeRow(type, ability, withFinal) {
+  if (type === "credit") {
     return withFinal ? { passed: ability + random() * 0.3 > 0.55 } : {};
   }
   const part = (max) => clamp(Math.round(max * (ability + (random() - 0.5) * 0.3)), 0, max);
   return { m1: part(20), m2: part(20), final: withFinal ? part(60) : null };
 }
 
-function buildWorkloadAndSheets(groups, students, subjects, users) {
+function buildWorkloadAndSheets({ groups, students, subjects, curriculum, users }) {
   const assignments = [];
   const sheets = [];
   const currentKey = semesterKey(CURRENT_YEAR, CURRENT_TERM);
@@ -312,14 +356,15 @@ function buildWorkloadAndSheets(groups, students, subjects, users) {
       const semesterNo = groupSemesterNo(group, key);
       if (semesterNo < 1) continue;
       const isCurrent = key === currentKey;
+      const plan = curriculum.filter((c) => c.specialtyId === group.specialtyId && c.semesterNo === semesterNo);
 
-      for (const subject of subjects.filter((s) => s.level === group.level && s.semesterNo === semesterNo)) {
+      for (const entry of plan) {
+        const subject = subjects.find((s) => s.id === entry.subjectId);
         const teachers = teachersOf(subject.departmentId);
         const index = (nextTeacher[subject.departmentId] ?? 0) % teachers.length;
         nextTeacher[subject.departmentId] = index + 1;
         const lecturer = teachers[index];
-        const labTeacher =
-          subject.departmentId === "d1" && subject.type === "exam" ? teachers[(index + 1) % teachers.length] : null;
+        const labTeacher = subject.departmentId === "d1" && entry.type === "exam" ? teachers[(index + 1) % teachers.length] : null;
 
         const assignment = {
           id: `a${assignments.length + 1}`,
@@ -328,25 +373,26 @@ function buildWorkloadAndSheets(groups, students, subjects, users) {
           subjectId: subject.id,
           lecturerId: lecturer.id,
           labTeacherId: labTeacher?.id ?? null,
-          responsibleId: lecturer.id,
+          responsibleIds: [lecturer.id],
+          commission: COMMISSION_SUBJECTS.includes(subject.name),
         };
         assignments.push(assignment);
 
-        // Past semesters are approved. In the current one some sheets are
-        // already moving through the review steps, the rest are drafts.
+        // Past semesters are approved and signed. In the current one some sheets
+        // are already moving through the review steps, the rest are drafts.
         let status = "approved";
         if (isCurrent) {
           if (group.code === "SS-411") status = "dean_review";
           else if (group.code === "SS-311" && subject.departmentId === "d1") status = "head_review";
           else status = "draft";
         }
-        const withFinal = status !== "draft";
 
         sheets.push({
           id: `sh${sheets.length + 1}`,
           assignmentId: assignment.id,
           status,
-          rows: Object.fromEntries(groupStudents.map((s) => [s.id, makeRow(subject, ability[s.id], withFinal)])),
+          signature: status === "approved" ? { userId: "u1", name: "Սարգսյան Մարիամ", at: signDate(key) } : null,
+          rows: Object.fromEntries(groupStudents.map((s) => [s.id, makeRow(entry.type, ability[s.id], status !== "draft")])),
         });
       }
     }
@@ -354,40 +400,56 @@ function buildWorkloadAndSheets(groups, students, subjects, users) {
   return { assignments, sheets };
 }
 
+/** A believable signing time: end of the semester's exam session. */
+function signDate(key) {
+  const [year, term] = key.split("/");
+  const date = term === "1" ? `${year.slice(5)}-02-05` : `${year.slice(5)}-07-10`;
+  return `${date}T14:30:00`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Rooms                                                               */
 /* ------------------------------------------------------------------ */
 
+// [name, capacity, departmentId (null = shared), projector, computer, status]
 const ROOMS = [
-  ["2445", 30],
-  ["5404", 40],
-  ["5801", 60],
-  ["2234", 25],
-  ["2259", 30],
-  ["1104", 80],
-  ["2142", 24],
-  ["5602", 50],
-  ["2441", 35],
-  ["Ընթերցասրահ", 120],
-].map(([name, capacity], i) => ({ id: `r${i + 1}`, name, capacity }));
+  ["5404", 40, "d1", true, false, "usable"],
+  ["5801", 60, "d1", true, true, "usable"],
+  ["2445", 30, "d1", false, true, "usable"],
+  ["5602", 50, "d1", true, true, "repair"],
+  ["2234", 25, "d2", false, false, "usable"],
+  ["2259", 30, "d2", true, false, "usable"],
+  ["2142", 24, "d3", true, false, "usable"],
+  ["2441", 35, "d5", true, true, "usable"],
+  ["1104", 80, null, true, false, "usable"],
+  ["Ընթերցասրահ", 120, null, false, false, "usable"],
+].map(([name, capacity, departmentId, projector, computer, status], i) => ({
+  id: `r${i + 1}`,
+  name,
+  capacity,
+  departmentId,
+  projector,
+  computer,
+  status,
+}));
 
 /* ------------------------------------------------------------------ */
 
 export function createSeed() {
   random = createRandom(2026);
-  const groups = GROUPS.map(({ size, ...g }) => {
-    const specialty = SPECIALTIES.find((s) => s.id === g.specialtyId);
-    return { ...g, level: specialty.level, departmentId: "d1", size };
-  });
-  const users = buildUsers();
-  const subjects = buildSubjects();
+
+  const groups = GROUPS.map((g) => ({ ...g, level: SPECIALTIES.find((s) => s.id === g.specialtyId).level, departmentId: "d1" }));
+  const staff = buildStaff();
+  const { subjects, curriculum } = buildSubjectsAndCurriculum();
   const students = buildStudents(groups);
-  const { assignments, sheets } = buildWorkloadAndSheets(groups, students, subjects, users);
+  const users = [...staff, buildDemoStudentAccount(students)];
+  const { assignments, sheets } = buildWorkloadAndSheets({ groups, students, subjects, curriculum, users });
 
   return {
     departments: DEPARTMENTS,
     users,
     subjects,
+    curriculum,
     groups: groups.map(({ size, ...g }) => g),
     students,
     rooms: ROOMS,
@@ -396,6 +458,8 @@ export function createSeed() {
     schedule: {
       settings: { start: "2027-01-11", end: "2027-02-05", gapDays: 3, times: ["10:00", "15:00"] },
       items: [],
+      unplaced: [],
+      published: false,
     },
   };
 }

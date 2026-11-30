@@ -1,24 +1,28 @@
 // Who can see / edit / move a grade sheet (տեղեկագիր), step by step:
 //
-//   draft        → the responsible teacher (or the վարիչ) fills in grades
+//   draft        → a responsible teacher (or the վարիչ) fills in grades
 //   head_review  → the ամբիոնի վարիչ checks it, can fix it, sends it on or back
-//   dean_review  → the դեկանատ checks it, can fix it, approves it
-//   approved     → final, read-only, counted in առաջադիմություն
+//   dean_review  → the դեկանատ checks it, can fix it, signs and approves it
+//   approved     → signed, read-only, counted in առաջադիմություն.
+//                  The դեկանատ can remove the signature to fix a mistake.
+//
+// `details` comes from sheetDetails() in data/queries.js.
 
-export function sheetAccess(auth, { sheet, assignment, subject }) {
+export function sheetAccess(auth, { sheet, assignment, subject, responsibleIds }) {
   const { user, can, headOf } = auth;
   const isDean = user.type === "dean";
   const isHead = headOf?.id === subject.departmentId;
-  const isResponsible = assignment.responsibleId === user.id;
-  const teachesIt = [assignment.lecturerId, assignment.labTeacherId, assignment.responsibleId].includes(user.id);
+  const isResponsible = responsibleIds.includes(user.id);
+  const teachesIt = isResponsible || [assignment.lecturerId, assignment.labTeacherId].includes(user.id);
+  const deanCanApprove = isDean && can("approveSheet");
   const status = sheet.status;
 
   const canEdit =
     (status === "draft" && (isResponsible || isHead) && can("enterGrades")) ||
     (status === "head_review" && isHead && can("enterGrades")) ||
-    (status === "dean_review" && isDean && can("approveSheet"));
+    (status === "dean_review" && deanCanApprove);
 
-  // The main "next step" button.
+  // The main "next step" button. `sign: true` means a password check comes first.
   let nextStep = null;
   if (status === "draft" && (isResponsible || isHead) && can("submitSheet")) {
     nextStep = isHead
@@ -26,8 +30,8 @@ export function sheetAccess(auth, { sheet, assignment, subject }) {
       : { label: "Ուղարկել ամբիոնի վարիչին", status: "head_review" };
   } else if (status === "head_review" && isHead) {
     nextStep = { label: "Հաստատել և ուղարկել դեկանատ", status: "dean_review" };
-  } else if (status === "dean_review" && isDean && can("approveSheet")) {
-    nextStep = { label: "Հաստատել տեղեկագիրը", status: "approved" };
+  } else if (status === "dean_review" && deanCanApprove) {
+    nextStep = { label: "Ստորագրել և հաստատել", status: "approved", sign: true };
   }
 
   return {
@@ -35,5 +39,6 @@ export function sheetAccess(auth, { sheet, assignment, subject }) {
     canEdit,
     nextStep,
     canReturn: status === "head_review" && isHead, // send back to the teacher
+    canUnsign: status === "approved" && deanCanApprove,
   };
 }

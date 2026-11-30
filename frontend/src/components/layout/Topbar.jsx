@@ -7,9 +7,14 @@ import { LogoutIcon } from "../ui/Icons.jsx";
 export default function Topbar() {
   const navigate = useNavigate();
   const data = useData();
-  const { user, isDean, headOf, logout } = useAuth();
+  const { user, isDean, student, headOf, logout } = useAuth();
 
-  const place = isDean ? "Դեկանատ" : byId(data.departments, user.departmentId)?.name;
+  // Second line under the title: where this user belongs.
+  const place = isDean
+    ? "Դեկանատ"
+    : student
+      ? `Խումբ ${byId(data.groups, student.groupId)?.code}`
+      : byId(data.departments, user.departmentId)?.name;
   const role = headOf ? "Ամբիոնի վարիչ" : user.position;
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 

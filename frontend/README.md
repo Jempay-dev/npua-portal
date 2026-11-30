@@ -22,6 +22,7 @@ Password for all accounts: `password123`
 | `secretary@polytech.am` | Դեկանատ, only "edit data"            | data pages, no schedule / accounts          |
 | `head@polytech.am`      | Ամբիոնի վարիչ (ծրագրային ապ. և կիբեր.) | own subjects + "Ամբիոն" page                |
 | `teacher@polytech.am`   | Teacher in the same ամբիոն           | own subjects and grade sheets               |
+| `student@polytech.am`   | Student of group SS-311              | own grades, առաջադիմություն, exam schedule  |
 | `new@polytech.am`       | Not activated yet                    | use "Activate" with code `123456`           |
 
 **Reset the demo data:** sign in as `dean@polytech.am` → "Վերականգնել դեմո տվյալները" on the home page.
@@ -29,12 +30,24 @@ Password for all accounts: `password123`
 ## How a grade sheet (տեղեկագիր / ведомость) moves
 
 ```
-draft ──teacher──▶ head_review ──վարիչ──▶ dean_review ──դեկանատ──▶ approved
-          ▲              │
-          └── returned ──┘
+draft ──teacher──▶ head_review ──վարիչ──▶ dean_review ──դեկանատ signs──▶ approved
+          ▲              │                      ▲                          │
+          └── returned ──┘                      └──── signature removed ───┘
 ```
 
-Only **approved** sheets count in Առաջադիմություն and in the transcript.
+- Any **responsible** teacher can fill in and send the sheet. The վարիչ picks one or
+  more responsible teachers, or **Հանձնաժողով** (the whole ամբիոն).
+- The դեկանատ **signs** with its electronic signature (password confirmation) to approve,
+  and can remove the signature to fix a mistake.
+- Only **approved** sheets count in Առաջադիմություն and in the transcript.
+- Students see midterms as soon as they are entered; the final and total only after approval.
+
+## Exam schedule
+
+The դեկանատ generates it (dates, gap days, times), fixes it by hand, then presses
+**Հաստատել և հրապարակել**. Only then do ամբիոն members (whole schedule) and students
+(their group) see it. Rooms are taken from the subject's ամբիոն or shared rooms,
+and never rooms under repair.
 
 ## Project structure
 
@@ -61,7 +74,8 @@ src/
     auth/                    login, activation, password reset
     dean/                    դեկանատ pages
     department/              ամբիոն pages (teacher, վարիչ)
-    shared/SheetPage.jsx     the grade sheet, used by both
+    student/                 student pages
+    shared/                  the grade sheet and the read-only exam schedule
   styles/                    tokens → base → auth → layout → components → pages → print
 ```
 

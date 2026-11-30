@@ -6,7 +6,6 @@ import { ArrowRightIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { resetData, useData } from "../../data/store.js";
 import { sheetDetails } from "../../data/queries.js";
-import { fullName } from "../../utils/format.js";
 
 export default function DeanHome() {
   const data = useData();
@@ -56,7 +55,7 @@ export default function DeanHome() {
             { key: "group", label: "Խումբ", render: (r) => r.group.code },
             { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
             { key: "department", label: "Ամբիոն", render: (r) => r.department.name },
-            { key: "responsible", label: "Պատասխանատու", render: (r) => fullName(r.responsible) },
+            { key: "responsible", label: "Պատասխանատու", render: (r) => r.responsibleLabel },
             { key: "status", label: "Կարգավիճակ", render: (r) => <SheetStatusBadge status={r.sheet.status} /> },
             {
               key: "open",
