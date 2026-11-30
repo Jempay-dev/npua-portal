@@ -11,6 +11,7 @@ export const LEVELS = {
   master: { label: "Մագիստրոս", short: "Մ" },
 };
 
+// departmentId = the ամբիոն that runs the specialty (d1 = Ծրագրային ապահովման և կիբերանվտանգության ամբիոն).
 export const SPECIALTIES = [
   {
     id: "sp1",
@@ -18,6 +19,7 @@ export const SPECIALTIES = [
     name: "Ծրագրային ճարտարագիտություն",
     level: "bachelor",
     qualification: "Ինֆորմատիկայի բակալավր",
+    departmentId: "d1",
   },
   {
     id: "sp2",
@@ -25,6 +27,7 @@ export const SPECIALTIES = [
     name: "Տեղեկատվական անվտանգություն",
     level: "bachelor",
     qualification: "Ինֆորմատիկայի բակալավր",
+    departmentId: "d1",
   },
   {
     id: "sp3",
@@ -32,6 +35,7 @@ export const SPECIALTIES = [
     name: "Կիբերանվտանգություն",
     level: "master",
     qualification: "Ինֆորմատիկայի մագիստրոս",
+    departmentId: "d1",
   },
 ];
 

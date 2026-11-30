@@ -13,6 +13,7 @@
   /* Hide the portal frame and buttons */
   .topbar,
   .sidebar,
+  .table-scroll-top,
   .no-print {
     display: none !important;
   }

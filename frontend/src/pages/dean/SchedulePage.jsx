@@ -1,4 +1,5 @@
 import { useState } from "react";
+import TableScroll from "../../components/ui/TableScroll.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
@@ -179,7 +180,7 @@ export default function SchedulePage() {
           </FilterBar>
 
           <section className="card card--flush">
-            <div className="table-wrap">
+            <TableScroll>
               <table className="table schedule-table">
                 <thead>
                   <tr>
@@ -232,7 +233,7 @@ export default function SchedulePage() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableScroll>
           </section>
         </>
       )}

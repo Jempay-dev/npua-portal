@@ -10,6 +10,9 @@ export const byId = (list, id) => list.find((item) => item.id === id);
 
 export const specialtyOf = (group) => SPECIALTIES.find((s) => s.id === group?.specialtyId);
 
+/** A group belongs to the ամբիոն that runs its specialty (groups don't store it themselves). */
+export const departmentOfGroup = (data, group) => byId(data.departments, specialtyOf(group)?.departmentId);
+
 const nameOrder = (a, b) =>
   a.lastName.localeCompare(b.lastName, "hy") || a.firstName.localeCompare(b.firstName, "hy");
 
@@ -21,6 +24,8 @@ export const studentsOfGroup = (data, groupId) =>
 
 export const teachersOfDepartment = (data, departmentId) =>
   data.users.filter((u) => u.type === "department" && u.departmentId === departmentId);
+
+export const specialtiesOfDepartment = (departmentId) => SPECIALTIES.filter((s) => s.departmentId === departmentId);
 
 export const isHeadOf = (data, user) => data.departments.find((d) => d.headId === user?.id) ?? null;
 

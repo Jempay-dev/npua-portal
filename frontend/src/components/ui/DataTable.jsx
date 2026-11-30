@@ -1,10 +1,12 @@
+import TableScroll from "./TableScroll.jsx";
+
 /**
  * Simple table.
  * columns: [{ key, label, render?(row), className? }]
  */
 export default function DataTable({ columns, rows, empty = "Տվյալներ չկան", onRowClick }) {
   return (
-    <div className="table-wrap">
+    <TableScroll>
       <table className="table">
         <thead>
           <tr>
@@ -38,6 +40,6 @@ export default function DataTable({ columns, rows, empty = "Տվյալներ չ�
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   );
 }

@@ -9,8 +9,8 @@ import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.
 import { ChartIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, setValues, updateItem, useData } from "../../data/store.js";
-import { byId, specialtyOf } from "../../data/queries.js";
-import { FUNDING, GENDERS } from "../../data/constants.js";
+import { byId, departmentOfGroup, specialtiesOfDepartment, specialtyOf } from "../../data/queries.js";
+import { FUNDING, GENDERS, SPECIALTIES } from "../../data/constants.js";
 import { formatDate, fullName, matches, toOptions } from "../../utils/format.js";
 
 export default function StudentsPage() {
@@ -23,19 +23,51 @@ export default function StudentsPage() {
   const [search, setSearch] = useState("");
   const [groupId, setGroupId] = useState(params.get("group") ?? "");
   const [funding, setFunding] = useState("");
+  const [specialtyId, setSpecialtyId] = useState("");
+  const [admissionYear, setAdmissionYear] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
   const [editing, setEditing] = useState(null); // null = closed, {} = new, student = edit
   const [codeFor, setCodeFor] = useState(null); // account whose activation code is shown
+
+  const groupOf = (s) => byId(data.groups, s.groupId);
+  const inDepartment = (group, id) => departmentOfGroup(data, group)?.id === id;
 
   const students = data.students.filter(
     (s) =>
       (!groupId || s.groupId === groupId) &&
+      (!departmentId || inDepartment(groupOf(s), departmentId)) &&
       (!funding || s.funding === funding) &&
-      (matches(fullName(s), search) || matches(s.studentNo, search))
+      (!specialtyId || groupOf(s)?.specialtyId === specialtyId) &&
+      (!admissionYear || s.admissionDate?.startsWith(admissionYear)) &&
+      matches(fullName(s), search)
   );
+
+  // With an ամբիոն chosen, only its groups and specialties can be picked.
+  const groupChoices = departmentId ? data.groups.filter((g) => inDepartment(g, departmentId)) : data.groups;
+  const specialtyChoices = departmentId ? specialtiesOfDepartment(departmentId) : SPECIALTIES;
+
+  const chooseDepartment = (id) => {
+    setDepartmentId(id);
+    if (!id) return;
+    // Drop a chosen group / specialty that doesn't belong to the new ամբիոն.
+    if (groupId && !inDepartment(byId(data.groups, groupId), id)) setGroupId("");
+    if (!specialtiesOfDepartment(id).some((s) => s.id === specialtyId)) setSpecialtyId("");
+  };
+
+  // Years that actually appear in the data, newest first.
+  const admissionYears = [...new Set(data.students.map((s) => s.admissionDate?.slice(0, 4)).filter(Boolean))].sort().reverse();
+
+  const clearFilters = () => {
+    setSearch("");
+    setGroupId("");
+    setFunding("");
+    setSpecialtyId("");
+    setAdmissionYear("");
+    setDepartmentId("");
+  };
 
   const fields = [
     { name: "groupId", label: "Խումբ", type: "select", required: true, options: data.groups.map((g) => ({ value: g.id, label: g.code })) },
-    { name: "studentNo", label: "Ուսանողական №", required: true },
     { name: "lastName", label: "Ազգանուն", required: true },
     { name: "firstName", label: "Անուն", required: true },
     { name: "middleName", label: "Հայրանուն" },
@@ -111,7 +143,6 @@ export default function StudentsPage() {
 
   const columns = [
     { key: "group", label: "Խումբ", render: (s) => byId(data.groups, s.groupId)?.code },
-    { key: "studentNo", label: "Ուսանողական №" },
     { key: "name", label: "Ազգանուն Անուն Հայրանուն", className: "nowrap", render: (s) => fullName(s) },
     { key: "gender", label: "Սեռ", render: (s) => GENDERS[s.gender] },
     { key: "birthDate", label: "Ծննդյան ամսաթիվ", render: (s) => formatDate(s.birthDate) },
@@ -121,6 +152,7 @@ export default function StudentsPage() {
       render: (s) => `${formatDate(s.admissionDate)} (${s.orderNo || "—"})`,
     },
     { key: "funding", label: "Վճար", render: (s) => FUNDING[s.funding]?.label },
+    { key: "department", label: "Ամբիոն", render: (s) => departmentOfGroup(data, groupOf(s))?.name ?? "—" },
     {
       key: "specialty",
       label: "Մասնագիտություն",
@@ -190,16 +222,42 @@ export default function StudentsPage() {
       />
 
       <FilterBar>
-        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան կամ ուսանողական համարի" />
+        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան" />
         <div className="filter-row">
           <SelectFilter
             label="Խումբ"
             value={groupId}
             onChange={setGroupId}
             allLabel="Բոլոր խմբերը"
-            options={data.groups.map((g) => ({ value: g.id, label: g.code }))}
+            options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
+          />
+          <SelectFilter
+            label="Ամբիոն"
+            value={departmentId}
+            onChange={chooseDepartment}
+            allLabel="Բոլոր ամբիոնները"
+            options={data.departments.map((d) => ({ value: d.id, label: d.name }))}
+          />
+          <SelectFilter
+            label="Մասնագիտություն"
+            value={specialtyId}
+            onChange={setSpecialtyId}
+            allLabel="Բոլոր մասնագիտությունները"
+            options={specialtyChoices.map((s) => ({ value: s.id, label: s.name }))}
+          />
+          <SelectFilter
+            label="Ընդունման տարի"
+            value={admissionYear}
+            onChange={setAdmissionYear}
+            allLabel="Բոլոր տարիները"
+            options={admissionYears.map((y) => ({ value: y, label: y }))}
           />
           <SelectFilter label="Ուսուցման վճար" value={funding} onChange={setFunding} allLabel="Բոլորը" options={toOptions(FUNDING)} />
+        </div>
+        <div className="filter-row--end">
+          <button type="button" className="link-btn" onClick={clearFilters}>
+            Մաքրել զտիչները
+          </button>
         </div>
       </FilterBar>
 

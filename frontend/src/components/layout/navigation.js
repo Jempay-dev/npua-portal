@@ -17,10 +17,10 @@ import {
 const DEAN_MENU = [
   { to: "/", label: "Գլխավոր", icon: HomeIcon },
   { section: "Տվյալներ" },
+  { to: "/departments", label: "Ամբիոններ", icon: BuildingIcon },
   { to: "/students", label: "Ուսանողներ", icon: StudentIcon },
   { to: "/groups", label: "Խմբեր", icon: GroupIcon },
   { to: "/subjects", label: "Առարկաներ", icon: BookIcon },
-  { to: "/departments", label: "Ամբիոններ", icon: BuildingIcon },
   { to: "/rooms", label: "Դասասենյակներ", icon: DoorIcon },
   { to: "/workload", label: "Բեռնվածություն", icon: LinkIcon },
   { section: "Քննություններ" },
@@ -35,6 +35,7 @@ const DEPARTMENT_MENU = [
   { to: "/", label: "Իմ առարկաները", icon: BookIcon },
   { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
   { to: "/department", label: "Ամբիոն", icon: BuildingIcon, headOnly: true },
+  { to: "/department-rooms", label: "Դասասենյակներ", icon: DoorIcon, headOnly: true },
 ];
 
 const STUDENT_MENU = [

@@ -1,13 +1,21 @@
+// Ամբիոններ — colored cards like on the Խմբեր page.
+// Clicking a card opens /departments/:id (members + specialties).
+
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
-import { EditIcon, PlusIcon } from "../../components/ui/Icons.jsx";
+import { EditIcon, GroupIcon, PlusIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { addItem, newId, updateItem, useData } from "../../data/store.js";
-import { byId, teachersOfDepartment } from "../../data/queries.js";
+import { byId, specialtiesOfDepartment, teachersOfDepartment } from "../../data/queries.js";
 import { fullName } from "../../utils/format.js";
 
+// Card header colors, taken in turn (a new ամբիոն simply gets the next one).
+const DEPARTMENT_COLORS = ["green", "blue", "teal", "purple"];
+
 export default function DepartmentsPage() {
+  const navigate = useNavigate();
   const data = useData();
   const { can } = useAuth();
   const canEdit = can("manageAccounts");
@@ -34,6 +42,8 @@ export default function DepartmentsPage() {
     },
   ];
 
+  const openDepartment = (department) => navigate(`/departments/${department.id}`);
+
   return (
     <>
       <PageHeader
@@ -48,38 +58,47 @@ export default function DepartmentsPage() {
         }
       />
 
-      <div className="department-list">
-        {data.departments.map((d) => {
-          const teachers = teachersOfDepartment(data, d.id);
+      <div className="group-grid">
+        {data.departments.map((d, index) => {
           const head = byId(data.users, d.headId);
           return (
-            <article key={d.id} className="card department-card">
-              <header className="department-card__head">
-                <div>
-                  <h2 className="card__title">{d.name}</h2>
-                  <p className="muted">
-                    Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"} · {teachers.length} դասախոս
-                  </p>
+            // The whole card opens the ամբիոն's page.
+            <article
+              key={d.id}
+              className="group-card"
+              role="link"
+              tabIndex={0}
+              onClick={() => openDepartment(d)}
+              onKeyDown={(e) => e.key === "Enter" && openDepartment(d)}
+            >
+              <header className={`group-card__head group-card__head--${DEPARTMENT_COLORS[index % DEPARTMENT_COLORS.length]}`}>
+                <h2 className="department-card__name">{d.name}</h2>
+              </header>
+              <div className="group-card__body">
+                <p className="group-card__department">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
+                <div className="chips">
+                  <span className="chip">{specialtiesOfDepartment(d.id).length} մասնագիտություն</span>
                 </div>
+              </div>
+              <footer className="group-card__foot">
+                <span>
+                  <GroupIcon size={16} /> {teachersOfDepartment(data, d.id).length} դասախոս
+                </span>
                 {canEdit && (
-                  <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(d)}>
-                    <EditIcon />
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    title="Խմբագրել"
+                    onClick={(e) => {
+                      e.stopPropagation(); // don't also open the ամբիոն page
+                      setEditing(d);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
+                    <EditIcon size={16} />
                   </button>
                 )}
-              </header>
-              <ul className="people">
-                {teachers.map((t) => (
-                  <li key={t.id} className="people__item">
-                    <span className="avatar avatar--sm">{t.firstName[0] + t.lastName[0]}</span>
-                    <div>
-                      <p className="people__name">{fullName(t)}</p>
-                      <p className="people__meta">
-                        {t.position} · {t.email}
-                      </p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              </footer>
             </article>
           );
         })}

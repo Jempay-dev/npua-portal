@@ -49,10 +49,6 @@ export default function TranscriptPage({ studentId }) {
         <table className="paper-table paper-table--info">
           <tbody>
             <tr>
-              <th>Ուսանողական №</th>
-              <td>{student.studentNo}</td>
-            </tr>
-            <tr>
               <th>Ազգանուն Անուն Հայրանուն</th>
               <td className="strong">{fullName(student)}</td>
             </tr>

@@ -2,17 +2,14 @@ import { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
-import Badge from "../../components/ui/Badge.jsx";
+import { SHARED_ROOM, roomColumns } from "../../components/ui/roomColumns.jsx";
 import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { addItem, newId, removeItem, updateItem, useData } from "../../data/store.js";
-import { byId } from "../../data/queries.js";
 import { ROOM_STATUS } from "../../data/constants.js";
 import { toOptions } from "../../utils/format.js";
 
-const SHARED = "Ընդհանուր"; // a room that belongs to no ամբիոն
-const yesNo = (value) => (value ? "Այո" : "Ոչ");
 
 export default function RoomsPage() {
   const data = useData();
@@ -53,16 +50,7 @@ export default function RoomsPage() {
   };
 
   const columns = [
-    { key: "name", label: "Լսարան", className: "strong" },
-    { key: "capacity", label: "Տեղեր", className: "num" },
-    { key: "department", label: "Ամբիոն", render: (r) => byId(data.departments, r.departmentId)?.name ?? SHARED },
-    { key: "projector", label: "Պրոյեկտոր", render: (r) => yesNo(r.projector) },
-    { key: "computer", label: "Համակարգիչ", render: (r) => yesNo(r.computer) },
-    {
-      key: "status",
-      label: "Կարգավիճակ",
-      render: (r) => <Badge tone={ROOM_STATUS[r.status].tone}>{ROOM_STATUS[r.status].label}</Badge>,
-    },
+    ...roomColumns(data),
     {
       key: "actions",
       label: "",
@@ -102,7 +90,7 @@ export default function RoomsPage() {
             value={departmentId}
             onChange={setDepartmentId}
             allLabel="Բոլորը"
-            options={[{ value: "shared", label: SHARED }, ...departmentOptions]}
+            options={[{ value: "shared", label: SHARED_ROOM }, ...departmentOptions]}
           />
           <SelectFilter label="Կարգավիճակ" value={status} onChange={setStatus} allLabel="Բոլորը" options={toOptions(ROOM_STATUS)} />
         </div>

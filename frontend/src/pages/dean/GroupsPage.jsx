@@ -6,7 +6,7 @@ import { FilterBar, SearchBox, Segmented, SelectFilter } from "../../components/
 import { CalendarIcon, EditIcon, GroupIcon, PlusIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { addItem, newId, updateItem, useData } from "../../data/store.js";
-import { byId, specialtyOf, studentsOfGroup } from "../../data/queries.js";
+import { departmentOfGroup, specialtiesOfDepartment, specialtyOf, studentsOfGroup } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR, LEVELS, SPECIALTIES } from "../../data/constants.js";
 import { courseLabel, groupCourse, semesterKey } from "../../utils/semester.js";
 import { matches } from "../../utils/format.js";
@@ -23,6 +23,7 @@ export default function GroupsPage() {
   const canEdit = can("editData");
 
   const [search, setSearch] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
   const [specialtyId, setSpecialtyId] = useState("");
   const [level, setLevel] = useState("");
   const [course, setCourse] = useState("");
@@ -31,10 +32,20 @@ export default function GroupsPage() {
   const groups = data.groups.filter(
     (g) =>
       matches(g.code, search) &&
+      (!departmentId || departmentOfGroup(data, g)?.id === departmentId) &&
       (!specialtyId || g.specialtyId === specialtyId) &&
       (!level || g.level === level) &&
       (!course || groupCourse(g, CURRENT_YEAR) === Number(course))
   );
+
+  // With an ամբիոն chosen, only its specialties can be picked.
+  const specialtyChoices = departmentId ? specialtiesOfDepartment(departmentId) : SPECIALTIES;
+
+  const chooseDepartment = (id) => {
+    setDepartmentId(id);
+    // Drop a chosen specialty that doesn't belong to the new ամբիոն.
+    if (id && !specialtiesOfDepartment(id).some((s) => s.id === specialtyId)) setSpecialtyId("");
+  };
 
   const fields = [
     { name: "code", label: "Խմբի կոդ", required: true },
@@ -50,7 +61,7 @@ export default function GroupsPage() {
   ];
 
   const save = (values) => {
-    const group = { ...values, level: SPECIALTIES.find((s) => s.id === values.specialtyId).level, departmentId: "d1" };
+    const group = { ...values, level: SPECIALTIES.find((s) => s.id === values.specialtyId).level };
     if (editing.id) updateItem("groups", editing.id, group);
     else addItem("groups", { id: newId("g"), ...group });
     setEditing(null);
@@ -60,6 +71,7 @@ export default function GroupsPage() {
 
   const clearFilters = () => {
     setSearch("");
+    setDepartmentId("");
     setSpecialtyId("");
     setLevel("");
     setCourse("");
@@ -83,11 +95,18 @@ export default function GroupsPage() {
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ խմբի կոդի (օր.՝ SS-211)" />
         <div className="filter-row">
           <SelectFilter
+            label="Ամբիոն"
+            value={departmentId}
+            onChange={chooseDepartment}
+            allLabel="Բոլոր ամբիոնները"
+            options={data.departments.map((d) => ({ value: d.id, label: d.name }))}
+          />
+          <SelectFilter
             label="Մասնագիտություն"
             value={specialtyId}
             onChange={setSpecialtyId}
             allLabel="Բոլոր մասնագիտությունները"
-            options={SPECIALTIES.map((s) => ({ value: s.id, label: s.name }))}
+            options={specialtyChoices.map((s) => ({ value: s.id, label: s.name }))}
           />
         </div>
         <div className="filter-row filter-row--end">
@@ -128,7 +147,7 @@ export default function GroupsPage() {
                 <p className="group-card__specialty">{specialty?.name}</p>
               </header>
               <div className="group-card__body">
-                <p className="group-card__department">{byId(data.departments, g.departmentId)?.name}</p>
+                <p className="group-card__department">{departmentOfGroup(data, g)?.name}</p>
                 <div className="chips">
                   <span className="chip">{courseLabel(groupCourse(g, CURRENT_YEAR))}</span>
                   <span className="chip">{LEVELS[g.level].label}</span>

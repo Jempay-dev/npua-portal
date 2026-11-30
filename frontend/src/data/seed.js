@@ -267,12 +267,12 @@ function buildStudents(groups) {
       const gender = random() < 0.55 ? "male" : "female";
       const firstName = pick(gender === "male" ? MALE_NAMES : FEMALE_NAMES);
       const birthYear = group.admissionYear - (group.level === "master" ? 22 : 18) + between(-1, 0);
-      const studentNo = `${group.level === "master" ? "MS" : "BS"}${group.admissionYear % 100}${digits(8)}`;
+      // The passport number also gives the demo student's email.
+      const passport = `${pick(["AL", "AS", "AV", "AN"])}0${digits(6)}`;
 
       students.push({
         id: `st${students.length + 1}`,
         groupId: group.id,
-        studentNo,
         lastName: pick(SURNAMES),
         firstName,
         middleName: `${pick(MALE_NAMES)}ի`,
@@ -281,8 +281,8 @@ function buildStudents(groups) {
         admissionDate: `${group.admissionYear}-09-${between(10, 15)}`,
         orderNo: `01-05/${between(1900, 3400)}`,
         funding: random() < 0.45 ? "state" : "paid",
-        email: `${studentNo.toLowerCase()}@polytech.am`,
-        passport: `${pick(["AL", "AS", "AV", "AN"])}0${digits(6)}`,
+        email: `${passport.toLowerCase()}@polytech.am`,
+        passport,
         phone: `+374 9${between(1, 9)} ${digits(6)}`,
         address: `${pick(ADDRESSES)} ${between(1, 120)}`,
         admissionScore: Number((55 + random() * 40).toFixed(2)),
@@ -438,7 +438,7 @@ const ROOMS = [
 export function createSeed() {
   random = createRandom(2026);
 
-  const groups = GROUPS.map((g) => ({ ...g, level: SPECIALTIES.find((s) => s.id === g.specialtyId).level, departmentId: "d1" }));
+  const groups = GROUPS.map((g) => ({ ...g, level: SPECIALTIES.find((s) => s.id === g.specialtyId).level }));
   const staff = buildStaff();
   const { subjects, curriculum } = buildSubjectsAndCurriculum();
   const students = buildStudents(groups);

@@ -17,6 +17,7 @@ import DeanHome from "./pages/dean/DeanHome.jsx";
 import StudentsPage from "./pages/dean/StudentsPage.jsx";
 import GroupsPage from "./pages/dean/GroupsPage.jsx";
 import SubjectsPage from "./pages/dean/SubjectsPage.jsx";
+import DepartmentDetailPage from "./pages/dean/DepartmentDetailPage.jsx";
 import DepartmentsPage from "./pages/dean/DepartmentsPage.jsx";
 import RoomsPage from "./pages/dean/RoomsPage.jsx";
 import WorkloadPage from "./pages/dean/WorkloadPage.jsx";
@@ -29,6 +30,7 @@ import UsersPage from "./pages/dean/UsersPage.jsx";
 // Ամբիոն
 import TeacherHome from "./pages/department/TeacherHome.jsx";
 import DepartmentPage from "./pages/department/DepartmentPage.jsx";
+import DepartmentRoomsPage from "./pages/department/DepartmentRoomsPage.jsx";
 
 // Ուսանող
 import StudentGrades from "./pages/student/StudentGrades.jsx";
@@ -67,6 +69,7 @@ export default function App() {
         <Route path="/groups" element={dean(<GroupsPage />)} />
         <Route path="/subjects" element={dean(<SubjectsPage />)} />
         <Route path="/departments" element={dean(<DepartmentsPage />)} />
+        <Route path="/departments/:id" element={dean(<DepartmentDetailPage />)} />
         <Route path="/rooms" element={dean(<RoomsPage />)} />
         <Route path="/workload" element={dean(<WorkloadPage />)} />
         <Route path="/sheets" element={dean(<SheetsPage />)} />
@@ -75,6 +78,7 @@ export default function App() {
         <Route path="/users" element={dean(<UsersPage />, "manageAccounts")} />
 
         <Route path="/department" element={<Guard allowed={Boolean(headOf)}><DepartmentPage /></Guard>} />
+        <Route path="/department-rooms" element={<Guard allowed={Boolean(headOf)}><DepartmentRoomsPage /></Guard>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

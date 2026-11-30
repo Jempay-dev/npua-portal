@@ -1,0 +1,121 @@
+# CLAUDE.md
+
+University project: a web portal for the National Polytechnic University of Armenia (ՀԱՊՀ).
+One faculty. Three kinds of users: **Դեկանատ** (dean's office, admin), **Ամբիոն** (department:
+teachers + one վարիչ/head), **Ուսանող** (students). Main department in focus:
+*Ծրագրային ապահովման և կիբերանվտանգության ամբիոն*.
+
+Status: **front end only** (React + Vite). All data is made up and lives in the browser
+(localStorage). No backend yet — the `api/` and `data/store.js` layers are the seams to replace.
+
+## How to work with this user
+
+- **Ask questions before coding.** For any non-trivial request: list your questions (or say
+  "I don't have questions"), then wait for the user to write **start**. Don't change code before that.
+- **Keep code simple, readable and easy to change.** No clever abstractions, no new libraries
+  unless clearly needed. One rule / formula = one place in the code.
+- The user writes English mixed with Armenian (and some Russian, e.g. "ведомасть"). Reply in English,
+  keep their terms. **Everything in the UI is in Armenian.**
+- Explain simply; the user is a student, not a senior developer. Give exact commands for Windows/PowerShell.
+- Only commit / push when asked. Commits use `Jempay-dev <Jempay-dev@users.noreply.github.com>`
+  (keeps the real email private). If `git push` can't authenticate from your shell, ask the user to
+  run it in their own terminal.
+- After changes: `npm run build` must pass. Render-check pages if you can (see Testing).
+
+## Run
+
+```
+cd frontend
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build into frontend/dist
+```
+
+Demo accounts (password `password123`): `dean@`, `secretary@`, `head@`, `teacher@`, `student@`
++ `polytech.am`; `new@polytech.am` is not activated (code `123456`).
+Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced.
+
+## Code style
+
+- **Plain JavaScript + JSX**, React 18 function components, hooks only. No TypeScript, no state
+  library, no CSS framework.
+- 2-space indent, double quotes, semicolons, trailing commas, lines up to ~120 chars.
+- One component per file, `export default function PageName()`. Small helper components may live
+  at the bottom of the same file.
+- **Every file starts with a short comment** saying what it is / the rules it follows (in English).
+  Comment the *why*, not the obvious.
+- Names: `camelCase` for values/functions, `PascalCase` for components, `UPPER_SNAKE` for fixed
+  lists/constants. Data ids are short strings (`st12`, `g3`, `a40`); new ones come from `newId(prefix)`.
+- Pages follow the same shape: `useData()` → filter state with `useState` → derived rows →
+  `columns` array for `DataTable` → `FormModal` for add/edit (fields described as an array).
+- Read data with helpers from `data/queries.js`; write with `addItem / updateItem / removeItem /
+  setValues` from `data/store.js`. Never mutate data in place.
+- UI text is Armenian strings inline in the JSX (no i18n layer). Armenian full stop is `։`,
+  question mark `՞` goes on the stressed vowel.
+- Prefer one shared component over copy-paste once something is used twice
+  (e.g. `TableScroll`, `ActivationCodeModal`, `FormModal`).
+
+## CSS
+
+Plain CSS in `frontend/src/styles/`, imported in this order by `index.css`:
+`tokens` (colors, sizes, font) → `base` → `auth` → `layout` → `components` → `pages` → `print`.
+
+- Colors and sizes only through variables in `tokens.css` (`--green-600`, `--border`, `--radius`…).
+- Class names are BEM-like: `.group-card`, `.group-card__head`, `.group-card__head--blue`, state `.is-active`.
+- Generic pieces go to `components.css`, single-page styles to `pages.css` under a comment header.
+- Font: **Noto Sans Armenian** (Google Fonts) — other fonts lack Armenian letters.
+- Palette: green `#0f7a5c` (primary buttons, active menu), blue `#2c62b0`, white cards on `#f4f6f8`.
+- Phone layout: sidebar becomes a horizontal row under 900px.
+
+## Project structure
+
+```
+frontend/src/
+  App.jsx                  all routes + who may open them (Guard)
+  api/auth.js              sign in, activation, password check (mock)
+  context/AuthContext.jsx  signed-in user: isDean, isStudent, student, headOf, can(permission)
+  data/
+    constants.js           fixed lists: specialties, permissions, statuses, room status…
+    seed.js                builds the demo data (seeded random → same data on every reset)
+    store.js               localStorage "database" + useData() hook
+    queries.js             joins: courseOf, sheetDetails, groupProgress, studentTranscript…
+  utils/
+    grading.js             score → letter → թվանիշ, ՄՈԳ, առաջադիմություն category
+    scheduler.js           exam schedule generator + conflict check
+    sheetRules.js          who can view / edit / send / sign a grade sheet
+    semester.js, format.js, validation.js, exportExcel.js
+  components/  auth/ (login pieces)  layout/ (topbar, sidebar, menu)  ui/ (table, modal, form, filters…)
+  pages/       auth/  dean/  department/  student/  shared/ (grade sheet, read-only exam schedule)
+```
+
+## Domain rules (decided with the user — don't change without asking)
+
+- **Grades:** each subject each semester = midterm 1 (0–20) + midterm 2 (0–20) + final (0–60).
+  Pass ≥ 50. Ստուգարք subjects are only pass/fail (S/U).
+  `GRADE_SCALE` in `utils/grading.js` is a **guess** until the official table arrives.
+- **ՄՈԳ** = credit-weighted average of grade points; ստուգարք subjects are not counted.
+- **Առաջադիմություն categories:** Գերազանց (all A), Լավ և Գերազանց (A/B), Խառը, Բավարար (C/D/E),
+  Անբավարար (any fail). Pending confirmation.
+- **Subjects** have only name + ամբիոն. Semester, credits and type come from the **specialty's plan**
+  (`curriculum`) — use `courseOf(data, assignment)`, never read credits from the subject. No subject codes shown.
+- **Տեղեկագիր (ведомость)** flow: `draft` (responsible teacher) → `head_review` (վարիչ, can send back)
+  → `dean_review` → `approved`. The դեկանատ approves by **signing** (password check, one shared
+  "Դեկանատ" signature showing who/when) and can unsign to fix mistakes. Only approved sheets count.
+- **Responsible teachers:** several per subject, or **Հանձնաժողով** (`commission: true` = the whole ամբիոն).
+- **Students** see midterms immediately, final/total only after approval; only their own data and group.
+- **Exam schedule:** only final exams; working days only; a group has ≤ 1 exam/day and a minimum gap
+  of N days; no examiner or room clashes (Հանձնաժողով exams skip the examiner check); rooms must be
+  usable and belong to the subject's ամբիոն or be shared. Hidden from others until the դեկանատ
+  presses **Հաստատել և հրապարակել**. Exported to Excel.
+- **Accounts:** the դեկանատ creates all accounts (staff on Օգտատերեր, students on Ուսանողներ);
+  each starts inactive with a 6-digit activation code. Permissions are per account.
+- PDFs are made with the browser print dialog ("Save as PDF") — keeps Armenian letters correct.
+
+## Testing
+
+There is no test framework. What has worked:
+- `npm run build` for syntax/import errors.
+- A Node script that starts Vite in middleware mode, `ssrLoadModule`s `App.jsx`, fakes
+  `localStorage`/`sessionStorage`, and `renderToString`s every route for each demo user
+  (session key `npua-session` = user id). Ignore React's `useLayoutEffect` SSR warnings.
+- Logic checks by importing `data/seed.js`, `data/queries.js`, `utils/*.js` directly in Node.

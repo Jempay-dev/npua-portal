@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import TableScroll from "../../components/ui/TableScroll.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import { FilterBar, SelectFilter, SemesterFilter } from "../../components/ui/Filters.jsx";
 import { useData } from "../../data/store.js";
@@ -54,7 +55,7 @@ function ProgressTable({ progress }) {
 
   return (
     <section className="card card--flush">
-      <div className="table-wrap">
+      <TableScroll>
         <table className="table progress-table">
           <thead>
             <tr>
@@ -95,7 +96,7 @@ function ProgressTable({ progress }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </section>
   );
 }
@@ -114,7 +115,7 @@ function SummaryTable({ rows }) {
 
   return (
     <section className="card card--flush">
-      <div className="table-wrap">
+      <TableScroll>
         <table className="table summary-table">
           <thead>
             <tr>
@@ -144,7 +145,7 @@ function SummaryTable({ rows }) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </section>
   );
 }

@@ -141,23 +141,32 @@
   margin-left: auto;
 }
 
-/* Ամբիոններ */
-.department-list {
+/* Ամբիոններ: cards reuse .group-card; names are long, so a smaller title */
+.department-card__name {
+  position: relative; /* stay above the corner ring */
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* One ամբիոն: members and specialties side by side, stacked on small screens */
+.department-detail {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 20px;
+  align-items: start;
 }
 
-.department-card__head {
+.department-detail .card {
+  margin-bottom: 0;
+}
+
+.specialty-item {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.department-card__head .card__title {
-  margin-bottom: 2px;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
 }
 
 .people {

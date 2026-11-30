@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import TableScroll from "../../components/ui/TableScroll.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import { SheetStatusBadge } from "../../components/ui/Badge.jsx";
@@ -123,7 +124,7 @@ function SheetEditor({ details }) {
       </section>
 
       <section className="card card--flush">
-        <div className="table-wrap">
+        <TableScroll>
           <table className="table sheet-table">
             <thead>
               <tr>
@@ -187,7 +188,7 @@ function SheetEditor({ details }) {
               })}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         <p className="sheet-summary">
           Գնահատված՝ {graded.length}/{students.length} · Անցել՝ {passed.length} · Չի անցել՝ {graded.length - passed.length}
         </p>
