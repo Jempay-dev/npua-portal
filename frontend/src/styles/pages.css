@@ -303,11 +303,37 @@
 }
 
 /* Քննատախտակ */
+/* Title on the left, "Կազմել" button on the right; the fields get the full row below */
+.schedule-settings__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.schedule-settings__head .card__title {
+  margin-bottom: 0;
+}
+
 .schedule-settings {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   align-items: end;
   gap: 16px;
+}
+
+/* Status line: badge, note, and the publish button on the right (wraps on phones) */
+.publish-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.publish-bar .btn {
+  margin-left: auto;
 }
 
 .schedule-table tr.is-conflict td {

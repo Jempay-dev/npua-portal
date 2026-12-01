@@ -1,12 +1,10 @@
 import { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
-import { roomColumns } from "../../components/ui/roomColumns.jsx";
-import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
+import { roomColumns, roomMatches } from "../../components/ui/roomColumns.jsx";
+import { FilterBar, NumberFilter, SearchBox } from "../../components/ui/Filters.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../data/store.js";
-import { ROOM_STATUS } from "../../data/constants.js";
-import { matches, toOptions } from "../../utils/format.js";
 
 // Page for the ամբիոնի վարիչ: the rooms (լսարաններ) that belong to his ամբիոն.
 // View only — rooms are added and changed by the դեկանատ. Shared rooms are not listed.
@@ -15,10 +13,17 @@ export default function DepartmentRoomsPage() {
   const data = useData();
   const { headOf } = useAuth();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [minSeats, setMinSeats] = useState("");
+  const [maxSeats, setMaxSeats] = useState("");
 
   const ownRooms = data.rooms.filter((r) => r.departmentId === headOf.id);
-  const rooms = ownRooms.filter((r) => matches(r.name, search) && (!status || r.status === status));
+  const rooms = ownRooms.filter((r) => roomMatches(r, search, minSeats, maxSeats));
+
+  const clearFilters = () => {
+    setSearch("");
+    setMinSeats("");
+    setMaxSeats("");
+  };
 
   return (
     <>
@@ -27,7 +32,13 @@ export default function DepartmentRoomsPage() {
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ լսարանի համարի" />
         <div className="filter-row">
-          <SelectFilter label="Կարգավիճակ" value={status} onChange={setStatus} allLabel="Բոլորը" options={toOptions(ROOM_STATUS)} />
+          <NumberFilter label="Նվազագույն տեղեր" value={minSeats} onChange={setMinSeats} placeholder="օր.՝ 40" />
+          <NumberFilter label="Առավելագույն տեղեր" value={maxSeats} onChange={setMaxSeats} placeholder="օր.՝ 100" />
+        </div>
+        <div className="filter-row--end">
+          <button type="button" className="link-btn" onClick={clearFilters}>
+            Մաքրել զտիչները
+          </button>
         </div>
       </FilterBar>
 

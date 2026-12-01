@@ -61,11 +61,6 @@ export const USER_TYPES = {
   department: "Ամբիոն",
 };
 
-export const ROOM_STATUS = {
-  usable: { label: "Օգտագործելի", tone: "success" },
-  repair: { label: "Վերանորոգման մեջ", tone: "warning" },
-};
-
 // Shown instead of names when the whole ամբիոն is responsible for an exam.
 export const COMMISSION_LABEL = "Հանձնաժողով";
 

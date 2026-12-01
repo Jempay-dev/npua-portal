@@ -1,9 +1,8 @@
-import Badge from "./Badge.jsx";
 import { byId } from "../../data/queries.js";
-import { ROOM_STATUS } from "../../data/constants.js";
+import { matches } from "../../utils/format.js";
 
-// Table columns for a list of rooms (լսարաններ), shared by the դեկանատ's Դասասենյակներ page
-// and the ամբիոնի վարիչ's page. The վարիչ sees only his own ամբիոն, so he gets no Ամբիոն column.
+// Shared pieces for room (լսարան) lists: the դեկանատ's Դասասենյակներ page and the ամբիոնի վարիչ's page.
+// The վարիչ sees only his own ամբիոն, so he gets no Ամբիոն column.
 
 export const SHARED_ROOM = "Ընդհանուր"; // a room that belongs to no ամբիոն
 const yesNo = (value) => (value ? "Այո" : "Ոչ");
@@ -19,10 +18,12 @@ export function roomColumns(data, { showDepartment = true } = {}) {
     },
     { key: "projector", label: "Պրոյեկտոր", render: (r) => yesNo(r.projector) },
     { key: "computer", label: "Համակարգիչ", render: (r) => yesNo(r.computer) },
-    {
-      key: "status",
-      label: "Կարգավիճակ",
-      render: (r) => <Badge tone={ROOM_STATUS[r.status].tone}>{ROOM_STATUS[r.status].label}</Badge>,
-    },
   ].filter(Boolean);
 }
+
+/** Search by room number / name, and "Նվազագույն տեղեր": rooms with at least that many seats ("" = any). */
+// Empty min / max ("") means no limit on that side.
+export const roomMatches = (room, search, minSeats, maxSeats) =>
+  matches(room.name, search) &&
+  (!minSeats || room.capacity >= Number(minSeats)) &&
+  (!maxSeats || room.capacity <= Number(maxSeats));

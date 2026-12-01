@@ -32,9 +32,9 @@ const DEAN_MENU = [
 ];
 
 const DEPARTMENT_MENU = [
+  { to: "/department", label: "Ամբիոն", icon: BuildingIcon, headOnly: true },
   { to: "/", label: "Իմ առարկաները", icon: BookIcon },
   { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
-  { to: "/department", label: "Ամբիոն", icon: BuildingIcon, headOnly: true },
   { to: "/department-rooms", label: "Դասասենյակներ", icon: DoorIcon, headOnly: true },
 ];
 

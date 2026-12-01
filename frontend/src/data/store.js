@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
 import { createSeed } from "./seed.js";
 
 // Change the version when the data shape changes, so old saved data is replaced.
-const STORAGE_KEY = "npua-data-v4";
+const STORAGE_KEY = "npua-data-v6";
 const listeners = new Set();
 let data = load();
 

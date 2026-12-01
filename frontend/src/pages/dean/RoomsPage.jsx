@@ -2,22 +2,24 @@ import { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
-import { SHARED_ROOM, roomColumns } from "../../components/ui/roomColumns.jsx";
-import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
+import { SHARED_ROOM, roomColumns, roomMatches } from "../../components/ui/roomColumns.jsx";
+import { FilterBar, NumberFilter, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { addItem, newId, removeItem, updateItem, useData } from "../../data/store.js";
-import { ROOM_STATUS } from "../../data/constants.js";
-import { toOptions } from "../../utils/format.js";
 
+// Դասասենյակներ (դեկանատ): every room, with add / edit / delete.
+// The Քննատախտակ uses a room only if it has enough seats and belongs to the subject's ամբիոն or is shared.
 
 export default function RoomsPage() {
   const data = useData();
   const { can } = useAuth();
   const canEdit = can("editData") || can("makeSchedule");
 
+  const [search, setSearch] = useState("");
   const [departmentId, setDepartmentId] = useState("");
-  const [status, setStatus] = useState("");
+  const [minSeats, setMinSeats] = useState("");
+  const [maxSeats, setMaxSeats] = useState("");
   const [editing, setEditing] = useState(null);
 
   const departmentOptions = data.departments.map((d) => ({ value: d.id, label: d.name }));
@@ -26,8 +28,15 @@ export default function RoomsPage() {
   const rooms = data.rooms.filter(
     (r) =>
       (!departmentId || (departmentId === "shared" ? !r.departmentId : r.departmentId === departmentId)) &&
-      (!status || r.status === status)
+      roomMatches(r, search, minSeats, maxSeats)
   );
+
+  const clearFilters = () => {
+    setSearch("");
+    setDepartmentId("");
+    setMinSeats("");
+    setMaxSeats("");
+  };
 
   const fields = [
     { name: "name", label: "Լսարան", required: true },
@@ -35,7 +44,6 @@ export default function RoomsPage() {
     { name: "departmentId", label: "Ամբիոն (դատարկ՝ ընդհանուր)", type: "select", full: true, options: departmentOptions },
     { name: "projector", label: "Պրոյեկտոր", type: "yesno" },
     { name: "computer", label: "Համակարգիչ", type: "yesno" },
-    { name: "status", label: "Կարգավիճակ", type: "select", required: true, full: true, options: toOptions(ROOM_STATUS) },
   ];
 
   const save = (values) => {
@@ -73,10 +81,10 @@ export default function RoomsPage() {
     <>
       <PageHeader
         title="Դասասենյակներ"
-        subtitle="Քննատախտակը օգտագործում է միայն առարկայի ամբիոնի կամ ընդհանուր, օգտագործելի լսարանները"
+        subtitle="Քննատախտակը օգտագործում է միայն առարկայի ամբիոնի կամ ընդհանուր լսարանները"
         actions={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ status: "usable" })}>
+            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
               <PlusIcon /> Ավելացնել լսարան
             </button>
           )
@@ -84,6 +92,7 @@ export default function RoomsPage() {
       />
 
       <FilterBar>
+        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ լսարանի համարի" />
         <div className="filter-row">
           <SelectFilter
             label="Ամբիոն"
@@ -92,7 +101,13 @@ export default function RoomsPage() {
             allLabel="Բոլորը"
             options={[{ value: "shared", label: SHARED_ROOM }, ...departmentOptions]}
           />
-          <SelectFilter label="Կարգավիճակ" value={status} onChange={setStatus} allLabel="Բոլորը" options={toOptions(ROOM_STATUS)} />
+          <NumberFilter label="Նվազագույն տեղեր" value={minSeats} onChange={setMinSeats} placeholder="օր.՝ 40" />
+          <NumberFilter label="Առավելագույն տեղեր" value={maxSeats} onChange={setMaxSeats} placeholder="օր.՝ 100" />
+        </div>
+        <div className="filter-row--end">
+          <button type="button" className="link-btn" onClick={clearFilters}>
+            Մաքրել զտիչները
+          </button>
         </div>
       </FilterBar>
 

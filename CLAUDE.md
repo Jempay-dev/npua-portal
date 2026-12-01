@@ -75,7 +75,7 @@ frontend/src/
   api/auth.js              sign in, activation, password check (mock)
   context/AuthContext.jsx  signed-in user: isDean, isStudent, student, headOf, can(permission)
   data/
-    constants.js           fixed lists: specialties, permissions, statuses, room status…
+    constants.js           fixed lists: specialties, permissions, statuses…
     seed.js                builds the demo data (seeded random → same data on every reset)
     store.js               localStorage "database" + useData() hook
     queries.js             joins: courseOf, sheetDetails, groupProgress, studentTranscript…
@@ -103,9 +103,12 @@ frontend/src/
   "Դեկանատ" signature showing who/when) and can unsign to fix mistakes. Only approved sheets count.
 - **Responsible teachers:** several per subject, or **Հանձնաժողով** (`commission: true` = the whole ամբիոն).
 - **Students** see midterms immediately, final/total only after approval; only their own data and group.
-- **Exam schedule:** only final exams; working days only; a group has ≤ 1 exam/day and a minimum gap
-  of N days; no examiner or room clashes (Հանձնաժողով exams skip the examiner check); rooms must be
-  usable and belong to the subject's ամբիոն or be shared. Hidden from others until the դեկանատ
+- **Exam schedule:** only final exams; working days only; the դեկանատ sets the day window
+  (default 09:30–15:00) and the start times are computed: each exam is 120 min with a 30 min break
+  (fixed constants in `scheduler.js`, not shown in the UI; only the start time is displayed); a group has ≤ 1 exam/day and a minimum gap
+  of N days; no examiner or room clashes (Հանձնաժողով exams skip the examiner check); rooms must have
+  enough seats and belong to the subject's ամբիոն or be shared. Rooms have **no status**
+  (no "under repair") — removed on purpose. Hidden from others until the դեկանատ
   presses **Հաստատել և հրապարակել**. Exported to Excel.
 - **Accounts:** the դեկանատ creates all accounts (staff on Օգտատերեր, students on Ուսանողներ);
   each starts inactive with a 6-digit activation code. Permissions are per account.

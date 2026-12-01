@@ -44,10 +44,11 @@ draft ──teacher──▶ head_review ──վարիչ──▶ dean_review �
 
 ## Exam schedule
 
-The դեկանատ generates it (dates, gap days, times), fixes it by hand, then presses
+The դեկանատ generates it (dates, gap days, start and end of the exam day), fixes it by hand, then presses
 **Հաստատել և հրապարակել**. Only then do ամբիոն members (whole schedule) and students
 (their group) see it. Rooms are taken from the subject's ամբիոն or shared rooms,
-and never rooms under repair.
+and must have enough seats for the group. Each exam lasts 120 minutes with a 30-minute
+break, so a 09:30–15:00 day has exams at 09:30 and 12:00.
 
 ## Project structure
 

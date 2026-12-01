@@ -411,26 +411,25 @@ function signDate(key) {
 /* Rooms                                                               */
 /* ------------------------------------------------------------------ */
 
-// [name, capacity, departmentId (null = shared), projector, computer, status]
+// [name, capacity, departmentId (null = shared), projector, computer]
 const ROOMS = [
-  ["5404", 40, "d1", true, false, "usable"],
-  ["5801", 60, "d1", true, true, "usable"],
-  ["2445", 30, "d1", false, true, "usable"],
-  ["5602", 50, "d1", true, true, "repair"],
-  ["2234", 25, "d2", false, false, "usable"],
-  ["2259", 30, "d2", true, false, "usable"],
-  ["2142", 24, "d3", true, false, "usable"],
-  ["2441", 35, "d5", true, true, "usable"],
-  ["1104", 80, null, true, false, "usable"],
-  ["Ընթերցասրահ", 120, null, false, false, "usable"],
-].map(([name, capacity, departmentId, projector, computer, status], i) => ({
+  ["5404", 40, "d1", true, false],
+  ["5801", 60, "d1", true, true],
+  ["2445", 30, "d1", false, true],
+  ["5602", 50, "d1", true, true],
+  ["2234", 25, "d2", false, false],
+  ["2259", 30, "d2", true, false],
+  ["2142", 24, "d3", true, false],
+  ["2441", 35, "d5", true, true],
+  ["1104", 80, null, true, false],
+  ["Ընթերցասրահ", 120, null, false, false],
+].map(([name, capacity, departmentId, projector, computer], i) => ({
   id: `r${i + 1}`,
   name,
   capacity,
   departmentId,
   projector,
   computer,
-  status,
 }));
 
 /* ------------------------------------------------------------------ */
@@ -456,7 +455,7 @@ export function createSeed() {
     assignments,
     sheets,
     schedule: {
-      settings: { start: "2027-01-11", end: "2027-02-05", gapDays: 3, times: ["10:00", "15:00"] },
+      settings: { start: "2027-01-11", end: "2027-02-05", gapDays: 3, dayStart: "09:30", dayEnd: "15:00" },
       items: [],
       unplaced: [],
       published: false,

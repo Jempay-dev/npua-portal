@@ -39,6 +39,23 @@ export function SelectFilter({ label, value, onChange, options, allLabel }) {
   );
 }
 
+/** Labeled number box. Empty ("") means "no filter". */
+export function NumberFilter({ label, value, onChange, placeholder }) {
+  return (
+    <label className="form-field">
+      <span className="form-label">{label}</span>
+      <input
+        type="number"
+        min="0"
+        className="input"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+      />
+    </label>
+  );
+}
+
 const SEMESTER_OPTIONS = ACADEMIC_YEARS.flatMap((year) =>
   [1, 2].map((term) => ({ value: semesterKey(year, term), label: semesterLabel(semesterKey(year, term)) }))
 ).reverse();
