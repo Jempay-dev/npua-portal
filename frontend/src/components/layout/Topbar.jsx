@@ -3,6 +3,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { useData } from "../../data/store.js";
 import { byId } from "../../data/queries.js";
 import { LogoutIcon } from "../ui/Icons.jsx";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 
 export default function Topbar() {
   const navigate = useNavigate();
@@ -34,6 +35,7 @@ export default function Topbar() {
       </div>
 
       <div className="topbar__user">
+        <ThemeSwitch />
         <span className="avatar" aria-hidden="true">
           {initials}
         </span>

@@ -65,6 +65,49 @@
   gap: 12px;
 }
 
+/* Light / dark switch: a pill with a round knob that slides right when dark */
+.theme-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-muted);
+  cursor: pointer;
+}
+
+.theme-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--warning);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+
+.theme-switch.is-active {
+  background: var(--green-600);
+  border-color: var(--green-600);
+}
+
+.theme-switch.is-active .theme-switch__knob {
+  transform: translateX(22px);
+  color: var(--blue-600);
+}
+
+.theme-switch:focus-visible {
+  outline: 3px solid rgba(15, 122, 92, 0.35);
+  outline-offset: 2px;
+}
+
 .topbar__name {
   font-weight: 600;
   font-size: 14px;

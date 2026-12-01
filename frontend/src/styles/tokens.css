@@ -10,15 +10,6 @@
   --teal-600: #1f6f86;
   --purple-600: #4b56a5;
 
-  /* Neutrals */
-  --bg: #f4f6f8;
-  --surface: #ffffff;
-  --surface-muted: #f8fafb;
-  --border: #e2e7ed;
-  --border-strong: #cfd7e0;
-  --text: #1b2433;
-  --muted: #6b7686;
-
   /* Status colors */
   --success: #1f8a5b;
   --success-bg: #e3f4ec;
@@ -47,4 +38,57 @@
   --sidebar-w: 248px;
 
   --font: "Noto Sans Armenian", "Segoe UI", system-ui, sans-serif;
+}
+
+/* Neutrals. Also set on .paper (transcript / grade sheet), which always looks like white paper,
+   even in the dark theme. */
+:root,
+.paper {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-muted: #f8fafb;
+  --border: #e2e7ed;
+  --border-strong: #cfd7e0;
+  --text: #1b2433;
+  --muted: #6b7686;
+}
+
+/* ---------- Dark theme ----------
+   Turned on by the switch in the top bar (data-theme="dark" on <html>). Only the colors change:
+   every other CSS file uses these variables, so nothing else is copied.
+   Screen only, so printing always uses the light colors. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark; /* dark native date / time pickers and scroll bars */
+
+    --green-700: #4fd1a1; /* green text: active menu, links */
+    --green-600: #24a077; /* primary buttons */
+    --green-100: #1d4a3c;
+    --green-50: #16352c; /* active menu background */
+    --blue-600: #3b78d4;
+    --blue-50: #1c2c47;
+    --teal-600: #237a8c;
+    --purple-600: #5560b8;
+
+    --bg: #111827;
+    --surface: #1b2333;
+    --surface-muted: #222b3c;
+    --border: #2d3748;
+    --border-strong: #3c4a5e;
+    --text: #e5e7eb;
+    --muted: #9aa5b5;
+
+    --success: #4ccf94;
+    --success-bg: #163a2c;
+    --warning: #f0b45a;
+    --warning-bg: #3d2f14;
+    --info: #7fb0f0;
+    --info-bg: #1c2c47;
+    --danger: #f07a6c;
+    --danger-bg: #3f1f1f;
+
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.6);
+  }
 }

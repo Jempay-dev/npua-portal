@@ -377,7 +377,8 @@
   max-width: 820px;
   margin: 0 auto;
   padding: 40px 48px;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text); /* the light paper colors from tokens.css, also in the dark theme */
   border: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
   font-size: 13px;
