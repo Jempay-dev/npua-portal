@@ -33,7 +33,52 @@ npm run build      # production build into frontend/dist
 
 Demo accounts (password `password123`): `dean@`, `secretary@`, `head@`, `teacher@`, `student@`
 + `polytech.am`; `new@polytech.am` is not activated (code `123456`).
-Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced.
+Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced (now `npua-data-v6`).
+
+**This PC's quirks:** PowerShell blocks `npm.ps1`, so tell the user `npm.cmd run dev` / `npm.cmd run build`
+(or run npm through Git Bash). Python is not installed — use Node for scripts. `.claude/launch.json` has a
+preview config named `frontend` (port 5173). The real repo is `C:\Users\Jemtay\OneDrive\Desktop\npua-portal`;
+`npua-portal-main` is an old ZIP copy — never edit it.
+
+## Where we are (summary for a new conversation, Dec 2026)
+
+**Repo and hosting.** GitHub `Jempay-dev/npua-portal`, branch `main`; work is committed straight to `main`
+when the user asks ("push and merge"). Fetch first — the user sometimes edits on GitHub. `gh` CLI is not
+installed. Hosting is Vercel (root directory `frontend`, `frontend/vercel.json` rewrites every path to
+`index.html` so refreshes work); it redeploys from `main` automatically. Last pushed commit: `c05afad`.
+
+**Built and on `main`:**
+- Login, activation, password reset (`auth.css`, dark navy design — **don't touch** unless asked).
+- Դեկանատ: dashboard, Ամբիոններ (colored cards → `/departments/:id` with members and specialties),
+  Ուսանողներ (filters: Խումբ, Ամբիոն, Մասնագիտություն, Ընդունման տարի, Ուսուցման վճար; Ամբիոն column),
+  Խմբեր (cards, Ամբիոն filter), Առարկաներ, Դասասենյակներ, Բեռնվածություն, Տեղեկագրեր (signing),
+  Առաջադիմություն, Քննատախտակ, Օգտատերեր, student transcript (print → PDF).
+- Ամբիոն: Իմ առարկաները, Քննատախտակ (read-only); վարիչ also gets Ամբիոն (first in the menu) and
+  Դասասենյակներ (`/department-rooms`, view-only, own rooms only).
+- Ուսանող: own grades, Առաջադիմություն / transcript, own group's exams.
+- Rooms: name, seats, ամբիոն or shared ("Ընդհանուր"), projector, computer. Search + Նվազագույն / Առավելագույն
+  տեղեր filters on both rooms pages (one rule: `roomMatches` in `components/ui/roomColumns.jsx`).
+- Exam schedule settings: period, gap days, Օրվա սկիզբ / Օրվա ավարտ; the Կազմել button sits in the
+  Կարգավորումներ title row.
+- **Dark theme:** switch (`components/layout/ThemeSwitch.jsx`) left of the avatar. It only sets
+  `data-theme="dark"` on `<html>`; the dark colors are one override block in `tokens.css` (screen only, so
+  printing stays light). Not saved — every load starts light. Signing out removes it, so login is never dark.
+  `.paper` (transcript) re-sets the light neutrals so it always looks like white paper.
+  New colors must go through tokens, or they won't switch.
+
+**Decisions made along the way:**
+- Ուսանողական № removed everywhere (also the transcript). Demo student email = lowercase passport number.
+- A group's ամբիոն comes from its specialty (`departmentOfGroup()` in `queries.js`); groups don't store it.
+- The Պարտքեր filter was removed. Rooms have no status.
+- Design for real data volume: the demo data is small, but lists must work with many rows (filters, search,
+  scrolling tables).
+
+**Still open / waiting on the user:**
+- Official grade scale (`GRADE_SCALE` in `utils/grading.js` is a guess).
+- A clean Armenian login side image (`public/brand-panel.jpg` has English text).
+- Առաջադիմություն categories are not confirmed yet.
+- Possibly: remember the dark-theme choice (user said "not for now").
+- Backend / real database — not started.
 
 ## Code style
 
