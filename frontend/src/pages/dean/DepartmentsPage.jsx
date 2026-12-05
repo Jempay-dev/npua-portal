@@ -1,14 +1,19 @@
 // Ամբիոններ — colored cards like on the Խմբեր page.
 // Clicking a card opens /departments/:id (members + specialties).
+// The դեկանատ adds / edits / deletes its own ինստիտուտ's ամբիոններ (rare, but it happens).
+// Deleting a non-empty ամբիոն first moves everything in it (specialties with their groups, teachers,
+// subjects, rooms) to another ամբիոն of the same ինստիտուտ. The Ռեկտորատ sees all of them, view only.
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
-import { EditIcon, GroupIcon, PlusIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { addItem, newId, updateItem, useData } from "../../data/store.js";
-import { byId, specialtiesOfDepartment, teachersOfDepartment } from "../../data/queries.js";
+import MoveAndDeleteModal from "../../components/ui/MoveAndDeleteModal.jsx";
+import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
+import { EditIcon, GroupIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { addItem, getData, newId, removeItem, setValues, updateItem } from "../../data/store.js";
+import { byId, instituteLabel, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
 import { fullName } from "../../utils/format.js";
 
 // Card header colors, taken in turn (a new ամբիոն simply gets the next one).
@@ -16,16 +21,55 @@ const DEPARTMENT_COLORS = ["green", "blue", "teal", "purple"];
 
 export default function DepartmentsPage() {
   const navigate = useNavigate();
-  const data = useData();
-  const { can } = useAuth();
+  const data = useInstituteData();
+  const { can, isRector, instituteId } = useAuth();
   const canEdit = can("manageAccounts");
   const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null); // a non-empty ամբիոն waiting for "move to"
+  const [shownInstitute, setShownInstitute] = useState(""); // Ռեկտորատ's filter
+
+  const departments = data.departments.filter((d) => !shownInstitute || d.instituteId === shownInstitute);
 
   const save = (values) => {
     const department = { name: values.name, headId: values.headId || null };
     if (editing.id) updateItem("departments", editing.id, department);
-    else addItem("departments", { id: newId("d"), ...department });
+    else addItem("departments", { id: newId("d"), instituteId, ...department });
     setEditing(null);
+  };
+
+  // What is still inside an ամբիոն, as short texts ("2 մասնագիտություն (40 ուսանող)", …).
+  const contentsOf = (department) => {
+    const specialties = specialtiesOfDepartment(data, department.id);
+    const groups = data.groups.filter((g) => specialties.some((s) => s.id === g.specialtyId));
+    const students = groups.reduce((sum, g) => sum + studentsOfGroup(data, g.id).length, 0);
+    const teachers = teachersOfDepartment(data, department.id).length;
+    const subjects = data.subjects.filter((s) => s.departmentId === department.id).length;
+    const rooms = data.rooms.filter((r) => r.departmentId === department.id).length;
+    return [
+      specialties.length > 0 && `${specialties.length} մասնագիտություն (${students} ուսանող)`,
+      teachers > 0 && `${teachers} դասախոս`,
+      subjects > 0 && `${subjects} առարկա`,
+      rooms > 0 && `${rooms} լսարան`,
+    ].filter(Boolean);
+  };
+
+  const remove = (department) => {
+    if (contentsOf(department).length > 0) return setDeleting(department);
+    if (confirm(`Ջնջե՞լ այս ամբիոնը՝ «${department.name}»։`)) removeItem("departments", department.id);
+  };
+
+  // Move everything to `targetId`, then delete. The target keeps its own վարիչ.
+  const moveAndDelete = (targetId) => {
+    const current = getData();
+    const move = (item) => (item.departmentId === deleting.id ? { ...item, departmentId: targetId } : item);
+    setValues({
+      specialties: current.specialties.map(move),
+      users: current.users.map(move),
+      subjects: current.subjects.map(move),
+      rooms: current.rooms.map(move),
+      departments: current.departments.filter((d) => d.id !== deleting.id),
+    });
+    setDeleting(null);
   };
 
   const fields = [
@@ -48,7 +92,7 @@ export default function DepartmentsPage() {
     <>
       <PageHeader
         title="Ամբիոններ"
-        subtitle={`${data.departments.length} ամբիոն`}
+        subtitle={`${departments.length} ամբիոն`}
         actions={
           canEdit && (
             <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
@@ -58,8 +102,22 @@ export default function DepartmentsPage() {
         }
       />
 
+      {isRector && (
+        <FilterBar>
+          <div className="filter-row">
+            <SelectFilter
+              label="Ինստիտուտ"
+              value={shownInstitute}
+              onChange={setShownInstitute}
+              allLabel="Բոլոր ինստիտուտները"
+              options={data.institutes.map((i) => ({ value: i.id, label: instituteLabel(i) }))}
+            />
+          </div>
+        </FilterBar>
+      )}
+
       <div className="group-grid">
-        {data.departments.map((d, index) => {
+        {departments.map((d, index) => {
           const head = byId(data.users, d.headId);
           return (
             // The whole card opens the ամբիոն's page.
@@ -75,9 +133,10 @@ export default function DepartmentsPage() {
                 <h2 className="department-card__name">{d.name}</h2>
               </header>
               <div className="group-card__body">
+                {isRector && <p className="group-card__department">{instituteLabel(byId(data.institutes, d.instituteId))}</p>}
                 <p className="group-card__department">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
                 <div className="chips">
-                  <span className="chip">{specialtiesOfDepartment(d.id).length} մասնագիտություն</span>
+                  <span className="chip">{specialtiesOfDepartment(data, d.id).length} մասնագիտություն</span>
                 </div>
               </div>
               <footer className="group-card__foot">
@@ -85,24 +144,23 @@ export default function DepartmentsPage() {
                   <GroupIcon size={16} /> {teachersOfDepartment(data, d.id).length} դասախոս
                 </span>
                 {canEdit && (
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    title="Խմբագրել"
-                    onClick={(e) => {
-                      e.stopPropagation(); // don't also open the ամբիոն page
-                      setEditing(d);
-                    }}
-                    onKeyDown={(e) => e.stopPropagation()}
-                  >
-                    <EditIcon size={16} />
-                  </button>
+                  // Buttons inside the card must not also open the ամբիոն page.
+                  <span className="row-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(d)}>
+                      <EditIcon size={16} />
+                    </button>
+                    <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(d)}>
+                      <TrashIcon size={16} />
+                    </button>
+                  </span>
                 )}
               </footer>
             </article>
           );
         })}
       </div>
+
+      {departments.length === 0 && <p className="empty">Ամբիոններ չկան</p>}
 
       {editing && (
         <FormModal
@@ -111,6 +169,18 @@ export default function DepartmentsPage() {
           initialValues={editing}
           onSubmit={save}
           onClose={() => setEditing(null)}
+        />
+      )}
+
+      {deleting && (
+        <MoveAndDeleteModal
+          title="Ջնջել ամբիոնը"
+          name={deleting.name}
+          contents={contentsOf(deleting)}
+          targetLabel="Տեղափոխել ամբիոն"
+          targets={data.departments.filter((d) => d.id !== deleting.id).map((d) => ({ value: d.id, label: d.name }))}
+          onConfirm={moveAndDelete}
+          onClose={() => setDeleting(null)}
         />
       )}
     </>

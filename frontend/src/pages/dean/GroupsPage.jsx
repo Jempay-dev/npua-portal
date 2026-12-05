@@ -2,29 +2,31 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
-import { FilterBar, SearchBox, Segmented, SelectFilter } from "../../components/ui/Filters.jsx";
+import { FilterBar, SearchBox, Segmented } from "../../components/ui/Filters.jsx";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { CalendarIcon, EditIcon, GroupIcon, PlusIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { addItem, newId, updateItem, useData } from "../../data/store.js";
-import { departmentOfGroup, specialtiesOfDepartment, specialtyOf, studentsOfGroup } from "../../data/queries.js";
-import { CURRENT_TERM, CURRENT_YEAR, LEVELS, SPECIALTIES } from "../../data/constants.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { addItem, newId, updateItem } from "../../data/store.js";
+import { byId, departmentOfGroup, instituteNumber, specialtyOf, studentsOfGroup } from "../../data/queries.js";
+import { CURRENT_TERM, CURRENT_YEAR, LEVELS } from "../../data/constants.js";
 import { courseLabel, groupCourse, semesterKey } from "../../utils/semester.js";
 import { matches } from "../../utils/format.js";
 
 const CURRENT = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 
-// Card header color per specialty (falls back to blue).
-const SPECIALTY_COLORS = { sp1: "blue", sp2: "green", sp3: "purple" };
+// Card header colors: one per specialty, taken in turn.
+const SPECIALTY_COLORS = ["blue", "green", "purple", "teal"];
+
+// Խմբեր: the դեկանատ adds / edits its ինստիտուտ's groups; the Ռեկտորատ sees all of them, view only.
 
 export default function GroupsPage() {
   const navigate = useNavigate();
-  const data = useData();
-  const { can } = useAuth();
+  const data = useInstituteData();
+  const { can, isRector } = useAuth();
   const canEdit = can("editData");
 
   const [search, setSearch] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
-  const [specialtyId, setSpecialtyId] = useState("");
+  const place = usePlaceFilter(data);
   const [level, setLevel] = useState("");
   const [course, setCourse] = useState("");
   const [editing, setEditing] = useState(null);
@@ -32,20 +34,10 @@ export default function GroupsPage() {
   const groups = data.groups.filter(
     (g) =>
       matches(g.code, search) &&
-      (!departmentId || departmentOfGroup(data, g)?.id === departmentId) &&
-      (!specialtyId || g.specialtyId === specialtyId) &&
+      place.matchSpecialty(g.specialtyId) &&
       (!level || g.level === level) &&
       (!course || groupCourse(g, CURRENT_YEAR) === Number(course))
   );
-
-  // With an ամբիոն chosen, only its specialties can be picked.
-  const specialtyChoices = departmentId ? specialtiesOfDepartment(departmentId) : SPECIALTIES;
-
-  const chooseDepartment = (id) => {
-    setDepartmentId(id);
-    // Drop a chosen specialty that doesn't belong to the new ամբիոն.
-    if (id && !specialtiesOfDepartment(id).some((s) => s.id === specialtyId)) setSpecialtyId("");
-  };
 
   const fields = [
     { name: "code", label: "Խմբի կոդ", required: true },
@@ -55,13 +47,13 @@ export default function GroupsPage() {
       type: "select",
       required: true,
       full: true,
-      options: SPECIALTIES.map((s) => ({ value: s.id, label: s.name })),
+      options: data.specialties.map((s) => ({ value: s.id, label: `${s.code} ${s.name}` })),
     },
     { name: "admissionYear", label: "Ընդունման տարի", type: "number", required: true },
   ];
 
   const save = (values) => {
-    const group = { ...values, level: SPECIALTIES.find((s) => s.id === values.specialtyId).level };
+    const group = { ...values, level: byId(data.specialties, values.specialtyId).level };
     if (editing.id) updateItem("groups", editing.id, group);
     else addItem("groups", { id: newId("g"), ...group });
     setEditing(null);
@@ -71,8 +63,7 @@ export default function GroupsPage() {
 
   const clearFilters = () => {
     setSearch("");
-    setDepartmentId("");
-    setSpecialtyId("");
+    place.clear();
     setLevel("");
     setCourse("");
   };
@@ -94,20 +85,7 @@ export default function GroupsPage() {
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ խմբի կոդի (օր.՝ SS-211)" />
         <div className="filter-row">
-          <SelectFilter
-            label="Ամբիոն"
-            value={departmentId}
-            onChange={chooseDepartment}
-            allLabel="Բոլոր ամբիոնները"
-            options={data.departments.map((d) => ({ value: d.id, label: d.name }))}
-          />
-          <SelectFilter
-            label="Մասնագիտություն"
-            value={specialtyId}
-            onChange={setSpecialtyId}
-            allLabel="Բոլոր մասնագիտությունները"
-            options={specialtyChoices.map((s) => ({ value: s.id, label: s.name }))}
-          />
+          <PlaceFilters place={place} />
         </div>
         <div className="filter-row filter-row--end">
           <Segmented
@@ -130,7 +108,8 @@ export default function GroupsPage() {
 
       <div className="group-grid">
         {groups.map((g) => {
-          const specialty = specialtyOf(g);
+          const specialty = specialtyOf(data, g);
+          const color = SPECIALTY_COLORS[data.specialties.indexOf(specialty) % SPECIALTY_COLORS.length] ?? "blue";
           const subjectCount = data.assignments.filter((a) => a.groupId === g.id && a.semester === CURRENT).length;
           return (
             // The whole card opens the group's students.
@@ -142,12 +121,15 @@ export default function GroupsPage() {
               onClick={() => openStudents(g)}
               onKeyDown={(e) => e.key === "Enter" && openStudents(g)}
             >
-              <header className={`group-card__head group-card__head--${SPECIALTY_COLORS[g.specialtyId] ?? "blue"}`}>
+              <header className={`group-card__head group-card__head--${color}`}>
                 <h2 className="group-card__code">{g.code}</h2>
                 <p className="group-card__specialty">{specialty?.name}</p>
               </header>
               <div className="group-card__body">
-                <p className="group-card__department">{departmentOfGroup(data, g)?.name}</p>
+                <p className="group-card__department">
+                  {isRector && `${instituteNumber(data, departmentOfGroup(data, g))} · `}
+                  {departmentOfGroup(data, g)?.name}
+                </p>
                 <div className="chips">
                   <span className="chip">{courseLabel(groupCourse(g, CURRENT_YEAR))}</span>
                   <span className="chip">{LEVELS[g.level].label}</span>

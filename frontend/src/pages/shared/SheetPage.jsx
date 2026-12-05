@@ -6,8 +6,8 @@ import Modal from "../../components/ui/Modal.jsx";
 import { SheetStatusBadge } from "../../components/ui/Badge.jsx";
 import { confirmPassword } from "../../api/auth.js";
 import { ArrowLeftIcon, PrintIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { updateItem, useData } from "../../data/store.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { updateItem } from "../../data/store.js";
 import { byId, sheetDetails } from "../../data/queries.js";
 import { SUBJECT_TYPES } from "../../data/constants.js";
 import { MAX, formatNumber, subjectResult } from "../../utils/grading.js";
@@ -17,9 +17,11 @@ import { sheetAccess } from "../../utils/sheetRules.js";
 
 // Grade sheet (քննական տեղեկագիր / ведомость) of one group in one subject.
 
+// Read through the user's ինստիտուտ, so a sheet of another ինստիտուտ is simply "not found".
+
 export default function SheetPage() {
   const { id } = useParams();
-  const data = useData();
+  const data = useInstituteData();
   const sheet = byId(data.sheets, id);
   if (!sheet) return <Navigate to="/" replace />;
 
@@ -29,7 +31,7 @@ export default function SheetPage() {
 
 function SheetEditor({ details }) {
   const navigate = useNavigate();
-  const data = useData();
+  const data = useInstituteData();
   const auth = useAuth();
   const { sheet, assignment, group, subject, department, students } = details;
   const access = sheetAccess(auth, details);

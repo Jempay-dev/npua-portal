@@ -6,16 +6,19 @@ import FormModal from "../../components/ui/FormModal.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import ActivationCodeModal, { randomCode } from "../../components/ui/ActivationCodeModal.jsx";
 import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { ChartIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { addItem, getData, newId, setValues, updateItem, useData } from "../../data/store.js";
-import { byId, departmentOfGroup, specialtiesOfDepartment, specialtyOf } from "../../data/queries.js";
-import { FUNDING, GENDERS, SPECIALTIES } from "../../data/constants.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { addItem, getData, newId, setValues, updateItem } from "../../data/store.js";
+import { byId, departmentOfGroup, instituteNumber, specialtyOf } from "../../data/queries.js";
+import { FUNDING, GENDERS } from "../../data/constants.js";
 import { formatDate, fullName, matches, toOptions } from "../../utils/format.js";
 
+// Ուսանողներ: the դեկանատ adds / edits its ինստիտուտ's students; the Ռեկտորատ sees every student, view only.
+
 export default function StudentsPage() {
-  const data = useData();
-  const { can } = useAuth();
+  const data = useInstituteData();
+  const { can, isRector } = useAuth();
   const canEdit = can("editData");
   const canManageAccounts = can("manageAccounts");
   const [params] = useSearchParams();
@@ -23,36 +26,25 @@ export default function StudentsPage() {
   const [search, setSearch] = useState("");
   const [groupId, setGroupId] = useState(params.get("group") ?? "");
   const [funding, setFunding] = useState("");
-  const [specialtyId, setSpecialtyId] = useState("");
   const [admissionYear, setAdmissionYear] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
+  const place = usePlaceFilter(data);
   const [editing, setEditing] = useState(null); // null = closed, {} = new, student = edit
   const [codeFor, setCodeFor] = useState(null); // account whose activation code is shown
 
   const groupOf = (s) => byId(data.groups, s.groupId);
-  const inDepartment = (group, id) => departmentOfGroup(data, group)?.id === id;
+
+  // Only groups that fit the chosen ինստիտուտ / ամբիոն / մասնագիտություն can be picked.
+  const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
+  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
 
   const students = data.students.filter(
     (s) =>
-      (!groupId || s.groupId === groupId) &&
-      (!departmentId || inDepartment(groupOf(s), departmentId)) &&
+      place.matchSpecialty(groupOf(s)?.specialtyId) &&
+      (!shownGroupId || s.groupId === shownGroupId) &&
       (!funding || s.funding === funding) &&
-      (!specialtyId || groupOf(s)?.specialtyId === specialtyId) &&
       (!admissionYear || s.admissionDate?.startsWith(admissionYear)) &&
       matches(fullName(s), search)
   );
-
-  // With an ամբիոն chosen, only its groups and specialties can be picked.
-  const groupChoices = departmentId ? data.groups.filter((g) => inDepartment(g, departmentId)) : data.groups;
-  const specialtyChoices = departmentId ? specialtiesOfDepartment(departmentId) : SPECIALTIES;
-
-  const chooseDepartment = (id) => {
-    setDepartmentId(id);
-    if (!id) return;
-    // Drop a chosen group / specialty that doesn't belong to the new ամբիոն.
-    if (groupId && !inDepartment(byId(data.groups, groupId), id)) setGroupId("");
-    if (!specialtiesOfDepartment(id).some((s) => s.id === specialtyId)) setSpecialtyId("");
-  };
 
   // Years that actually appear in the data, newest first.
   const admissionYears = [...new Set(data.students.map((s) => s.admissionDate?.slice(0, 4)).filter(Boolean))].sort().reverse();
@@ -61,9 +53,8 @@ export default function StudentsPage() {
     setSearch("");
     setGroupId("");
     setFunding("");
-    setSpecialtyId("");
     setAdmissionYear("");
-    setDepartmentId("");
+    place.clear();
   };
 
   const fields = [
@@ -89,7 +80,8 @@ export default function StudentsPage() {
     const email = values.email.trim().toLowerCase();
     // The email may already belong to this student's own account, but to nobody else.
     const ownAccount = editing.id ? accountOf(editing) : null;
-    const taken = data.users.some((u) => u.email === email && u.id !== ownAccount?.id);
+    // Emails are unique in the whole university, not only in this ինստիտուտ.
+    const taken = getData().users.some((u) => u.email === email && u.id !== ownAccount?.id);
     if (taken) return alert("Այս էլ. հասցեով հաշիվ արդեն կա։");
     const student = { ...values, email };
 
@@ -115,7 +107,7 @@ export default function StudentsPage() {
 
   // Student accounts work like staff accounts: inactive until activated with the code.
   const createAccount = (student) => {
-    if (data.users.some((u) => u.email === student.email)) return alert("Այս էլ. հասցեով հաշիվ արդեն կա։");
+    if (getData().users.some((u) => u.email === student.email)) return alert("Այս էլ. հասցեով հաշիվ արդեն կա։");
     const user = {
       id: newId("us"),
       type: "student",
@@ -152,13 +144,14 @@ export default function StudentsPage() {
       render: (s) => `${formatDate(s.admissionDate)} (${s.orderNo || "—"})`,
     },
     { key: "funding", label: "Վճար", render: (s) => FUNDING[s.funding]?.label },
+    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteNumber(data, departmentOfGroup(data, groupOf(s))) },
     { key: "department", label: "Ամբիոն", render: (s) => departmentOfGroup(data, groupOf(s))?.name ?? "—" },
     {
       key: "specialty",
       label: "Մասնագիտություն",
-      render: (s) => specialtyOf(byId(data.groups, s.groupId))?.name ?? "—",
+      render: (s) => specialtyOf(data, groupOf(s))?.name ?? "—",
     },
-    { key: "qualification", label: "Որակավորում", render: (s) => specialtyOf(byId(data.groups, s.groupId))?.qualification },
+    { key: "qualification", label: "Որակավորում", render: (s) => specialtyOf(data, groupOf(s))?.qualification },
     { key: "passport", label: "Անձնագիր" },
     { key: "phone", label: "Հեռախոս", className: "nowrap" },
     { key: "email", label: "Էլ. հասցե" },
@@ -224,26 +217,13 @@ export default function StudentsPage() {
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան" />
         <div className="filter-row">
+          <PlaceFilters place={place} />
           <SelectFilter
             label="Խումբ"
-            value={groupId}
+            value={shownGroupId}
             onChange={setGroupId}
             allLabel="Բոլոր խմբերը"
             options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
-          />
-          <SelectFilter
-            label="Ամբիոն"
-            value={departmentId}
-            onChange={chooseDepartment}
-            allLabel="Բոլոր ամբիոնները"
-            options={data.departments.map((d) => ({ value: d.id, label: d.name }))}
-          />
-          <SelectFilter
-            label="Մասնագիտություն"
-            value={specialtyId}
-            onChange={setSpecialtyId}
-            allLabel="Բոլոր մասնագիտությունները"
-            options={specialtyChoices.map((s) => ({ value: s.id, label: s.name }))}
           />
           <SelectFilter
             label="Ընդունման տարի"
@@ -262,7 +242,7 @@ export default function StudentsPage() {
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={students} empty="Ուսանողներ չեն գտնվել" />
+        <DataTable columns={columns.filter(Boolean)} rows={students} empty="Ուսանողներ չեն գտնվել" />
       </section>
 
       {editing && (

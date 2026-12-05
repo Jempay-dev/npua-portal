@@ -1,9 +1,12 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 import { useData } from "../data/store.js";
-import { byId, isHeadOf } from "../data/queries.js";
+import { byId, instituteIdOfUser, isHeadOf, scopeToInstitute } from "../data/queries.js";
 
 // Remembers who is signed in.
 // "Remember me" → localStorage (survives closing the browser), otherwise sessionStorage.
+//
+// User types: "rector" (Ռեկտորատ, the whole university), "dean" (Դեկանատ of one ինստիտուտ),
+// "department" (ամբիոն teacher / վարիչ), "student".
 
 const SESSION_KEY = "npua-session";
 const AuthContext = createContext(null);
@@ -42,7 +45,9 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    isRector: user?.type === "rector",
     isDean: user?.type === "dean",
+    instituteId: instituteIdOfUser(data, user), // null for the Ռեկտորատ
     isStudent: user?.type === "student",
     student: user?.type === "student" ? byId(data.students, user.studentId) : null, // the student record
     headOf: isHeadOf(data, user), // the ամբիոն this user leads, or null
@@ -55,3 +60,13 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
+
+/**
+ * The data this user may see: their own ինստիտուտ only, or everything for the Ռեկտորատ.
+ * Pages read with this instead of useData(); writing still goes through data/store.js.
+ */
+export function useInstituteData() {
+  const data = useData();
+  const { instituteId } = useAuth();
+  return useMemo(() => (instituteId ? scopeToInstitute(data, instituteId) : data), [data, instituteId]);
+}

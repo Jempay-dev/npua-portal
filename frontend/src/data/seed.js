@@ -1,7 +1,14 @@
 // Builds the made-up demo database.
 // A seeded random generator is used, so the data is the same on every reset.
+//
+// Structure: ինստիտուտ → ամբիոն → մասնագիտություն → խումբ → ուսանող.
+// Everything belongs to exactly one ինստիտուտ: a subject is taught by an ամբիոն of the same
+// ինստիտուտ, so each դեկանատ sees a complete, separate set of data.
+//   i1 (14) — the full demo (our ամբիոն d1 lives here)
+//   i2 (08) — a small second ինստիտուտ, so the Ռեկտորատ's lists show more than one
+//   i3 (09) — empty (no ամբիոններ, no դեկանատ yet), e.g. to try deleting an ինստիտուտ
 
-import { ACADEMIC_YEARS, CURRENT_TERM, CURRENT_YEAR, SPECIALTIES } from "./constants.js";
+import { ACADEMIC_YEARS, CURRENT_TERM, CURRENT_YEAR } from "./constants.js";
 import { groupSemesterNo, semesterKey } from "../utils/semester.js";
 
 /* ------------------------------------------------------------------ */
@@ -25,16 +32,36 @@ const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const digits = (count) => Array.from({ length: count }, () => between(0, 9)).join("");
 
 /* ------------------------------------------------------------------ */
-/* Ամբիոններ and staff                                                 */
+/* Ինստիտուտներ, ամբիոններ, մասնագիտություններ                         */
 /* ------------------------------------------------------------------ */
 
-const DEPARTMENTS = [
-  { id: "d1", name: "Ծրագրային ապահովման և կիբերանվտանգության ամբիոն", headId: "t1" },
-  { id: "d2", name: "Բարձրագույն մաթեմատիկայի ամբիոն", headId: "t6" },
-  { id: "d3", name: "Ֆիզիկայի ամբիոն", headId: "t8" },
-  { id: "d4", name: "Օտար լեզուների ամբիոն", headId: "t10" },
-  { id: "d5", name: "Համակարգչային համակարգերի և ցանցերի ամբիոն", headId: "t12" },
+const INSTITUTES = [
+  { id: "i1", number: "14", name: "Տեղեկատվական և հաղորդակցական տեխնոլոգիաների ու էլեկտրոնիկայի ինստիտուտ" },
+  { id: "i2", number: "08", name: "Կիրառական մաթեմատիկայի և ֆիզիկայի ինստիտուտ" },
+  { id: "i3", number: "09", name: "Մեխանիկամեքենաշինական, տրանսպորտային համակարգերի և դիզայնի ինստիտուտ" },
 ];
+
+const DEPARTMENTS = [
+  { id: "d1", instituteId: "i1", name: "Ծրագրային ապահովման և կիբերանվտանգության ամբիոն", headId: "t1" },
+  { id: "d2", instituteId: "i1", name: "Բարձրագույն մաթեմատիկայի ամբիոն", headId: "t6" },
+  { id: "d3", instituteId: "i1", name: "Ֆիզիկայի ամբիոն", headId: "t8" },
+  { id: "d4", instituteId: "i1", name: "Օտար լեզուների ամբիոն", headId: "t10" },
+  { id: "d5", instituteId: "i1", name: "Համակարգչային համակարգերի և ցանցերի ամբիոն", headId: "t12" },
+  { id: "d6", instituteId: "i2", name: "Ընդհանուր մաթեմատիկական կրթության ամբիոն", headId: "t15" },
+  { id: "d7", instituteId: "i2", name: "Մասնագիտական մաթեմատիկական կրթության ամբիոն", headId: "t17" },
+];
+
+// departmentId = the ամբիոն that runs the specialty.
+const SPECIALTIES = [
+  { id: "sp1", code: "061102.00.6", name: "Ծրագրային ճարտարագիտություն", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d1" },
+  { id: "sp2", code: "061901.00.6", name: "Տեղեկատվական անվտանգություն", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d1" },
+  { id: "sp3", code: "061104.00.7", name: "Կիբերանվտանգություն", level: "master", qualification: "Ինֆորմատիկայի մագիստրոս", departmentId: "d1" },
+  { id: "sp4", code: "061101.00.6", name: "Ինֆորմատիկա (համակարգչային գիտություն)", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d7" },
+];
+
+/* ------------------------------------------------------------------ */
+/* Staff                                                               */
+/* ------------------------------------------------------------------ */
 
 const TEACHER_PERMISSIONS = ["enterGrades", "submitSheet"];
 
@@ -53,7 +80,31 @@ const TEACHERS = [
   ["t11", "Հարությունյան", "Աննա", "Սերգեյի", "d4", "Ավագ դասախոս", "a.harutyunyan@polytech.am"],
   ["t12", "Վարդանյան", "Արթուր", "Մհերի", "d5", "Պրոֆեսոր", "a.vardanyan@polytech.am"],
   ["t13", "Եղիազարյան", "Գոռ", "Արտակի", "d5", "Դոցենտ", "g.yeghiazaryan@polytech.am"],
+  // ինստիտուտ 08
+  ["t15", "Մովսիսյան", "Արտակ", "Լևոնի", "d6", "Պրոֆեսոր", "a.movsisyan@polytech.am"],
+  ["t16", "Սաֆարյան", "Գոհար", "Արամի", "d6", "Դոցենտ", "g.safaryan@polytech.am"],
+  ["t17", "Ղարիբյան", "Վարդան", "Ռաֆիկի", "d7", "Պրոֆեսոր", "v.gharibyan@polytech.am"],
+  ["t18", "Երիցյան", "Քնարիկ", "Սուրենի", "d7", "Դոցենտ", "k.yeritsyan@polytech.am"],
 ];
+
+// A դեկանատ account belongs to one ինստիտուտ (instituteId). All permissions except the Քննատախտակ.
+const DEAN_PERMISSIONS = ["approveSheet", "editData", "manageAccounts"];
+
+const deanAccount = (id, instituteId, lastName, firstName, middleName, position, email, permissions) => ({
+  id,
+  type: "dean",
+  instituteId,
+  lastName,
+  firstName,
+  middleName,
+  departmentId: null,
+  position,
+  email,
+  password: "password123",
+  active: true,
+  activationCode: null,
+  permissions,
+});
 
 function buildStaff() {
   const teachers = TEACHERS.map(([id, lastName, firstName, middleName, departmentId, position, email]) => ({
@@ -72,34 +123,24 @@ function buildStaff() {
   }));
 
   return [
+    // The Ռեկտորատ: above every ինստիտուտ, no permissions list (its rights come from its type).
     {
-      id: "u1",
-      type: "dean",
-      lastName: "Սարգսյան",
-      firstName: "Մարիամ",
-      middleName: "Հակոբի",
+      id: "u0",
+      type: "rector",
+      lastName: "Գևորգյան",
+      firstName: "Արսեն",
+      middleName: "Վաչագանի",
       departmentId: null,
-      position: "Դեկան",
-      email: "dean@polytech.am",
+      position: "Ադմինիստրատոր",
+      email: "admin@polytech.am",
       password: "password123",
       active: true,
       activationCode: null,
-      permissions: ["approveSheet", "editData", "makeSchedule", "manageAccounts"],
+      permissions: [],
     },
-    {
-      id: "u2",
-      type: "dean",
-      lastName: "Թորոսյան",
-      firstName: "Էլեն",
-      middleName: "Գևորգի",
-      departmentId: null,
-      position: "Մասնագետ",
-      email: "secretary@polytech.am",
-      password: "password123",
-      active: true,
-      activationCode: null,
-      permissions: ["editData"],
-    },
+    deanAccount("u1", "i1", "Սարգսյան", "Մարիամ", "Հակոբի", "Դեկան", "dean@polytech.am", DEAN_PERMISSIONS),
+    deanAccount("u2", "i1", "Թորոսյան", "Էլեն", "Գևորգի", "Մասնագետ", "secretary@polytech.am", ["editData"]),
+    deanAccount("u3", "i2", "Ադամյան", "Հրանտ", "Մանվելի", "Դեկան", "dean2@polytech.am", DEAN_PERMISSIONS),
     ...teachers,
     {
       id: "t14",
@@ -198,14 +239,26 @@ const PLAN_CHANGES = {
   },
 };
 
-const PLANS = { sp1: BACHELOR_PLAN, sp2: BACHELOR_PLAN, sp3: MASTER_PLAN };
+// Ինստիտուտ 08: taught only by its own ամբիոններ (d6, d7).
+const INFORMATICS_PLAN = [
+  [["Մաթեմատիկական անալիզ 1", "d6", 6, "exam"], ["Գծային հանրահաշիվ", "d6", 5, "exam"], ["Ինֆորմատիկայի ներածություն", "d7", 4, "credit"]],
+  [["Մաթեմատիկական անալիզ 2", "d6", 6, "exam"], ["Անալիտիկ երկրաչափություն", "d6", 5, "exam"], ["Ծրագրավորում C++ լեզվով", "d7", 5, "exam"]],
+  [["Դիֆերենցիալ հավասարումներ", "d6", 6, "exam"], ["Ալգորիթմների տեսություն", "d7", 5, "exam"], ["Կիրառական ծրագրավորում", "d7", 3, "credit"]],
+  [["Հավանականություն և վիճակագրություն", "d6", 6, "exam"], ["Թվային անալիզ", "d7", 5, "exam"], ["Տվյալների բազաների տեսություն", "d7", 4, "exam"]],
+  [["Օպտիմիզացման մեթոդներ", "d7", 6, "exam"], ["Մաթեմատիկական տրամաբանություն", "d6", 5, "exam"], ["Կուրսային նախագիծ", "d7", 3, "credit"]],
+  [["Մաթեմատիկական մոդելավորում", "d7", 6, "exam"], ["Կոմպիլյատորների տեսություն", "d7", 5, "exam"], ["Ֆունկցիոնալ անալիզ", "d6", 4, "exam"]],
+  [["Արհեստական բանականության հիմունքներ", "d7", 6, "exam"], ["Զուգահեռ հաշվարկներ", "d7", 5, "exam"], ["Ուսումնական պրակտիկա", "d7", 3, "credit"]],
+  [["Տվյալների վերլուծություն", "d7", 6, "exam"], ["Գրաֆների տեսություն", "d6", 5, "exam"], ["Ավարտական պրակտիկա", "d7", 3, "credit"]],
+];
+
+const PLANS = { sp1: BACHELOR_PLAN, sp2: BACHELOR_PLAN, sp3: MASTER_PLAN, sp4: INFORMATICS_PLAN };
 
 function buildSubjectsAndCurriculum() {
   const subjects = [];
   const curriculum = [];
 
   const subjectId = (name, departmentId) => {
-    let subject = subjects.find((s) => s.name === name);
+    let subject = subjects.find((s) => s.name === name && s.departmentId === departmentId);
     if (!subject) {
       subject = { id: `s${subjects.length + 1}`, name, departmentId };
       subjects.push(subject);
@@ -243,6 +296,8 @@ const GROUPS = [
   { id: "g5", code: "ՏԱ-211", specialtyId: "sp2", admissionYear: 2025, size: 11 },
   { id: "g6", code: "ՏԱ-311", specialtyId: "sp2", admissionYear: 2024, size: 12 },
   { id: "g7", code: "ԿԱ-Մ11", specialtyId: "sp3", admissionYear: 2026, size: 9 },
+  { id: "g8", code: "ԻՆ-211", specialtyId: "sp4", admissionYear: 2025, size: 10 },
+  { id: "g9", code: "ԻՆ-311", specialtyId: "sp4", admissionYear: 2024, size: 9 },
 ];
 
 const MALE_NAMES = ["Արամ", "Դավիթ", "Տիգրան", "Արմեն", "Գոռ", "Նարեկ", "Հայկ", "Սամվել", "Վահե", "Էրիկ", "Մհեր", "Արթուր", "Լևոն", "Ռուբեն", "Կարեն", "Սևակ", "Արսեն", "Գևորգ", "Միքայել", "Հովհաննես"];
@@ -391,7 +446,7 @@ function buildWorkloadAndSheets({ groups, students, subjects, curriculum, users 
           id: `sh${sheets.length + 1}`,
           assignmentId: assignment.id,
           status,
-          signature: status === "approved" ? { userId: "u1", name: "Սարգսյան Մարիամ", at: signDate(key) } : null,
+          signature: status === "approved" ? { ...SIGNERS[instituteOfSpecialty(group.specialtyId)], at: signDate(key) } : null,
           rows: Object.fromEntries(groupStudents.map((s) => [s.id, makeRow(entry.type, ability[s.id], status !== "draft")])),
         });
       }
@@ -399,6 +454,17 @@ function buildWorkloadAndSheets({ groups, students, subjects, curriculum, users 
   }
   return { assignments, sheets };
 }
+
+// Who signed the past sheets: the դեկան of the group's ինստիտուտ.
+const SIGNERS = {
+  i1: { userId: "u1", name: "Սարգսյան Մարիամ" },
+  i2: { userId: "u3", name: "Ադամյան Հրանտ" },
+};
+
+const instituteOfSpecialty = (specialtyId) => {
+  const specialty = SPECIALTIES.find((s) => s.id === specialtyId);
+  return DEPARTMENTS.find((d) => d.id === specialty.departmentId).instituteId;
+};
 
 /** A believable signing time: end of the semester's exam session. */
 function signDate(key) {
@@ -411,22 +477,28 @@ function signDate(key) {
 /* Rooms                                                               */
 /* ------------------------------------------------------------------ */
 
-// [name, capacity, departmentId (null = shared), projector, computer]
+// Rooms are added by the Ռեկտորատ for one ինստիտուտ, or for the whole university (instituteId null).
+// The դեկանատ may then give an ինստիտուտ room to one of its ամբիոններ (departmentId; null = shared in the ինստիտուտ).
+// [name, capacity, instituteId, departmentId, projector, computer]
 const ROOMS = [
-  ["5404", 40, "d1", true, false],
-  ["5801", 60, "d1", true, true],
-  ["2445", 30, "d1", false, true],
-  ["5602", 50, "d1", true, true],
-  ["2234", 25, "d2", false, false],
-  ["2259", 30, "d2", true, false],
-  ["2142", 24, "d3", true, false],
-  ["2441", 35, "d5", true, true],
-  ["1104", 80, null, true, false],
-  ["Ընթերցասրահ", 120, null, false, false],
-].map(([name, capacity, departmentId, projector, computer], i) => ({
+  ["5404", 40, "i1", "d1", true, false],
+  ["5801", 60, "i1", "d1", true, true],
+  ["2445", 30, "i1", "d1", false, true],
+  ["5602", 50, "i1", "d1", true, true],
+  ["2234", 25, "i1", "d2", false, false],
+  ["2259", 30, "i1", "d2", true, false],
+  ["2142", 24, "i1", "d3", true, false],
+  ["2441", 35, "i1", "d5", true, true],
+  ["5110", 45, "i1", null, true, false],
+  ["8204", 30, "i2", "d7", true, true],
+  ["8310", 40, "i2", null, true, false],
+  ["1104", 80, null, null, true, false],
+  ["Ընթերցասրահ", 120, null, null, false, false],
+].map(([name, capacity, instituteId, departmentId, projector, computer], i) => ({
   id: `r${i + 1}`,
   name,
   capacity,
+  instituteId,
   departmentId,
   projector,
   computer,
@@ -445,7 +517,9 @@ export function createSeed() {
   const { assignments, sheets } = buildWorkloadAndSheets({ groups, students, subjects, curriculum, users });
 
   return {
+    institutes: INSTITUTES,
     departments: DEPARTMENTS,
+    specialties: SPECIALTIES,
     users,
     subjects,
     curriculum,

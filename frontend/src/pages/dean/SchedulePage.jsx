@@ -3,10 +3,11 @@ import TableScroll from "../../components/ui/TableScroll.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { DownloadIcon, WandIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { getData, newId, setValues, useData } from "../../data/store.js";
-import { byId, examinersLabel, examsToSchedule } from "../../data/queries.js";
+import { byId, departmentOfGroup, examinersLabel, examsToSchedule, instituteNumber } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
 import { examStartTimes, findConflicts, generateSchedule, roomFits } from "../../utils/scheduler.js";
 import { semesterKey, semesterLabel } from "../../utils/semester.js";
@@ -15,8 +16,10 @@ import { downloadExcel } from "../../utils/exportExcel.js";
 
 const CURRENT = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 
+// Only the Ռեկտորատ makes the Քննատախտակ: one for the whole university, so rooms and examiners
+// never clash between ինստիտուտներ.
 // Steps: settings → "Կազմել" (generate) → fix by hand → "Հաստատել և հրապարակել".
-// Only a published schedule is visible to ամբիոններ and students.
+// Only a published schedule is visible, and each դեկանատ / ամբիոն / student sees only its own ինստիտուտ's part.
 
 export default function SchedulePage() {
   const data = useData();
@@ -25,11 +28,15 @@ export default function SchedulePage() {
   const [form, setForm] = useState(settings);
   const [groupId, setGroupId] = useState("");
   const [error, setError] = useState("");
+  const place = usePlaceFilter(data);
 
   const startTimes = examStartTimes(settings.dayStart, settings.dayEnd); // choices for hand edits
   const conflicts = findConflicts(items, data.rooms, settings);
   const conflictCount = Object.keys(conflicts).length;
-  const visible = items.filter((i) => !groupId || i.groupId === groupId);
+  const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
+  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
+  const visible = items.filter((i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId));
+  const instituteOf = (item) => instituteNumber(data, departmentOfGroup(data, byId(data.groups, item.groupId)));
 
   const saveSchedule = (changes) => setValues({ schedule: { ...getData().schedule, ...changes } });
 
@@ -68,16 +75,18 @@ export default function SchedulePage() {
   };
 
   const unpublish = () => {
-    if (confirm("Հանե՞լ քննատախտակը հրապարակումից։ Ամբիոններն ու ուսանողներն այլևս չեն տեսնի այն։")) {
+    if (confirm("Հանե՞լ քննատախտակը հրապարակումից։ Դեկանատները, ամբիոններն ու ուսանողներն այլևս չեն տեսնի այն։")) {
       saveSchedule({ published: false });
     }
   };
 
+  // Exports what the filters show (e.g. one ինստիտուտ), not always everything.
   const exportToExcel = () => {
     downloadExcel(
       `Քննատախտակ_${CURRENT_YEAR}_${CURRENT_TERM}.xlsx`,
       "Քննատախտակ",
-      items.map((i) => ({
+      visible.map((i) => ({
+        Ինստիտուտ: instituteOf(i),
         Խումբ: byId(data.groups, i.groupId)?.code,
         Առարկա: byId(data.subjects, i.subjectId)?.name,
         Օր: formatDate(i.date),
@@ -94,7 +103,7 @@ export default function SchedulePage() {
         title="Քննատախտակ"
         subtitle={`${semesterLabel(CURRENT)} · եզրափակիչ քննություններ`}
         actions={
-          <button type="button" className="btn btn--ghost" onClick={exportToExcel} disabled={!items.length}>
+          <button type="button" className="btn btn--ghost" onClick={exportToExcel} disabled={!visible.length}>
             <DownloadIcon /> Արտահանել Excel
           </button>
         }
@@ -137,7 +146,7 @@ export default function SchedulePage() {
         </div>
         <p className="hint-text">
           Շաբաթ և կիրակի օրերը բաց են թողնվում։ Խումբն օրական ունի առավելագույնը մեկ քննություն։ Լսարանը ընտրվում է առարկայի
-          ամբիոնի կամ ընդհանուր լսարաններից։
+          ամբիոնի, նրա ինստիտուտի ընդհանուր կամ համալսարանային լսարաններից։
         </p>
         {error && <p className="notice notice--danger">{error}</p>}
       </section>
@@ -157,8 +166,8 @@ export default function SchedulePage() {
               <>
                 <Badge tone="success">Հրապարակված</Badge>
                 <span className="muted">
-                  {data.schedule.publishedBy} · {formatDate(data.schedule.publishedAt?.slice(0, 10))} · տեսանելի է ամբիոններին և
-                  ուսանողներին
+                  {data.schedule.publishedBy} · {formatDate(data.schedule.publishedAt?.slice(0, 10))} · տեսանելի է դեկանատներին,
+                  ամբիոններին և ուսանողներին
                 </span>
                 <button type="button" className="btn btn--ghost btn--sm" onClick={unpublish}>
                   Հանել հրապարակումից
@@ -168,7 +177,7 @@ export default function SchedulePage() {
               <>
                 <Badge tone="warning">Չհրապարակված</Badge>
                 <span className="muted">
-                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն դեկանատն է տեսնում
+                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն ռեկտորատն է տեսնում
                 </span>
                 <button type="button" className="btn btn--primary btn--sm" onClick={publish}>
                   Հաստատել և հրապարակել
@@ -179,12 +188,13 @@ export default function SchedulePage() {
 
           <FilterBar>
             <div className="filter-row">
+              <PlaceFilters place={place} />
               <SelectFilter
                 label="Խումբ"
-                value={groupId}
+                value={shownGroupId}
                 onChange={setGroupId}
                 allLabel="Բոլոր խմբերը"
-                options={data.groups.map((g) => ({ value: g.id, label: g.code }))}
+                options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
               />
             </div>
           </FilterBar>
@@ -194,6 +204,7 @@ export default function SchedulePage() {
               <table className="table schedule-table">
                 <thead>
                   <tr>
+                    <th>Ինստ.</th>
                     <th>Խումբ</th>
                     <th>Առարկա</th>
                     <th>Օր</th>
@@ -205,6 +216,7 @@ export default function SchedulePage() {
                 <tbody>
                   {visible.map((item) => (
                     <tr key={item.id} className={conflicts[item.id] ? "is-conflict" : undefined}>
+                      <td>{instituteOf(item)}</td>
                       <td className="nowrap">{byId(data.groups, item.groupId)?.code}</td>
                       <td>
                         {byId(data.subjects, item.subjectId)?.name}

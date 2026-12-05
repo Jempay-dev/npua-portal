@@ -1,6 +1,6 @@
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, DownloadIcon } from "../../components/ui/Icons.jsx";
-import { useData } from "../../data/store.js";
+import { useInstituteData } from "../../context/AuthContext.jsx";
 import { byId, specialtyOf, studentTranscript } from "../../data/queries.js";
 import { formatNumber } from "../../utils/grading.js";
 import { semesterLabel } from "../../utils/semester.js";
@@ -10,19 +10,19 @@ import { fullName } from "../../utils/format.js";
 // "Download PDF" opens the browser print dialog → choose "Save as PDF".
 //
 // Used twice:
-//   /students/:id/transcript  → the դեկանատ opens any student (id from the URL)
+//   /students/:id/transcript  → the դեկանատ opens a student of its ինստիտուտ, the Ռեկտորատ any student
 //   /my-progress              → a student sees their own (studentId given as a prop)
 
 export default function TranscriptPage({ studentId }) {
   const params = useParams();
   const navigate = useNavigate();
-  const data = useData();
+  const data = useInstituteData();
   const ownPage = Boolean(studentId);
   const student = byId(data.students, studentId ?? params.id);
   if (!student) return <Navigate to="/" replace />;
 
   const group = byId(data.groups, student.groupId);
-  const specialty = specialtyOf(group);
+  const specialty = specialtyOf(data, group);
   const semesters = studentTranscript(data, student.id);
 
   return (

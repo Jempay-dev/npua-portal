@@ -46,9 +46,17 @@
   flex-shrink: 0;
 }
 
+.topbar__brand-text {
+  min-width: 0;
+}
+
+/* Ինստիտուտ names are long: one line, cut with "…" (full name in the tooltip) */
 .topbar__title {
   font-weight: 700;
   font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .topbar__subtitle {

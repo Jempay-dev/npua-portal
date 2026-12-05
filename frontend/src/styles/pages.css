@@ -137,7 +137,8 @@
   white-space: nowrap;
 }
 
-.group-card__foot .icon-btn:first-of-type {
+.group-card__foot .icon-btn:first-of-type,
+.group-card__foot .row-actions {
   margin-left: auto;
 }
 

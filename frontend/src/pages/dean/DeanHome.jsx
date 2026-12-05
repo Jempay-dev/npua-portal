@@ -3,12 +3,14 @@ import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import { SheetStatusBadge } from "../../components/ui/Badge.jsx";
 import { ArrowRightIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { resetData, useData } from "../../data/store.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { resetData } from "../../data/store.js";
 import { sheetDetails } from "../../data/queries.js";
 
+// Դեկանատ home: counts and sheets waiting for signing — only of its own ինստիտուտ.
+
 export default function DeanHome() {
-  const data = useData();
+  const data = useInstituteData();
   const { user, can } = useAuth();
 
   const waiting = data.sheets.filter((s) => s.status === "dean_review").map((s) => sheetDetails(data, s));

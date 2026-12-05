@@ -64,6 +64,16 @@
   background: var(--surface-muted);
 }
 
+/* Deleting things */
+.btn--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn--danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
 .btn--sm {
   height: 34px;
   padding: 0 12px;

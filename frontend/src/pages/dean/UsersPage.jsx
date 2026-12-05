@@ -5,31 +5,36 @@ import FormModal from "../../components/ui/FormModal.jsx";
 import ActivationCodeModal, { randomCode } from "../../components/ui/ActivationCodeModal.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { addItem, newId, removeItem, updateItem, useData } from "../../data/store.js";
-import { byId } from "../../data/queries.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { addItem, getData, newId, removeItem, updateItem } from "../../data/store.js";
+import { byId, instituteNumber } from "../../data/queries.js";
 import { PERMISSIONS, POSITIONS, USER_TYPES } from "../../data/constants.js";
 import { fullName, matches, toOptions } from "../../utils/format.js";
 
 // Staff accounts only. Student accounts are created on the Ուսանողներ page.
+// The դեկանատ manages its own ինստիտուտ's accounts. The Ռեկտորատ sees every staff account, view only
+// (it creates the first դեկանատ account of an ինստիտուտ on the Ինստիտուտներ page).
 
 export default function UsersPage() {
-  const data = useData();
-  const { user: me } = useAuth();
+  const data = useInstituteData();
+  const { user: me, can, isRector } = useAuth();
+  const canEdit = can("manageAccounts");
 
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
+  const place = usePlaceFilter(data);
   const [editing, setEditing] = useState(null);
   const [codeFor, setCodeFor] = useState(null); // user whose activation code is shown
 
   const users = data.users.filter(
     (u) =>
-      u.type !== "student" &&
+      (u.type === "dean" || u.type === "department") &&
+      // A դեկանատ account has an ինստիտուտ but no ամբիոն.
+      (u.type === "dean" ? !place.departmentId && place.matchInstitute(u.instituteId) : place.matchDepartment(u.departmentId)) &&
       (matches(fullName(u), search) || matches(u.email, search)) &&
-      (!type || u.type === type) &&
-      (!departmentId || u.departmentId === departmentId)
+      (!type || u.type === type)
   );
 
   const departmentOptions = data.departments.map((d) => ({ value: d.id, label: d.name }));
@@ -55,10 +60,16 @@ export default function UsersPage() {
 
   const save = (values) => {
     const email = values.email.trim().toLowerCase();
-    if (data.users.some((u) => u.email === email && u.id !== editing.id)) {
+    // Emails are unique in the whole university, not only in this ինստիտուտ.
+    if (getData().users.some((u) => u.email === email && u.id !== editing.id)) {
       return alert("Այս էլ. հասցեով օգտատեր արդեն կա։");
     }
-    const changes = { ...values, email, departmentId: values.type === "department" ? values.departmentId : null };
+    const changes = {
+      ...values,
+      email,
+      departmentId: values.type === "department" ? values.departmentId : null,
+      instituteId: values.type === "dean" ? me.instituteId : null, // a դեկանատ account belongs to my ինստիտուտ
+    };
 
     if (editing.id) {
       updateItem("users", editing.id, changes);
@@ -86,6 +97,11 @@ export default function UsersPage() {
     { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (u) => fullName(u) },
     { key: "email", label: "Էլ. հասցե" },
     { key: "type", label: "Տեսակ", render: (u) => USER_TYPES[u.type] },
+    isRector && {
+      key: "institute",
+      label: "Ինստիտուտ",
+      render: (u) => (u.type === "dean" ? byId(data.institutes, u.instituteId)?.number : instituteNumber(data, byId(data.departments, u.departmentId))),
+    },
     { key: "department", label: "Ամբիոն", render: (u) => byId(data.departments, u.departmentId)?.name ?? "—" },
     { key: "position", label: "Պաշտոն" },
     {
@@ -106,7 +122,7 @@ export default function UsersPage() {
       label: "Կարգավիճակ",
       render: (u) => (u.active ? <Badge tone="success">Ակտիվ</Badge> : <Badge tone="warning">Սպասում է ակտիվացման</Badge>),
     },
-    {
+    canEdit && {
       key: "actions",
       label: "",
       className: "table__actions",
@@ -126,7 +142,7 @@ export default function UsersPage() {
         </div>
       ),
     },
-  ];
+  ].filter(Boolean);
 
   return (
     <>
@@ -134,17 +150,19 @@ export default function UsersPage() {
         title="Օգտատերեր"
         subtitle={`${users.length} հաշիվ`}
         actions={
-          <button type="button" className="btn btn--primary" onClick={() => setEditing({ type: "department", permissions: ["enterGrades", "submitSheet"] })}>
-            <PlusIcon /> Նոր հաշիվ
-          </button>
+          canEdit && (
+            <button type="button" className="btn btn--primary" onClick={() => setEditing({ type: "department", permissions: ["enterGrades", "submitSheet"] })}>
+              <PlusIcon /> Նոր հաշիվ
+            </button>
+          )
         }
       />
 
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան կամ էլ. հասցեի" />
         <div className="filter-row">
+          <PlaceFilters place={place} withSpecialty={false} />
           <SelectFilter label="Տեսակ" value={type} onChange={setType} allLabel="Բոլորը" options={toOptions(USER_TYPES)} />
-          <SelectFilter label="Ամբիոն" value={departmentId} onChange={setDepartmentId} allLabel="Բոլոր ամբիոնները" options={departmentOptions} />
         </div>
       </FilterBar>
 

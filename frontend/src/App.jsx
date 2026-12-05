@@ -12,13 +12,19 @@ import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
 import ResetLinkSent from "./pages/auth/ResetLinkSent.jsx";
 import ResetPassword from "./pages/auth/ResetPassword.jsx";
 
-// Դեկանատ
+// Ռեկտորատ
+import RectorHome from "./pages/rector/RectorHome.jsx";
+import InstitutesPage from "./pages/rector/InstitutesPage.jsx";
+import InstituteDetailPage from "./pages/rector/InstituteDetailPage.jsx";
+
+// Դեկանատ (most of these pages are also the Ռեկտորատ's view-only pages)
 import DeanHome from "./pages/dean/DeanHome.jsx";
 import StudentsPage from "./pages/dean/StudentsPage.jsx";
 import GroupsPage from "./pages/dean/GroupsPage.jsx";
 import SubjectsPage from "./pages/dean/SubjectsPage.jsx";
 import DepartmentDetailPage from "./pages/dean/DepartmentDetailPage.jsx";
 import DepartmentsPage from "./pages/dean/DepartmentsPage.jsx";
+import SpecialtiesPage from "./pages/dean/SpecialtiesPage.jsx";
 import RoomsPage from "./pages/dean/RoomsPage.jsx";
 import WorkloadPage from "./pages/dean/WorkloadPage.jsx";
 import SheetsPage from "./pages/dean/SheetsPage.jsx";
@@ -40,12 +46,18 @@ import SheetPage from "./pages/shared/SheetPage.jsx";
 import ExamsPage from "./pages/shared/ExamsPage.jsx";
 
 export default function App() {
-  const { isDean, isStudent, student, headOf, can } = useAuth();
+  const { isRector, isDean, isStudent, student, headOf, can } = useAuth();
 
-  // Wraps a page so only the դեկանատ (optionally with a permission) can open it.
+  // Wrap a page so only these users can open it.
+  // dean: only the դեկանատ (optionally with a permission). office: the դեկանատ or the Ռեկտորատ
+  // (the Ռեկտորատ has no edit permissions there, so the page is view only). rector: only the Ռեկտորատ.
   const dean = (page, permission) => <Guard allowed={isDean && (!permission || can(permission))}>{page}</Guard>;
+  const office = (page, permission) => (
+    <Guard allowed={isRector || (isDean && (!permission || can(permission)))}>{page}</Guard>
+  );
+  const rector = (page) => <Guard allowed={isRector}>{page}</Guard>;
 
-  const home = isDean ? <DeanHome /> : isStudent ? <StudentGrades /> : <TeacherHome />;
+  const home = isRector ? <RectorHome /> : isDean ? <DeanHome /> : isStudent ? <StudentGrades /> : <TeacherHome />;
 
   return (
     <Routes>
@@ -60,22 +72,27 @@ export default function App() {
 
       <Route element={<AppLayout />}>
         <Route path="/" element={home} />
-        <Route path="/sheets/:id" element={<Guard allowed={!isStudent}><SheetPage /></Guard>} />
-        <Route path="/exams" element={<Guard allowed={!isDean}><ExamsPage /></Guard>} />
+        <Route path="/sheets/:id" element={<Guard allowed={!isStudent && !isRector}><SheetPage /></Guard>} />
+        <Route path="/exams" element={<Guard allowed={!isRector}><ExamsPage /></Guard>} />
         <Route path="/my-progress" element={<Guard allowed={isStudent}><TranscriptPage studentId={student?.id} /></Guard>} />
 
-        <Route path="/students" element={dean(<StudentsPage />)} />
-        <Route path="/students/:id/transcript" element={dean(<TranscriptPage />)} />
-        <Route path="/groups" element={dean(<GroupsPage />)} />
-        <Route path="/subjects" element={dean(<SubjectsPage />)} />
-        <Route path="/departments" element={dean(<DepartmentsPage />)} />
-        <Route path="/departments/:id" element={dean(<DepartmentDetailPage />)} />
-        <Route path="/rooms" element={dean(<RoomsPage />)} />
+        <Route path="/institutes" element={rector(<InstitutesPage />)} />
+        <Route path="/institutes/:id" element={rector(<InstituteDetailPage />)} />
+        <Route path="/schedule" element={rector(<SchedulePage />)} />
+
+        <Route path="/students" element={office(<StudentsPage />)} />
+        <Route path="/students/:id/transcript" element={office(<TranscriptPage />)} />
+        <Route path="/groups" element={office(<GroupsPage />)} />
+        <Route path="/subjects" element={office(<SubjectsPage />)} />
+        <Route path="/departments" element={office(<DepartmentsPage />)} />
+        <Route path="/departments/:id" element={office(<DepartmentDetailPage />)} />
+        <Route path="/specialties" element={office(<SpecialtiesPage />)} />
+        <Route path="/rooms" element={office(<RoomsPage />)} />
+        <Route path="/users" element={office(<UsersPage />, "manageAccounts")} />
+
         <Route path="/workload" element={dean(<WorkloadPage />)} />
         <Route path="/sheets" element={dean(<SheetsPage />)} />
         <Route path="/progress" element={dean(<ProgressPage />)} />
-        <Route path="/schedule" element={dean(<SchedulePage />, "makeSchedule")} />
-        <Route path="/users" element={dean(<UsersPage />, "manageAccounts")} />
 
         <Route path="/department" element={<Guard allowed={Boolean(headOf)}><DepartmentPage /></Guard>} />
         <Route path="/department-rooms" element={<Guard allowed={Boolean(headOf)}><DepartmentRoomsPage /></Guard>} />

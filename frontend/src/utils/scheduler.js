@@ -6,16 +6,20 @@
 //     at least `gapDays` days (gap 3: exam on the 10th → next one the 14th at the earliest).
 //  3. An examiner can't be in two exams at the same date + time.
 //     Հանձնաժողով exams (the whole ամբիոն) have no examiner list, so they are not checked.
-//  4. A room holds one exam at a time, must have enough seats
-//     and must belong to the subject's ամբիոն or be shared (no ամբիոն).
+//  4. A room holds one exam at a time, must have enough seats and may be used by the exam (roomAllowed):
+//     a room of an ամբիոն → only that ամբիոն's subjects; a shared room of an ինստիտուտ → that ինստիտուտ;
+//     a university-wide room (no ինստիտուտ) → everyone.
+//
+// The Ռեկտորատ makes one schedule for the whole university, so rooms and examiners never clash
+// between ինստիտուտներ.
 //
 // Method (greedy): groups with the most exams go first; each exam takes the
 // earliest day/time/room that breaks no rule. Exams that don't fit are returned
-// in `unplaced` so the դեկանատ can widen the period or shorten the gap.
+// in `unplaced` so the Ռեկտորատ can widen the period or shorten the gap.
 //
-// An exam: { groupId, subjectId, departmentId, examinerIds: [], commission, size }
+// An exam: { groupId, subjectId, departmentId, instituteId, examinerIds: [], commission, size }
 //
-// Exam times: the դեկանատ sets only the day window (e.g. 09:30–15:00). Every exam lasts
+// Exam times: the Ռեկտորատ sets only the day window (e.g. 09:30–15:00). Every exam lasts
 // EXAM_MINUTES with BREAK_MINUTES between exams, so the start times are worked out here:
 // 09:30–15:00 → 09:30, 12:00 (a 14:30 exam would end at 16:30, too late).
 
@@ -53,16 +57,18 @@ export function workingDays(start, end) {
   return days;
 }
 
+/** May this exam use this room? (who the room belongs to — see rule 4 at the top) */
+export const roomAllowed = (room, exam) =>
+  room.departmentId ? room.departmentId === exam.departmentId : !room.instituteId || room.instituteId === exam.instituteId;
+
 /** Can this room be used for this exam at all (ignoring time)? */
-export const roomFits = (room, exam) =>
-  room.capacity >= exam.size &&
-  (!room.departmentId || room.departmentId === exam.departmentId);
+export const roomFits = (room, exam) => room.capacity >= exam.size && roomAllowed(room, exam);
 
 const shareExaminer = (a, b) => a.examinerIds.some((id) => b.examinerIds.includes(id));
 
 /**
  * exams: see the comment at the top
- * rooms: [{ id, capacity, departmentId }]
+ * rooms: [{ id, capacity, instituteId, departmentId }]
  * settings: { start, end, gapDays, dayStart: "09:30", dayEnd: "15:00" }
  * → { items: [{ ...exam, date, time, roomId }], unplaced: [exam] }
  */
@@ -123,7 +129,7 @@ export function findConflicts(items, rooms, settings) {
     const room = rooms.find((r) => r.id === item.roomId);
     if (!room) flag(item, "Լսարանը գոյություն չունի");
     else if (room.capacity < item.size) flag(item, "Լսարանում տեղերը չեն բավականացնում");
-    else if (room.departmentId && room.departmentId !== item.departmentId) flag(item, "Լսարանը պատկանում է այլ ամբիոնի");
+    else if (!roomAllowed(room, item)) flag(item, "Լսարանը պատկանում է այլ ամբիոնի կամ ինստիտուտի");
 
     for (const other of items) {
       if (other.id === item.id || !other.date) continue;

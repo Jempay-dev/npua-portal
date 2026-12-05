@@ -6,38 +6,13 @@ export const CURRENT_TERM = 1;
 
 export const ACADEMIC_YEARS = ["2023-2024", "2024-2025", "2025-2026", "2026-2027"];
 
+// Shown at the top for the Ռեկտորատ (who belongs to no ինստիտուտ).
+export const UNIVERSITY_NAME = "Հայաստանի ազգային պոլիտեխնիկական համալսարան";
+
 export const LEVELS = {
   bachelor: { label: "Բակալավր", short: "Բ" },
   master: { label: "Մագիստրոս", short: "Մ" },
 };
-
-// departmentId = the ամբիոն that runs the specialty (d1 = Ծրագրային ապահովման և կիբերանվտանգության ամբիոն).
-export const SPECIALTIES = [
-  {
-    id: "sp1",
-    code: "061102.00.6",
-    name: "Ծրագրային ճարտարագիտություն",
-    level: "bachelor",
-    qualification: "Ինֆորմատիկայի բակալավր",
-    departmentId: "d1",
-  },
-  {
-    id: "sp2",
-    code: "061104.00.6",
-    name: "Տեղեկատվական անվտանգություն",
-    level: "bachelor",
-    qualification: "Ինֆորմատիկայի բակալավր",
-    departmentId: "d1",
-  },
-  {
-    id: "sp3",
-    code: "061104.00.7",
-    name: "Կիբերանվտանգություն",
-    level: "master",
-    qualification: "Ինֆորմատիկայի մագիստրոս",
-    departmentId: "d1",
-  },
-];
 
 export const SUBJECT_TYPES = {
   exam: "Քննություն",
@@ -64,13 +39,13 @@ export const USER_TYPES = {
 // Shown instead of names when the whole ամբիոն is responsible for an exam.
 export const COMMISSION_LABEL = "Հանձնաժողով";
 
-// Permissions the դեկանատ can give to each account.
+// Permissions given to each account (by the Ռեկտորատ for դեկանատ accounts, by the դեկանատ for the rest).
+// The Քննատախտակ is not here: only the Ռեկտորատ makes it.
 export const PERMISSIONS = {
   enterGrades: "Գնահատականների մուտքագրում",
   submitSheet: "Տեղեկագրի ուղարկում",
   approveSheet: "Տեղեկագրի հաստատում",
   editData: "Ուսանողների և ուսումնական տվյալների խմբագրում",
-  makeSchedule: "Քննատախտակի կազմում",
   manageAccounts: "Հաշիվների ստեղծում և կառավարում",
 };
 

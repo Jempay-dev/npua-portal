@@ -1,17 +1,17 @@
 // Read helpers that join the collections together.
 // Every function takes `data` (from useData()) as the first argument.
 
-import { COMMISSION_LABEL, SPECIALTIES } from "./constants.js";
+import { COMMISSION_LABEL } from "./constants.js";
 import { subjectResult, semesterSummary } from "../utils/grading.js";
 import { parseSemesterKey } from "../utils/semester.js";
 import { fullName } from "../utils/format.js";
 
 export const byId = (list, id) => list.find((item) => item.id === id);
 
-export const specialtyOf = (group) => SPECIALTIES.find((s) => s.id === group?.specialtyId);
+export const specialtyOf = (data, group) => byId(data.specialties, group?.specialtyId);
 
 /** A group belongs to the ամբիոն that runs its specialty (groups don't store it themselves). */
-export const departmentOfGroup = (data, group) => byId(data.departments, specialtyOf(group)?.departmentId);
+export const departmentOfGroup = (data, group) => byId(data.departments, specialtyOf(data, group)?.departmentId);
 
 const nameOrder = (a, b) =>
   a.lastName.localeCompare(b.lastName, "hy") || a.firstName.localeCompare(b.firstName, "hy");
@@ -25,9 +25,74 @@ export const studentsOfGroup = (data, groupId) =>
 export const teachersOfDepartment = (data, departmentId) =>
   data.users.filter((u) => u.type === "department" && u.departmentId === departmentId);
 
-export const specialtiesOfDepartment = (departmentId) => SPECIALTIES.filter((s) => s.departmentId === departmentId);
+export const specialtiesOfDepartment = (data, departmentId) => data.specialties.filter((s) => s.departmentId === departmentId);
 
 export const isHeadOf = (data, user) => data.departments.find((d) => d.headId === user?.id) ?? null;
+
+/* ---------- Ինստիտուտներ ---------- */
+
+export const instituteIdOfDepartment = (data, departmentId) => byId(data.departments, departmentId)?.instituteId ?? null;
+
+/** The short number ("14") of the ինստիտուտ an ամբիոն belongs to — for narrow table columns. */
+export const instituteNumber = (data, department) => byId(data.institutes, department?.instituteId)?.number ?? "—";
+
+/** "14 · Տեղեկատվական ..." */
+export const instituteLabel = (institute) => (institute ? `${institute.number} · ${institute.name}` : "—");
+
+/** The ինստիտուտ a signed-in user belongs to (null for the Ռեկտորատ). */
+export function instituteIdOfUser(data, user) {
+  if (!user || user.type === "rector") return null;
+  if (user.type === "dean") return user.instituteId;
+  if (user.type === "student") {
+    const group = byId(data.groups, byId(data.students, user.studentId)?.groupId);
+    return departmentOfGroup(data, group)?.instituteId ?? null;
+  }
+  return instituteIdOfDepartment(data, user.departmentId);
+}
+
+/**
+ * Only the part of the database that belongs to one ինստիտուտ.
+ * This is the one rule that keeps ինստիտուտներ apart: դեկանատ, ամբիոն and student pages read
+ * through it (see useInstituteData), so they never see another ինստիտուտ's data.
+ * Rooms: the ինստիտուտ's own plus the university-wide ones. Schedule: only its own groups' exams.
+ */
+export function scopeToInstitute(data, instituteId) {
+  const departments = data.departments.filter((d) => d.instituteId === instituteId);
+  const departmentIds = new Set(departments.map((d) => d.id));
+  const specialties = data.specialties.filter((s) => departmentIds.has(s.departmentId));
+  const specialtyIds = new Set(specialties.map((s) => s.id));
+  const groups = data.groups.filter((g) => specialtyIds.has(g.specialtyId));
+  const groupIds = new Set(groups.map((g) => g.id));
+  const students = data.students.filter((s) => groupIds.has(s.groupId));
+  const studentIds = new Set(students.map((s) => s.id));
+  const assignments = data.assignments.filter((a) => groupIds.has(a.groupId));
+  const assignmentIds = new Set(assignments.map((a) => a.id));
+
+  const ownsUser = (u) =>
+    (u.type === "dean" && u.instituteId === instituteId) ||
+    (u.type === "department" && departmentIds.has(u.departmentId)) ||
+    (u.type === "student" && studentIds.has(u.studentId));
+
+  return {
+    ...data,
+    institutes: data.institutes.filter((i) => i.id === instituteId),
+    departments,
+    specialties,
+    groups,
+    students,
+    assignments,
+    subjects: data.subjects.filter((s) => departmentIds.has(s.departmentId)),
+    curriculum: data.curriculum.filter((c) => specialtyIds.has(c.specialtyId)),
+    sheets: data.sheets.filter((s) => assignmentIds.has(s.assignmentId)),
+    users: data.users.filter(ownsUser),
+    rooms: data.rooms.filter((r) => !r.instituteId || r.instituteId === instituteId),
+    schedule: {
+      ...data.schedule,
+      items: data.schedule.items.filter((i) => groupIds.has(i.groupId)),
+      unplaced: (data.schedule.unplaced ?? []).filter((i) => groupIds.has(i.groupId)),
+    },
+  };
+}
 
 /* ---------- Subjects & curriculum ---------- */
 
@@ -73,6 +138,7 @@ export function examsToSchedule(data, semester) {
       groupId: assignment.groupId,
       subjectId: subject.id,
       departmentId: subject.departmentId,
+      instituteId: instituteIdOfDepartment(data, subject.departmentId),
       commission: assignment.commission,
       examinerIds: assignment.commission ? [] : assignment.responsibleIds,
       size: studentsOfGroup(data, assignment.groupId).length,

@@ -180,3 +180,17 @@ export const WandIcon = (p) => (
     <path d="m4 20 11-11M14 4v3M12.5 5.5h3M19 9v3M17.5 10.5h3M18 3.5l.01 0" />
   </Icon>
 );
+
+// Ինստիտուտ: a building with a flag (an ամբիոն is the plain BuildingIcon).
+export const UniversityIcon = (p) => (
+  <Icon {...p}>
+    <path d="M3 20h18M5 20V10h14v10M9 20v-4h6v4M12 10V3.5l4 1.5-4 1.5" />
+  </Icon>
+);
+
+export const ListIcon = (p) => (
+  <Icon {...p}>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeWidth="2.4" />
+  </Icon>
+);

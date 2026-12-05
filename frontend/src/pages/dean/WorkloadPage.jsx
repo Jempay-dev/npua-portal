@@ -4,9 +4,10 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
 import { SheetStatusBadge } from "../../components/ui/Badge.jsx";
 import { FilterBar, SelectFilter, SemesterFilter } from "../../components/ui/Filters.jsx";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { getData, newId, setValues, updateItem, useData } from "../../data/store.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { getData, newId, setValues, updateItem } from "../../data/store.js";
 import { byId, courseOf, responsibleLabel, sheetOfAssignment } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR, SUBJECT_TYPES } from "../../data/constants.js";
 import { groupSemesterNo, semesterKey } from "../../utils/semester.js";
@@ -14,9 +15,11 @@ import { fullName } from "../../utils/format.js";
 
 // Բեռնվածություն: which teacher teaches which subject to which group.
 // The ամբիոնի վարիչ later picks the responsible teacher (see DepartmentPage).
+// Only the դեկանատ's own ինստիտուտ. Filters: Ամբիոն → Մասնագիտություն → Խումբ, then the semester.
 
 export default function WorkloadPage() {
-  const data = useData();
+  const data = useInstituteData();
+  const place = usePlaceFilter(data);
   const { can } = useAuth();
   const canEdit = can("manageAccounts");
 
@@ -24,8 +27,11 @@ export default function WorkloadPage() {
   const [groupId, setGroupId] = useState("");
   const [editing, setEditing] = useState(null);
 
+  const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
+  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
+
   const rows = data.assignments
-    .filter((a) => a.semester === semester && (!groupId || a.groupId === groupId))
+    .filter((a) => a.semester === semester && groupChoices.some((g) => g.id === a.groupId) && (!shownGroupId || a.groupId === shownGroupId))
     .map((a) => ({
       ...a,
       group: byId(data.groups, a.groupId),
@@ -127,8 +133,15 @@ export default function WorkloadPage() {
 
       <FilterBar>
         <div className="filter-row">
+          <PlaceFilters place={place} />
+          <SelectFilter
+            label="Խումբ"
+            value={shownGroupId}
+            onChange={setGroupId}
+            allLabel="Բոլոր խմբերը"
+            options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
+          />
           <SemesterFilter value={semester} onChange={setSemester} />
-          <SelectFilter label="Խումբ" value={groupId} onChange={setGroupId} allLabel="Բոլոր խմբերը" options={groupOptions} />
         </div>
       </FilterBar>
 

@@ -4,29 +4,35 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { getData, newId, removeItem, setValues, useData } from "../../data/store.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { getData, newId, removeItem, setValues } from "../../data/store.js";
 import { byId } from "../../data/queries.js";
-import { SPECIALTIES, SUBJECT_TYPES } from "../../data/constants.js";
+import { SUBJECT_TYPES } from "../../data/constants.js";
 import { matches, toOptions } from "../../utils/format.js";
 
 // Առարկաներ = the ուսումնական պլան of one specialty.
 // A subject (name + ամբիոն) is shared; semester, credits and type are set per specialty.
+// Filters: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն (one is always chosen) → Կիսամյակ.
+// The Ռեկտորատ sees every plan, view only.
 
 const NEW_SUBJECT = "new";
 const SEMESTER_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: String(n), label: `${n}-րդ կիսամյակ` }));
 
 export default function SubjectsPage() {
-  const data = useData();
+  const data = useInstituteData();
   const { can } = useAuth();
   const canEdit = can("editData");
 
-  const [specialtyId, setSpecialtyId] = useState(SPECIALTIES[0].id);
+  const place = usePlaceFilter(data);
   const [search, setSearch] = useState("");
   const [semesterNo, setSemesterNo] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
   const [editing, setEditing] = useState(null);
+
+  // No specialty picked yet → the first one that fits the other filters.
+  const specialty = byId(place.specialties, place.specialtyId) ?? place.specialties[0];
+  const specialtyId = specialty?.id;
 
   const rows = data.curriculum
     .filter((c) => c.specialtyId === specialtyId)
@@ -34,8 +40,7 @@ export default function SubjectsPage() {
     .filter(
       (r) =>
         matches(r.subject.name, search) &&
-        (!semesterNo || r.semesterNo === Number(semesterNo)) &&
-        (!departmentId || r.subject.departmentId === departmentId)
+        (!semesterNo || r.semesterNo === Number(semesterNo))
     )
     .sort((a, b) => a.semesterNo - b.semesterNo || a.subject.name.localeCompare(b.subject.name, "hy"));
 
@@ -92,7 +97,7 @@ export default function SubjectsPage() {
 
   const columns = [
     { key: "name", label: "Առարկա", render: (r) => r.subject.name },
-    { key: "department", label: "Ամբիոն", render: (r) => byId(data.departments, r.subject.departmentId)?.name },
+    { key: "department", label: "Դասավանդող ամբիոն", render: (r) => byId(data.departments, r.subject.departmentId)?.name },
     { key: "semesterNo", label: "Կիսամյակ", className: "num" },
     { key: "credits", label: "Կրեդիտ", className: "num" },
     {
@@ -125,15 +130,14 @@ export default function SubjectsPage() {
     },
   ];
 
-  const specialty = SPECIALTIES.find((s) => s.id === specialtyId);
-
   return (
     <>
       <PageHeader
         title="Առարկաներ"
-        subtitle={`${specialty.name} · ${rows.length} առարկա`}
+        subtitle={specialty ? `${specialty.name} · ${rows.length} առարկա` : "Մասնագիտություններ չկան"}
         actions={
-          canEdit && (
+          canEdit &&
+          specialty && (
             <button type="button" className="btn btn--primary" onClick={() => setEditing({ subjectId: NEW_SUBJECT, type: "exam" })}>
               <PlusIcon /> Ավելացնել առարկա
             </button>
@@ -143,14 +147,8 @@ export default function SubjectsPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <SelectFilter
-            label="Մասնագիտություն"
-            value={specialtyId}
-            onChange={setSpecialtyId}
-            options={SPECIALTIES.map((s) => ({ value: s.id, label: s.name }))}
-          />
+          <PlaceFilters place={place} specialtyAllLabel={null} />
           <SelectFilter label="Կիսամյակ" value={semesterNo} onChange={setSemesterNo} allLabel="Բոլոր կիսամյակները" options={SEMESTER_NUMBERS} />
-          <SelectFilter label="Ամբիոն" value={departmentId} onChange={setDepartmentId} allLabel="Բոլոր ամբիոնները" options={departmentOptions} />
         </div>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման" />
       </FilterBar>

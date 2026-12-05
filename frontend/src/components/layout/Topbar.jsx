@@ -4,16 +4,22 @@ import { useData } from "../../data/store.js";
 import { byId } from "../../data/queries.js";
 import { LogoutIcon } from "../ui/Icons.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
+import { UNIVERSITY_NAME } from "../../data/constants.js";
+
+// Top bar. Left: the ինստիտուտ's name (the university's for the Ռեկտորատ) and, under it,
+// where the user belongs: Ռեկտորատ / Դեկանատ / their ամբիոն / their group.
 
 export default function Topbar() {
   const navigate = useNavigate();
   const data = useData();
-  const { user, isDean, student, headOf, logout } = useAuth();
+  const { user, isRector, isDean, instituteId, student, headOf, logout } = useAuth();
 
-  // Second line under the title: where this user belongs.
-  const place = isDean
-    ? "Դեկանատ"
-    : student
+  const title = isRector ? UNIVERSITY_NAME : byId(data.institutes, instituteId)?.name;
+  const place = isRector
+    ? "Ռեկտորատ"
+    : isDean
+      ? "Դեկանատ"
+      : student
       ? `Խումբ ${byId(data.groups, student.groupId)?.code}`
       : byId(data.departments, user.departmentId)?.name;
   const role = headOf ? "Ամբիոնի վարիչ" : user.position;
@@ -28,8 +34,10 @@ export default function Topbar() {
     <header className="topbar">
       <div className="topbar__brand">
         <img src="/logo.jpg" alt="" className="topbar__logo" />
-        <div>
-          <p className="topbar__title">Ուսումնական պորտալ</p>
+        <div className="topbar__brand-text">
+          <p className="topbar__title" title={title}>
+            {title}
+          </p>
           <p className="topbar__subtitle">{place}</p>
         </div>
       </div>

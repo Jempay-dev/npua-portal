@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import TableScroll from "../../components/ui/TableScroll.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import { FilterBar, SelectFilter, SemesterFilter } from "../../components/ui/Filters.jsx";
-import { useData } from "../../data/store.js";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
+import { useInstituteData } from "../../context/AuthContext.jsx";
 import { groupProgress } from "../../data/queries.js";
 import { FUNDING } from "../../data/constants.js";
 import { CATEGORIES, formatNumber } from "../../utils/grading.js";
@@ -12,13 +13,19 @@ import { fullName } from "../../utils/format.js";
 // The last fully finished semester — the current one has no approved grades yet.
 const DEFAULT_SEMESTER = "2025-2026/2";
 
+// Առաջադիմություն of one group (of the դեկանատ's ինստիտուտ).
+// Filters: Ամբիոն → Մասնագիտություն → Խումբ, then the semester.
+
 export default function ProgressPage() {
-  const data = useData();
+  const data = useInstituteData();
+  const place = usePlaceFilter(data);
   const [semester, setSemester] = useState(DEFAULT_SEMESTER);
   const [groupId, setGroupId] = useState("");
 
-  // Only groups that studied in the chosen semester.
-  const groups = data.groups.filter((g) => data.assignments.some((a) => a.groupId === g.id && a.semester === semester));
+  // Only groups that fit the filters and studied in the chosen semester.
+  const groups = data.groups.filter(
+    (g) => place.matchSpecialty(g.specialtyId) && data.assignments.some((a) => a.groupId === g.id && a.semester === semester)
+  );
   const group = groups.find((g) => g.id === groupId) ?? groups[0];
   const progress = group ? groupProgress(data, group.id, semester) : null;
 
@@ -28,13 +35,14 @@ export default function ProgressPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <SemesterFilter value={semester} onChange={setSemester} />
+          <PlaceFilters place={place} />
           <SelectFilter
             label="Խումբ"
             value={group?.id ?? ""}
             onChange={setGroupId}
             options={groups.map((g) => ({ value: g.id, label: g.code }))}
           />
+          <SemesterFilter value={semester} onChange={setSemester} />
         </div>
       </FilterBar>
 

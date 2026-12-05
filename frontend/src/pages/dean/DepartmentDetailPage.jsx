@@ -5,15 +5,16 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { ArrowLeftIcon } from "../../components/ui/Icons.jsx";
-import { useData } from "../../data/store.js";
-import { byId, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
+import { byId, instituteLabel, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
 import { LEVELS } from "../../data/constants.js";
 import { fullName } from "../../utils/format.js";
 
 export default function DepartmentDetailPage() {
   const params = useParams();
   const navigate = useNavigate();
-  const data = useData();
+  const data = useInstituteData();
+  const { isRector } = useAuth();
   const department = byId(data.departments, params.id);
   if (!department) return <Navigate to="/departments" replace />;
 
@@ -22,7 +23,8 @@ export default function DepartmentDetailPage() {
   const members = teachersOfDepartment(data, department.id).sort(
     (a, b) => (b.id === department.headId) - (a.id === department.headId)
   );
-  const specialties = specialtiesOfDepartment(department.id);
+  const specialties = specialtiesOfDepartment(data, department.id);
+  const subtitle = `Վարիչ՝ ${head ? fullName(head) : "նշանակված չէ"}`;
 
   return (
     <>
@@ -30,7 +32,10 @@ export default function DepartmentDetailPage() {
         <ArrowLeftIcon size={16} /> Հետ
       </button>
 
-      <PageHeader title={department.name} subtitle={`Վարիչ՝ ${head ? fullName(head) : "նշանակված չէ"}`} />
+      <PageHeader
+        title={department.name}
+        subtitle={isRector ? `${instituteLabel(byId(data.institutes, department.instituteId))} · ${subtitle}` : subtitle}
+      />
 
       <div className="department-detail">
         <section className="card">

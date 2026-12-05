@@ -2,25 +2,30 @@ import { useState } from "react";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { useData } from "../../data/store.js";
+import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
+import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { byId, examinersLabel } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
 import { semesterKey, semesterLabel } from "../../utils/semester.js";
 import { formatDate } from "../../utils/format.js";
 
-// Read-only exam schedule, shown only after the դեկանատ publishes it.
-//   ամբիոն members → the whole schedule (with a group filter)
-//   students       → only their own group
+// Read-only exam schedule, shown only after the Ռեկտորատ publishes it.
+// Everyone sees only their own ինստիտուտ's exams:
+//   դեկանատ, ամբիոն members → all of them (filters: Ամբիոն → Մասնագիտություն → Խումբ)
+//   students                → only their own group
 
 export default function ExamsPage() {
-  const data = useData();
+  const data = useInstituteData();
   const { student } = useAuth();
+  const place = usePlaceFilter(data);
   const [groupId, setGroupId] = useState("");
   const { items, published } = data.schedule;
 
-  const shownGroup = student ? student.groupId : groupId;
-  const rows = items.filter((i) => !shownGroup || i.groupId === shownGroup);
+  const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
+  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
+  const rows = student
+    ? items.filter((i) => i.groupId === student.groupId)
+    : items.filter((i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId));
 
   return (
     <>
@@ -36,12 +41,13 @@ export default function ExamsPage() {
           {!student && (
             <FilterBar>
               <div className="filter-row">
+                <PlaceFilters place={place} />
                 <SelectFilter
                   label="Խումբ"
-                  value={groupId}
+                  value={shownGroupId}
                   onChange={setGroupId}
                   allLabel="Բոլոր խմբերը"
-                  options={data.groups.map((g) => ({ value: g.id, label: g.code }))}
+                  options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
                 />
               </div>
             </FilterBar>
