@@ -33,7 +33,7 @@ export default function Topbar() {
   return (
     <header className="topbar">
       <div className="topbar__brand">
-        <img src="/logo.jpg" alt="" className="topbar__logo" />
+        <img src="/logo.png" alt="" className="topbar__logo" />
         <div className="topbar__brand-text">
           <p className="topbar__title" title={title}>
             {title}
