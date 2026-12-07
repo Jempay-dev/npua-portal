@@ -5,16 +5,18 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import FormModal from "../../components/ui/FormModal.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import ActivationCodeModal, { randomCode } from "../../components/ui/ActivationCodeModal.jsx";
-import { FilterBar, SearchBox, SelectFilter } from "../../components/ui/Filters.jsx";
+import { FilterBar, SearchBox, Segmented, SelectFilter } from "../../components/ui/Filters.jsx";
 import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.jsx";
 import { ChartIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, setValues, updateItem } from "../../data/store.js";
 import { byId, departmentOfGroup, instituteNumber, specialtyOf } from "../../data/queries.js";
-import { FUNDING, GENDERS } from "../../data/constants.js";
+import { CURRENT_YEAR, FUNDING, GENDERS, LEVELS } from "../../data/constants.js";
+import { courseLabel, groupCourse } from "../../utils/semester.js";
 import { formatDate, fullName, matches, toOptions } from "../../utils/format.js";
 
 // Ուսանողներ: the դեկանատ adds / edits its ինստիտուտ's students; the Ռեկտորատ sees every student, view only.
+// A student's Աստիճան and Կուրս come from their group (same filters as on Խմբեր).
 
 export default function StudentsPage() {
   const data = useInstituteData();
@@ -27,19 +29,26 @@ export default function StudentsPage() {
   const [groupId, setGroupId] = useState(params.get("group") ?? "");
   const [funding, setFunding] = useState("");
   const [admissionYear, setAdmissionYear] = useState("");
+  const [level, setLevel] = useState("");
+  const [course, setCourse] = useState("");
   const place = usePlaceFilter(data);
   const [editing, setEditing] = useState(null); // null = closed, {} = new, student = edit
   const [codeFor, setCodeFor] = useState(null); // account whose activation code is shown
 
   const groupOf = (s) => byId(data.groups, s.groupId);
 
-  // Only groups that fit the chosen ինստիտուտ / ամբիոն / մասնագիտություն can be picked.
-  const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
+  // Only groups that fit the chosen ինստիտուտ / ամբիոն / մասնագիտություն / աստիճան / կուրս can be picked.
+  const groupChoices = data.groups.filter(
+    (g) =>
+      place.matchSpecialty(g.specialtyId) &&
+      (!level || g.level === level) &&
+      (!course || groupCourse(g, CURRENT_YEAR) === Number(course))
+  );
   const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
 
   const students = data.students.filter(
     (s) =>
-      place.matchSpecialty(groupOf(s)?.specialtyId) &&
+      groupChoices.some((g) => g.id === s.groupId) &&
       (!shownGroupId || s.groupId === shownGroupId) &&
       (!funding || s.funding === funding) &&
       (!admissionYear || s.admissionDate?.startsWith(admissionYear)) &&
@@ -54,6 +63,8 @@ export default function StudentsPage() {
     setGroupId("");
     setFunding("");
     setAdmissionYear("");
+    setLevel("");
+    setCourse("");
     place.clear();
   };
 
@@ -234,7 +245,19 @@ export default function StudentsPage() {
           />
           <SelectFilter label="Ուսուցման վճար" value={funding} onChange={setFunding} allLabel="Բոլորը" options={toOptions(FUNDING)} />
         </div>
-        <div className="filter-row--end">
+        <div className="filter-row filter-row--end">
+          <Segmented
+            label="Աստիճան"
+            value={level}
+            onChange={setLevel}
+            options={[{ value: "", label: "Բոլորը" }, ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label }))]}
+          />
+          <Segmented
+            label="Կուրս"
+            value={course}
+            onChange={setCourse}
+            options={[{ value: "", label: "Բոլորը" }, ...[1, 2, 3, 4].map((c) => ({ value: String(c), label: courseLabel(c).replace(" կուրս", "") }))]}
+          />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
