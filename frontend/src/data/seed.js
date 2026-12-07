@@ -53,10 +53,10 @@ const DEPARTMENTS = [
 
 // departmentId = the ամբիոն that runs the specialty.
 const SPECIALTIES = [
-  { id: "sp1", code: "061102.00.6", name: "Ծրագրային ճարտարագիտություն", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d1" },
-  { id: "sp2", code: "061901.00.6", name: "Տեղեկատվական անվտանգություն", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d1" },
-  { id: "sp3", code: "061104.00.7", name: "Կիբերանվտանգություն", level: "master", qualification: "Ինֆորմատիկայի մագիստրոս", departmentId: "d1" },
-  { id: "sp4", code: "061101.00.6", name: "Ինֆորմատիկա (համակարգչային գիտություն)", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d7" },
+  { id: "sp1", name: "Ծրագրային ճարտարագիտություն", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d1" },
+  { id: "sp2", name: "Տեղեկատվական անվտանգություն", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d1" },
+  { id: "sp3", name: "Կիբերանվտանգություն", level: "master", qualification: "Ինֆորմատիկայի մագիստրոս", departmentId: "d1" },
+  { id: "sp4", name: "Ինֆորմատիկա (համակարգչային գիտություն)", level: "bachelor", qualification: "Ինֆորմատիկայի բակալավր", departmentId: "d7" },
 ];
 
 /* ------------------------------------------------------------------ */

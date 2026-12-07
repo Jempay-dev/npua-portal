@@ -74,7 +74,7 @@ export default function DepartmentDetailPage() {
                   <li key={s.id} className="specialty-item">
                     <p className="people__name">{s.name}</p>
                     <p className="people__meta">
-                      {s.code} · {LEVELS[s.level].label} · {studentCount} ուսանող
+                      {LEVELS[s.level].label} · {studentCount} ուսանող
                     </p>
                     <div className="chips">
                       {groups.map((g) => (

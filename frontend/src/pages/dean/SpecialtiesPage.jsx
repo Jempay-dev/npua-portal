@@ -35,13 +35,12 @@ export default function SpecialtiesPage() {
     (s) =>
       place.matchDepartment(s.departmentId) &&
       (!level || s.level === level) &&
-      (matches(s.name, search) || matches(s.code, search))
+      matches(s.name, search)
   );
 
   const fields = [
-    { name: "code", label: "Ծածկագիր", required: true },
-    { name: "level", label: "Աստիճան", type: "select", required: true, options: toOptions(LEVELS) },
     { name: "name", label: "Անվանում", required: true, full: true },
+    { name: "level", label: "Աստիճան", type: "select", required: true, options: toOptions(LEVELS) },
     { name: "qualification", label: "Որակավորում", required: true, full: true },
     {
       name: "departmentId",
@@ -54,11 +53,12 @@ export default function SpecialtiesPage() {
   ];
 
   const save = (values) => {
-    const code = values.code.trim();
-    if (getData().specialties.some((s) => s.code === code && s.id !== editing.id)) {
-      return alert("Այս ծածկագրով մասնագիտություն արդեն կա։");
+    // No codes: a specialty is told apart by its name and level (same name may exist as bachelor and master).
+    const name = values.name.trim();
+    if (getData().specialties.some((s) => s.name === name && s.level === values.level && s.id !== editing.id)) {
+      return alert("Այս անվանումով և աստիճանով մասնագիտություն արդեն կա։");
     }
-    const specialty = { ...values, code };
+    const specialty = { ...values, name };
     const current = getData();
 
     if (editing.id) {
@@ -99,7 +99,6 @@ export default function SpecialtiesPage() {
   };
 
   const columns = [
-    { key: "code", label: "Ծածկագիր", className: "nowrap" },
     { key: "name", label: "Մասնագիտություն", className: "strong" },
     { key: "level", label: "Աստիճան", render: (s) => LEVELS[s.level].label },
     { key: "qualification", label: "Որակավորում" },
@@ -145,7 +144,7 @@ export default function SpecialtiesPage() {
       />
 
       <FilterBar>
-        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման կամ ծածկագրի" />
+        <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման" />
         <div className="filter-row">
           <PlaceFilters place={place} withSpecialty={false} />
         </div>
@@ -184,7 +183,7 @@ export default function SpecialtiesPage() {
           targetLabel="Տեղափոխել խմբերը մասնագիտություն"
           targets={data.specialties
             .filter((s) => s.id !== deleting.id)
-            .map((s) => ({ value: s.id, label: `${s.code} ${s.name} (${LEVELS[s.level].label})` }))}
+            .map((s) => ({ value: s.id, label: `${s.name} (${LEVELS[s.level].label})` }))}
           onConfirm={moveAndDelete}
           onClose={() => setDeleting(null)}
         />

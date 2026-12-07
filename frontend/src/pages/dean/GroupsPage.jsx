@@ -47,7 +47,7 @@ export default function GroupsPage() {
       type: "select",
       required: true,
       full: true,
-      options: data.specialties.map((s) => ({ value: s.id, label: `${s.code} ${s.name}` })),
+      options: data.specialties.map((s) => ({ value: s.id, label: s.name })),
     },
     { name: "admissionYear", label: "Ընդունման տարի", type: "number", required: true },
   ];

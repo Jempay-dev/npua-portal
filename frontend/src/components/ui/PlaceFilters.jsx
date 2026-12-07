@@ -88,7 +88,7 @@ export default function PlaceFilters({ place, withDepartment = true, withSpecial
           value={place.specialtyId}
           onChange={place.chooseSpecialty}
           allLabel={specialtyAllLabel}
-          options={place.specialties.map((s) => ({ value: s.id, label: `${s.code} ${s.name}` }))}
+          options={place.specialties.map((s) => ({ value: s.id, label: s.name }))}
         />
       )}
     </>
