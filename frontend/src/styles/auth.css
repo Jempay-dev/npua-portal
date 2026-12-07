@@ -1,8 +1,12 @@
 /* ---------- Login / activation screens ---------- */
+/* Fits one screen without scrolling: the card is only as tall as its content, and the empty space
+   grows / shrinks with the screen height (clamp + vh). Only very short screens and phones scroll. */
 
 .auth {
   display: grid;
-  grid-template-columns: 41.6% 1fr;
+  /* The brand panel is as wide as the picture needs to show whole at full screen height
+     (brand-panel.jpg is 798 × 1080), but never more than half the screen. */
+  grid-template-columns: min(calc(100vh * 798 / 1080), 50%) 1fr;
   min-height: 100vh;
   background: #f3f6f9;
 }
@@ -16,14 +20,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 55px 24px;
+  padding: clamp(12px, 3vh, 48px) 24px;
 }
 
 .auth__card {
   width: 100%;
-  max-width: 756px;
-  min-height: min(970px, calc(100vh - 110px));
-  padding: 108px 70px 64px;
+  max-width: 640px;
+  padding: clamp(28px, 6vh, 72px) clamp(32px, 4vw, 64px) clamp(24px, 5vh, 56px);
   background: var(--surface);
   border: 1px solid #e6ebf1;
   border-radius: 28px;
@@ -34,19 +37,19 @@
 
 /* Text */
 .auth__header {
-  margin-bottom: 72px;
+  margin-bottom: clamp(24px, 5vh, 48px);
 }
 
 .auth__title {
-  font-size: 36px;
+  font-size: 32px;
   line-height: 1.2;
   font-weight: 700;
   color: #0d1f3c;
 }
 
 .auth__subtitle {
-  margin-top: 14px;
-  font-size: 17px;
+  margin-top: 10px;
+  font-size: 16px;
   color: var(--muted);
 }
 
@@ -63,21 +66,21 @@
 .auth__form {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: clamp(18px, 3vh, 28px);
 }
 
 .auth__form--tight {
-  gap: 20px;
+  gap: 16px;
 }
 
 .auth__form--spaced {
-  gap: 56px;
+  gap: clamp(24px, 5vh, 44px);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 8px;
 }
 
 .field__label {
@@ -89,8 +92,8 @@
 .field__control {
   display: flex;
   align-items: center;
-  height: 72px;
-  padding: 0 26px;
+  height: clamp(48px, 7vh, 54px); /* a bit lower on short screens */
+  padding: 0 20px;
   background: #f7f9fb;
   border: 1.5px solid #d8dfe8;
   border-radius: var(--radius);
@@ -117,7 +120,7 @@
 
 .field__icon {
   flex-shrink: 0;
-  margin-right: 18px;
+  margin-right: 14px;
   color: #6f7f95;
 }
 
@@ -178,7 +181,7 @@
 }
 
 .hint--below {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 /* One-time code boxes */
@@ -192,9 +195,9 @@
 .otp__box {
   width: 84px;
   max-width: 15%;
-  height: 70px;
+  height: 60px;
   text-align: center;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 600;
   background: var(--surface);
   border: 1.5px solid #d8dfe8;
@@ -218,7 +221,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 4px;
 }
 
 .checkbox {
@@ -258,7 +261,7 @@
 
 /* Buttons & links */
 .btn-primary {
-  height: 72px;
+  height: clamp(48px, 7vh, 54px);
   width: 100%;
   border: 0;
   border-radius: var(--radius);
@@ -295,7 +298,7 @@
   align-items: center;
   gap: 16px;
   align-self: flex-start;
-  margin-top: 52px;
+  margin-top: clamp(24px, 4vh, 40px);
   padding-left: 14px;
   color: var(--link);
   font-weight: 700;
@@ -307,7 +310,7 @@
 }
 
 .auth__footer {
-  margin-top: 64px;
+  margin-top: clamp(24px, 4vh, 44px);
   color: var(--muted);
 }
 
@@ -320,7 +323,7 @@
 }
 
 .auth__footer--far {
-  margin-top: 110px;
+  margin-top: clamp(32px, 7vh, 72px);
 }
 
 /* "Check your email" screen */
@@ -331,31 +334,25 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding-bottom: 120px;
+  padding: clamp(8px, 3vh, 32px) 0;
 }
 
 .auth__centered .btn-primary {
-  margin: 64px 0 44px;
+  margin: clamp(28px, 5vh, 48px) 0 clamp(20px, 4vh, 36px);
 }
 
 .success-badge {
   display: grid;
   place-items: center;
-  width: 88px;
-  height: 88px;
-  margin-bottom: 30px;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 24px;
   border-radius: 50%;
   background: var(--success-bg);
   color: var(--success);
 }
 
 /* Smaller screens */
-@media (max-width: 1100px) {
-  .auth__card {
-    padding: 72px 44px 48px;
-  }
-}
-
 @media (max-width: 900px) {
   .auth {
     grid-template-columns: 1fr;
@@ -372,7 +369,6 @@
   }
 
   .auth__card {
-    min-height: 0;
     padding: 40px 24px;
     border-radius: 20px;
   }
@@ -385,20 +381,12 @@
     font-size: 28px;
   }
 
-  .auth__centered {
-    padding-bottom: 0;
-  }
-
   .otp {
     padding: 0;
     gap: 8px;
   }
 
   .otp__box {
-    height: 58px;
-  }
-
-  .auth__footer--far {
-    margin-top: 56px;
+    height: 54px;
   }
 }
