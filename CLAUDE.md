@@ -37,7 +37,7 @@ Demo accounts (password `password123`): `admin@` (Ռեկտորատ), `dean@`, `s
 `dean2@` (դեկանատ of 08), `head@`, `teacher@`, `student@` + `polytech.am`; `new@polytech.am` is not
 activated (code `123456`). Demo ինստիտուտներ: 14 (full data), 08 (small: 2 ամբիոն, 1 մասնագիտություն, 2 groups),
 09 (empty, no դեկանատ — e.g. to try deleting).
-Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced (now `npua-data-v8`).
+Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced (now `npua-data-v10`).
 Git stores LF; `core.autocrlf=true` checks files out with CRLF. Scripts that search/replace in files must expect `
 `.
 

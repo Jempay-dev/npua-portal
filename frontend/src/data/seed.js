@@ -67,8 +67,8 @@ const TEACHER_PERMISSIONS = ["enterGrades", "submitSheet"];
 
 // [id, lastName, firstName, middleName, departmentId, position, email]
 const TEACHERS = [
-  ["t1", "Հովհաննիսյան", "Արամ", "Գագիկի", "d1", "Պրոֆեսոր", "head@polytech.am"],
-  ["t2", "Մարտիրոսյան", "Լիլիթ", "Արմենի", "d1", "Դոցենտ", "teacher@polytech.am"],
+  ["t1", "Հովհաննիսյան", "Ալեն", "Գագիկի", "d1", "Պրոֆեսոր", "head@polytech.am"],
+  ["t2", "Ընկերյան", "Ընկեր", "Արմենի", "d1", "Դասախոս", "teacher@polytech.am"],
   ["t3", "Գրիգորյան", "Դավիթ", "Սամվելի", "d1", "Դոցենտ", "d.grigoryan@polytech.am"],
   ["t4", "Պողոսյան", "Անահիտ", "Ռոբերտի", "d1", "Ավագ դասախոս", "a.poghosyan@polytech.am"],
   ["t5", "Սահակյան", "Տիգրան", "Վահեի", "d1", "Ասիստենտ", "t.sahakyan@polytech.am"],
@@ -127,8 +127,8 @@ function buildStaff() {
     {
       id: "u0",
       type: "rector",
-      lastName: "Գևորգյան",
-      firstName: "Արսեն",
+      lastName: "Ադմինյան",
+      firstName: "Ադմին",
       middleName: "Վաչագանի",
       departmentId: null,
       position: "Ադմինիստրատոր",
@@ -138,7 +138,7 @@ function buildStaff() {
       activationCode: null,
       permissions: [],
     },
-    deanAccount("u1", "i1", "Սարգսյան", "Մարիամ", "Հակոբի", "Դեկան", "dean@polytech.am", DEAN_PERMISSIONS),
+    deanAccount("u1", "i1", "Ավետիսյան", "Վահե", "Հակոբի", "Դեկան", "dean@polytech.am", DEAN_PERMISSIONS),
     deanAccount("u2", "i1", "Թորոսյան", "Էլեն", "Գևորգի", "Մասնագետ", "secretary@polytech.am", ["editData"]),
     deanAccount("u3", "i2", "Ադամյան", "Հրանտ", "Մանվելի", "Դեկան", "dean2@polytech.am", DEAN_PERMISSIONS),
     ...teachers,
@@ -351,6 +351,9 @@ function buildStudents(groups) {
 function buildDemoStudentAccount(students) {
   const student = students.find((s) => s.groupId === "g3");
   student.email = "student@polytech.am";
+  // Fixed demo name; keep the list in alphabetical order after renaming.
+  Object.assign(student, { lastName: "Մանասյան", firstName: "Անրի", gender: "male" });
+  students.sort((a, b) => a.lastName.localeCompare(b.lastName, "hy"));
   return {
     id: "us1",
     type: "student",
@@ -457,7 +460,7 @@ function buildWorkloadAndSheets({ groups, students, subjects, curriculum, users 
 
 // Who signed the past sheets: the դեկան of the group's ինստիտուտ.
 const SIGNERS = {
-  i1: { userId: "u1", name: "Սարգսյան Մարիամ" },
+  i1: { userId: "u1", name: "Ավետիսյան Վահե" },
   i2: { userId: "u3", name: "Ադամյան Հրանտ" },
 };
 
