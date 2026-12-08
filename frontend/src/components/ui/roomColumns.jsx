@@ -22,7 +22,7 @@ export function roomColumns(data, { showDepartment = true, showInstitute = false
     showInstitute && {
       key: "institute",
       label: "Ինստիտուտ",
-      render: (r) => byId(data.institutes, r.instituteId)?.number ?? "—",
+      render: (r) => byId(data.institutes, r.instituteId)?.shortName ?? "—",
     },
     showDepartment && { key: "department", label: "Ամբիոն", render: (r) => roomOwnerLabel(data, r) },
     { key: "projector", label: "Պրոյեկտոր", render: (r) => yesNo(r.projector) },

@@ -6,7 +6,7 @@ import PageHeader from "../../components/ui/PageHeader.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { ArrowLeftIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
-import { byId, instituteLabel, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
+import { byId, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
 import { LEVELS } from "../../data/constants.js";
 import { fullName } from "../../utils/format.js";
 
@@ -34,7 +34,7 @@ export default function DepartmentDetailPage() {
 
       <PageHeader
         title={department.name}
-        subtitle={isRector ? `${instituteLabel(byId(data.institutes, department.instituteId))} · ${subtitle}` : subtitle}
+        subtitle={isRector ? `${byId(data.institutes, department.instituteId)?.name} · ${subtitle}` : subtitle}
       />
 
       <div className="department-detail">

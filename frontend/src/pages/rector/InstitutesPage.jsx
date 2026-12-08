@@ -1,5 +1,6 @@
 // Ինստիտուտներ (Ուսումնական մաս only): add / rename / delete ինստիտուտներ. Clicking a card opens
 // /institutes/:id, where its դեկանատ accounts are made.
+// Each has a full name and a short name (used in table columns and cards); both are unique.
 // An ինստիտուտ can be deleted only when it is empty (no ամբիոններ, no rooms);
 // its դեկանատ accounts are deleted with it.
 
@@ -22,10 +23,10 @@ export default function InstitutesPage() {
   const [editing, setEditing] = useState(null);
 
   const save = (values) => {
-    const institute = { number: values.number.trim(), name: values.name.trim() };
-    if (data.institutes.some((i) => i.number === institute.number && i.id !== editing.id)) {
-      return alert("Այս համարով ինստիտուտ արդեն կա։");
-    }
+    const institute = { shortName: values.shortName.trim(), name: values.name.trim() };
+    const others = data.institutes.filter((i) => i.id !== editing.id);
+    if (others.some((i) => i.name === institute.name)) return alert("Այս անվանումով ինստիտուտ արդեն կա։");
+    if (others.some((i) => i.shortName === institute.shortName)) return alert("Այս կարճ անվանումով ինստիտուտ արդեն կա։");
     if (editing.id) updateItem("institutes", editing.id, institute);
     else addItem("institutes", { id: newId("i"), ...institute });
     setEditing(null);
@@ -53,8 +54,8 @@ export default function InstitutesPage() {
   };
 
   const fields = [
-    { name: "number", label: "Համար", required: true },
     { name: "name", label: "Անվանում", required: true, full: true },
+    { name: "shortName", label: "Կարճ անվանում (օր.՝ ՏՀՏԷ)", required: true },
   ];
 
   const open = (institute) => navigate(`/institutes/${institute.id}`);
@@ -85,7 +86,7 @@ export default function InstitutesPage() {
               onKeyDown={(e) => e.key === "Enter" && open(institute)}
             >
               <header className={`group-card__head group-card__head--${INSTITUTE_COLORS[index % INSTITUTE_COLORS.length]}`}>
-                <h2 className="group-card__code">{institute.number}</h2>
+                <h2 className="group-card__code">{institute.shortName}</h2>
                 <p className="group-card__specialty">{institute.name}</p>
               </header>
               <div className="group-card__body">

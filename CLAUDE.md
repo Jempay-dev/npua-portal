@@ -4,7 +4,7 @@ University project: a web portal for the National Polytechnic University of Arme
 The university is split into **ինստիտուտներ** (not "ֆակուլտետ"; no մասնաճյուղեր), each into **ամբիոններ**,
 each ամբիոն runs **մասնագիտություններ**. Four kinds of users: **Ուսումնական մաս** (super admin over all ինստիտուտներ),
 **Դեկանատ** (one ինստիտուտ's office), **Ամբիոն** (teachers + one վարիչ/head), **Ուսանող** (students).
-Main ինստիտուտ in focus: *14 Տեղեկատվական և հաղորդակցական տեխնոլոգիաների ու էլեկտրոնիկայի ինստիտուտ*,
+Main ինստիտուտ in focus: *ՏՀՏԷ — Տեղեկատվական և հաղորդակցական տեխնոլոգիաների ու էլեկտրոնիկայի ինստիտուտ*,
 main ամբիոն: *Ծրագրային ապահովման և կիբերանվտանգության ամբիոն*.
 
 Status: **front end only** (React + Vite). All data is made up and lives in the browser
@@ -33,11 +33,11 @@ npm run dev        # http://localhost:5173
 npm run build      # production build into frontend/dist
 ```
 
-Demo accounts (password `password123`): `admin@` (Ուսումնական մաս), `dean@`, `secretary@` (դեկանատ of 14),
-`dean2@` (դեկանատ of 08), `head@`, `teacher@`, `student@` + `polytech.am`; `new@polytech.am` is not
-activated (code `123456`). Demo ինստիտուտներ: 14 (full data), 08 (small: 2 ամբիոն, 1 մասնագիտություն, 2 groups),
-09 (empty, no դեկանատ — e.g. to try deleting).
-Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced (now `npua-data-v10`).
+Demo accounts (password `password123`): `admin@` (Ուսումնական մաս), `dean@`, `secretary@` (դեկանատ of ՏՀՏԷ),
+`dean2@` (դեկանատ of ԿՄՖ), `head@`, `teacher@`, `student@` + `polytech.am`; `new@polytech.am` is not
+activated (code `123456`). Demo ինստիտուտներ: ՏՀՏԷ (full data), ԿՄՖ (small: 2 ամբիոն, 1 մասնագիտություն, 2 groups),
+ՄՏՀԴ (empty, no դեկանատ — e.g. to try deleting).
+Data shape changed? Bump `STORAGE_KEY` in `data/store.js` so old browser data is replaced (now `npua-data-v12`).
 Git stores LF; `core.autocrlf=true` checks files out with CRLF. Scripts that search/replace in files must expect `
 `.
 
@@ -86,6 +86,8 @@ installed. Hosting is Vercel (root directory `frontend`, `frontend/vercel.json` 
   New colors must go through tokens, or they won't switch.
 
 **Decisions made along the way:**
+- ինստիտուտներ have **no numbers**: a full `name` (filters, titles, top bar) and a unique `shortName`
+  (table columns, cards, Excel) — `instituteShortName()` in `queries.js`. Specialties have no codes either.
 - The super admin is called **Ուսումնական մաս** in the UI (it was Ռեկտորատ). Code names stay `rector` (`isRector`,
   `pages/rector/`, user type `"rector"`) — only the Armenian text changed.
 - Ուսանողական № removed everywhere (also the transcript). Demo student email = lowercase passport number.

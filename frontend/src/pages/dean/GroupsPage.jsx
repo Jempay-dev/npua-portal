@@ -7,7 +7,7 @@ import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.j
 import { CalendarIcon, EditIcon, GroupIcon, PlusIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, newId, updateItem } from "../../data/store.js";
-import { byId, departmentOfGroup, instituteNumber, specialtyOf, studentsOfGroup } from "../../data/queries.js";
+import { byId, departmentOfGroup, instituteShortName, specialtyOf, studentsOfGroup } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR, LEVELS } from "../../data/constants.js";
 import { courseLabel, groupCourse, semesterKey } from "../../utils/semester.js";
 import { matches } from "../../utils/format.js";
@@ -127,7 +127,7 @@ export default function GroupsPage() {
               </header>
               <div className="group-card__body">
                 <p className="group-card__department">
-                  {isRector && `${instituteNumber(data, departmentOfGroup(data, g))} · `}
+                  {isRector && `${instituteShortName(data, departmentOfGroup(data, g))} · `}
                   {departmentOfGroup(data, g)?.name}
                 </p>
                 <div className="chips">

@@ -7,7 +7,6 @@ import { FilterBar, NumberFilter, SearchBox, SelectFilter } from "../../componen
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, newId, removeItem, updateItem } from "../../data/store.js";
-import { instituteLabel } from "../../data/queries.js";
 
 // Դասասենյակներ.
 //   Ուսումնական մաս: adds / edits / deletes rooms and says which ինստիտուտ each belongs to (or the whole university).
@@ -67,7 +66,7 @@ export default function RoomsPage() {
           label: `Ինստիտուտ (դատարկ՝ ${UNIVERSITY_ROOM.toLowerCase()})`,
           type: "select",
           full: true,
-          options: data.institutes.map((i) => ({ value: i.id, label: instituteLabel(i) })),
+          options: data.institutes.map((i) => ({ value: i.id, label: i.name })),
         },
         { name: "projector", label: "Պրոյեկտոր", type: "yesno" },
         { name: "computer", label: "Համակարգիչ", type: "yesno" },
@@ -157,7 +156,7 @@ export default function RoomsPage() {
               allLabel="Բոլորը"
               options={[
                 { value: UNIVERSITY, label: UNIVERSITY_ROOM },
-                ...data.institutes.map((i) => ({ value: i.id, label: instituteLabel(i) })),
+                ...data.institutes.map((i) => ({ value: i.id, label: i.name })),
               ]}
             />
           )}

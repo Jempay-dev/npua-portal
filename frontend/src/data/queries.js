@@ -33,11 +33,9 @@ export const isHeadOf = (data, user) => data.departments.find((d) => d.headId ==
 
 export const instituteIdOfDepartment = (data, departmentId) => byId(data.departments, departmentId)?.instituteId ?? null;
 
-/** The short number ("14") of the ինստիտուտ an ամբիոն belongs to — for narrow table columns. */
-export const instituteNumber = (data, department) => byId(data.institutes, department?.instituteId)?.number ?? "—";
-
-/** "14 · Տեղեկատվական ..." */
-export const instituteLabel = (institute) => (institute ? `${institute.number} · ${institute.name}` : "—");
+/** The short name ("ՏՀՏԷ") of the ինստիտուտ an ամբիոն belongs to — for table columns and cards.
+ *  Full names are long, so they are used only in filters and titles. */
+export const instituteShortName = (data, department) => byId(data.institutes, department?.instituteId)?.shortName ?? "—";
 
 /** The ինստիտուտ a signed-in user belongs to (null for the Ուսումնական մաս). */
 export function instituteIdOfUser(data, user) {

@@ -7,7 +7,7 @@ import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.j
 import { DownloadIcon, WandIcon } from "../../components/ui/Icons.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { getData, newId, setValues, useData } from "../../data/store.js";
-import { byId, departmentOfGroup, examinersLabel, examsToSchedule, instituteNumber } from "../../data/queries.js";
+import { byId, departmentOfGroup, examinersLabel, examsToSchedule, instituteShortName } from "../../data/queries.js";
 import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
 import { examStartTimes, findConflicts, generateSchedule, roomFits } from "../../utils/scheduler.js";
 import { semesterKey, semesterLabel } from "../../utils/semester.js";
@@ -36,7 +36,7 @@ export default function SchedulePage() {
   const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
   const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
   const visible = items.filter((i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId));
-  const instituteOf = (item) => instituteNumber(data, departmentOfGroup(data, byId(data.groups, item.groupId)));
+  const instituteOf = (item) => instituteShortName(data, departmentOfGroup(data, byId(data.groups, item.groupId)));
 
   const saveSchedule = (changes) => setValues({ schedule: { ...getData().schedule, ...changes } });
 

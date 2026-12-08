@@ -9,7 +9,7 @@ import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.j
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, removeItem, updateItem } from "../../data/store.js";
-import { byId, instituteNumber } from "../../data/queries.js";
+import { byId, instituteShortName } from "../../data/queries.js";
 import { PERMISSIONS, POSITIONS, USER_TYPES } from "../../data/constants.js";
 import { fullName, matches, toOptions } from "../../utils/format.js";
 
@@ -100,7 +100,7 @@ export default function UsersPage() {
     isRector && {
       key: "institute",
       label: "Ինստիտուտ",
-      render: (u) => (u.type === "dean" ? byId(data.institutes, u.instituteId)?.number : instituteNumber(data, byId(data.departments, u.departmentId))),
+      render: (u) => (u.type === "dean" ? byId(data.institutes, u.instituteId)?.shortName : instituteShortName(data, byId(data.departments, u.departmentId))),
     },
     { key: "department", label: "Ամբիոն", render: (u) => byId(data.departments, u.departmentId)?.name ?? "—" },
     { key: "position", label: "Պաշտոն" },

@@ -13,7 +13,7 @@ import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.j
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, setValues } from "../../data/store.js";
-import { byId, instituteNumber, studentsOfGroup } from "../../data/queries.js";
+import { byId, instituteShortName, studentsOfGroup } from "../../data/queries.js";
 import { LEVELS } from "../../data/constants.js";
 import { matches, toOptions } from "../../utils/format.js";
 
@@ -102,7 +102,7 @@ export default function SpecialtiesPage() {
     { key: "name", label: "Մասնագիտություն", className: "strong" },
     { key: "level", label: "Աստիճան", render: (s) => LEVELS[s.level].label },
     { key: "qualification", label: "Որակավորում" },
-    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteNumber(data, byId(data.departments, s.departmentId)) },
+    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteShortName(data, byId(data.departments, s.departmentId)) },
     { key: "department", label: "Ամբիոն", render: (s) => byId(data.departments, s.departmentId)?.name ?? "—" },
     { key: "groups", label: "Խմբեր", render: (s) => groupsOf(s).map((g) => g.code).join(", ") || "—" },
     { key: "students", label: "Ուսանողներ", className: "num", render: studentCount },

@@ -13,7 +13,7 @@ import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
 import { EditIcon, GroupIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, removeItem, setValues, updateItem } from "../../data/store.js";
-import { byId, instituteLabel, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
+import { byId, instituteShortName, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
 import { fullName } from "../../utils/format.js";
 
 // Card header colors, taken in turn (a new ամբիոն simply gets the next one).
@@ -110,7 +110,7 @@ export default function DepartmentsPage() {
               value={shownInstitute}
               onChange={setShownInstitute}
               allLabel="Բոլոր ինստիտուտները"
-              options={data.institutes.map((i) => ({ value: i.id, label: instituteLabel(i) }))}
+              options={data.institutes.map((i) => ({ value: i.id, label: i.name }))}
             />
           </div>
         </FilterBar>
@@ -133,7 +133,7 @@ export default function DepartmentsPage() {
                 <h2 className="department-card__name">{d.name}</h2>
               </header>
               <div className="group-card__body">
-                {isRector && <p className="group-card__department">{instituteLabel(byId(data.institutes, d.instituteId))}</p>}
+                {isRector && <p className="group-card__department">{instituteShortName(data, d)}</p>}
                 <p className="group-card__department">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
                 <div className="chips">
                   <span className="chip">{specialtiesOfDepartment(data, d.id).length} մասնագիտություն</span>

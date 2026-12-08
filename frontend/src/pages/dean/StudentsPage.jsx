@@ -10,7 +10,7 @@ import PlaceFilters, { usePlaceFilter } from "../../components/ui/PlaceFilters.j
 import { ChartIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, setValues, updateItem } from "../../data/store.js";
-import { byId, departmentOfGroup, instituteNumber, specialtyOf } from "../../data/queries.js";
+import { byId, departmentOfGroup, instituteShortName, specialtyOf } from "../../data/queries.js";
 import { CURRENT_YEAR, FUNDING, GENDERS, LEVELS } from "../../data/constants.js";
 import { courseLabel, groupCourse } from "../../utils/semester.js";
 import { formatDate, fullName, matches, toOptions } from "../../utils/format.js";
@@ -155,7 +155,7 @@ export default function StudentsPage() {
       render: (s) => `${formatDate(s.admissionDate)} (${s.orderNo || "—"})`,
     },
     { key: "funding", label: "Վճար", render: (s) => FUNDING[s.funding]?.label },
-    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteNumber(data, departmentOfGroup(data, groupOf(s))) },
+    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteShortName(data, departmentOfGroup(data, groupOf(s))) },
     { key: "department", label: "Ամբիոն", render: (s) => departmentOfGroup(data, groupOf(s))?.name ?? "—" },
     {
       key: "specialty",

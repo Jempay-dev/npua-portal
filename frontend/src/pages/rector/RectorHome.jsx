@@ -4,7 +4,7 @@ import DataTable from "../../components/ui/DataTable.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { resetData, useData } from "../../data/store.js";
-import { instituteLabel, scopeToInstitute } from "../../data/queries.js";
+import { scopeToInstitute } from "../../data/queries.js";
 
 // Ուսումնական մաս home: totals for the whole university and one row per ինստիտուտ.
 // The counts per ինստիտուտ use scopeToInstitute — the same rule that limits what its դեկանատ sees.
@@ -67,7 +67,7 @@ export default function RectorHome() {
           rows={rows}
           onRowClick={(r) => navigate(`/institutes/${r.id}`)}
           columns={[
-            { key: "name", label: "Ինստիտուտ", render: (r) => instituteLabel(r.institute) },
+            { key: "name", label: "Ինստիտուտ", render: (r) => r.institute.name },
             {
               key: "deans",
               label: "Դեկանատ",

@@ -12,7 +12,7 @@ import Badge from "../../components/ui/Badge.jsx";
 import ActivationCodeModal, { randomCode } from "../../components/ui/ActivationCodeModal.jsx";
 import { ArrowLeftIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { addItem, getData, newId, removeItem, updateItem, useData } from "../../data/store.js";
-import { byId, instituteLabel, scopeToInstitute, specialtiesOfDepartment, teachersOfDepartment } from "../../data/queries.js";
+import { byId, scopeToInstitute, specialtiesOfDepartment, teachersOfDepartment } from "../../data/queries.js";
 import { PERMISSIONS } from "../../data/constants.js";
 import { fullName, toOptions } from "../../utils/format.js";
 
@@ -96,7 +96,7 @@ export default function InstituteDetailPage() {
       </button>
 
       <PageHeader
-        title={instituteLabel(institute)}
+        title={institute.name}
         subtitle={`${own.departments.length} ամբիոն · ${own.groups.length} խումբ · ${own.students.length} ուսանող`}
       />
 
@@ -182,7 +182,7 @@ export default function InstituteDetailPage() {
 
       {editing && (
         <FormModal
-          title={editing.id ? "Խմբագրել դեկանատի հաշիվը" : `Նոր դեկանատի հաշիվ · ${institute.number}`}
+          title={editing.id ? "Խմբագրել դեկանատի հաշիվը" : `Նոր դեկանատի հաշիվ · ${institute.shortName}`}
           submitLabel={editing.id ? "Պահպանել" : "Ստեղծել"}
           fields={fields}
           initialValues={editing}

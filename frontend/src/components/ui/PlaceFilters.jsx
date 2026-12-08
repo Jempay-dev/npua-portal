@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { byId, instituteLabel } from "../../data/queries.js";
+import { byId } from "../../data/queries.js";
 import { SelectFilter } from "./Filters.jsx";
 
 // The filter chain every list starts with: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն, then the page's own filters.
@@ -70,7 +70,7 @@ export default function PlaceFilters({ place, withDepartment = true, withSpecial
           value={place.instituteId}
           onChange={place.chooseInstitute}
           allLabel="Բոլոր ինստիտուտները"
-          options={place.institutes.map((i) => ({ value: i.id, label: instituteLabel(i) }))}
+          options={place.institutes.map((i) => ({ value: i.id, label: i.name }))}
         />
       )}
       {withDepartment && (
