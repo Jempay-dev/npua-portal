@@ -6,7 +6,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { resetData, useData } from "../../data/store.js";
 import { instituteLabel, scopeToInstitute } from "../../data/queries.js";
 
-// Ռեկտորատ home: totals for the whole university and one row per ինստիտուտ.
+// Ուսումնական մաս home: totals for the whole university and one row per ինստիտուտ.
 // The counts per ինստիտուտ use scopeToInstitute — the same rule that limits what its դեկանատ sees.
 
 export default function RectorHome() {

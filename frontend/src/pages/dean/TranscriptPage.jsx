@@ -10,7 +10,7 @@ import { fullName } from "../../utils/format.js";
 // "Download PDF" opens the browser print dialog → choose "Save as PDF".
 //
 // Used twice:
-//   /students/:id/transcript  → the դեկանատ opens a student of its ինստիտուտ, the Ռեկտորատ any student
+//   /students/:id/transcript  → the դեկանատ opens a student of its ինստիտուտ, the Ուսումնական մաս any student
 //   /my-progress              → a student sees their own (studentId given as a prop)
 
 export default function TranscriptPage({ studentId }) {

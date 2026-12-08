@@ -6,7 +6,7 @@ export const CURRENT_TERM = 1;
 
 export const ACADEMIC_YEARS = ["2023-2024", "2024-2025", "2025-2026", "2026-2027"];
 
-// Shown at the top for the Ռեկտորատ (who belongs to no ինստիտուտ).
+// Shown at the top for the Ուսումնական մաս (who belongs to no ինստիտուտ).
 export const UNIVERSITY_NAME = "Հայաստանի ազգային պոլիտեխնիկական համալսարան";
 
 export const LEVELS = {
@@ -39,8 +39,8 @@ export const USER_TYPES = {
 // Shown instead of names when the whole ամբիոն is responsible for an exam.
 export const COMMISSION_LABEL = "Հանձնաժողով";
 
-// Permissions given to each account (by the Ռեկտորատ for դեկանատ accounts, by the դեկանատ for the rest).
-// The Քննատախտակ is not here: only the Ռեկտորատ makes it.
+// Permissions given to each account (by the Ուսումնական մաս for դեկանատ accounts, by the դեկանատ for the rest).
+// The Քննատախտակ is not here: only the Ուսումնական մաս makes it.
 export const PERMISSIONS = {
   enterGrades: "Գնահատականների մուտքագրում",
   submitSheet: "Տեղեկագրի ուղարկում",

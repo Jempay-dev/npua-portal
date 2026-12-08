@@ -15,7 +15,7 @@ import { CURRENT_YEAR, FUNDING, GENDERS, LEVELS } from "../../data/constants.js"
 import { courseLabel, groupCourse } from "../../utils/semester.js";
 import { formatDate, fullName, matches, toOptions } from "../../utils/format.js";
 
-// Ուսանողներ: the դեկանատ adds / edits its ինստիտուտ's students; the Ռեկտորատ sees every student, view only.
+// Ուսանողներ: the դեկանատ adds / edits its ինստիտուտ's students; the Ուսումնական մաս sees every student, view only.
 // A student's Աստիճան and Կուրս come from their group (same filters as on Խմբեր).
 
 export default function StudentsPage() {

@@ -4,7 +4,7 @@ import { byId, instituteLabel } from "../../data/queries.js";
 import { SelectFilter } from "./Filters.jsx";
 
 // The filter chain every list starts with: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն, then the page's own filters.
-// Ինստիտուտ is shown only to the Ռեկտորատ (a դեկանատ already sees just its own ինստիտուտ).
+// Ինստիտուտ is shown only to the Ուսումնական մաս (a դեկանատ already sees just its own ինստիտուտ).
 // Each list only offers what fits the choice before it, and changing a choice clears the ones after it.
 //
 //   const place = usePlaceFilter(data);

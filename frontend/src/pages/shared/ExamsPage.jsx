@@ -9,7 +9,7 @@ import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
 import { semesterKey, semesterLabel } from "../../utils/semester.js";
 import { formatDate } from "../../utils/format.js";
 
-// Read-only exam schedule, shown only after the Ռեկտորատ publishes it.
+// Read-only exam schedule, shown only after the Ուսումնական մաս publishes it.
 // Everyone sees only their own ինստիտուտ's exams:
 //   դեկանատ, ամբիոն members → all of them (filters: Ամբիոն → Մասնագիտություն → Խումբ)
 //   students                → only their own group

@@ -5,7 +5,7 @@ import { byId, instituteIdOfUser, isHeadOf, scopeToInstitute } from "../data/que
 // Remembers who is signed in.
 // "Remember me" → localStorage (survives closing the browser), otherwise sessionStorage.
 //
-// User types: "rector" (Ռեկտորատ, the whole university), "dean" (Դեկանատ of one ինստիտուտ),
+// User types: "rector" (Ուսումնական մաս, the whole university), "dean" (Դեկանատ of one ինստիտուտ),
 // "department" (ամբիոն teacher / վարիչ), "student".
 
 const SESSION_KEY = "npua-session";
@@ -47,7 +47,7 @@ export function AuthProvider({ children }) {
     user,
     isRector: user?.type === "rector",
     isDean: user?.type === "dean",
-    instituteId: instituteIdOfUser(data, user), // null for the Ռեկտորատ
+    instituteId: instituteIdOfUser(data, user), // null for the Ուսումնական մաս
     isStudent: user?.type === "student",
     student: user?.type === "student" ? byId(data.students, user.studentId) : null, // the student record
     headOf: isHeadOf(data, user), // the ամբիոն this user leads, or null
@@ -62,7 +62,7 @@ export function AuthProvider({ children }) {
 export const useAuth = () => useContext(AuthContext);
 
 /**
- * The data this user may see: their own ինստիտուտ only, or everything for the Ռեկտորատ.
+ * The data this user may see: their own ինստիտուտ only, or everything for the Ուսումնական մաս.
  * Pages read with this instead of useData(); writing still goes through data/store.js.
  */
 export function useInstituteData() {

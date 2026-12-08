@@ -1,4 +1,4 @@
-// Ինստիտուտներ (Ռեկտորատ only): add / rename / delete ինստիտուտներ. Clicking a card opens
+// Ինստիտուտներ (Ուսումնական մաս only): add / rename / delete ինստիտուտներ. Clicking a card opens
 // /institutes/:id, where its դեկանատ accounts are made.
 // An ինստիտուտ can be deleted only when it is empty (no ամբիոններ, no rooms);
 // its դեկանատ accounts are deleted with it.

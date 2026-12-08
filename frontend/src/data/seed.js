@@ -5,7 +5,7 @@
 // Everything belongs to exactly one ինստիտուտ: a subject is taught by an ամբիոն of the same
 // ինստիտուտ, so each դեկանատ sees a complete, separate set of data.
 //   i1 (14) — the full demo (our ամբիոն d1 lives here)
-//   i2 (08) — a small second ինստիտուտ, so the Ռեկտորատ's lists show more than one
+//   i2 (08) — a small second ինստիտուտ, so the Ուսումնական մաս's lists show more than one
 //   i3 (09) — empty (no ամբիոններ, no դեկանատ yet), e.g. to try deleting an ինստիտուտ
 
 import { ACADEMIC_YEARS, CURRENT_TERM, CURRENT_YEAR } from "./constants.js";
@@ -123,7 +123,7 @@ function buildStaff() {
   }));
 
   return [
-    // The Ռեկտորատ: above every ինստիտուտ, no permissions list (its rights come from its type).
+    // The Ուսումնական մաս: above every ինստիտուտ, no permissions list (its rights come from its type).
     {
       id: "u0",
       type: "rector",
@@ -480,7 +480,7 @@ function signDate(key) {
 /* Rooms                                                               */
 /* ------------------------------------------------------------------ */
 
-// Rooms are added by the Ռեկտորատ for one ինստիտուտ, or for the whole university (instituteId null).
+// Rooms are added by the Ուսումնական մաս for one ինստիտուտ, or for the whole university (instituteId null).
 // The դեկանատ may then give an ինստիտուտ room to one of its ամբիոններ (departmentId; null = shared in the ինստիտուտ).
 // [name, capacity, instituteId, departmentId, projector, computer]
 const ROOMS = [

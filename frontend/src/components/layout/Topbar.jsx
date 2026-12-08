@@ -6,8 +6,8 @@ import { LogoutIcon } from "../ui/Icons.jsx";
 import ThemeSwitch from "./ThemeSwitch.jsx";
 import { UNIVERSITY_NAME } from "../../data/constants.js";
 
-// Top bar. Left: the ինստիտուտ's name (the university's for the Ռեկտորատ) and, under it,
-// where the user belongs: Ռեկտորատ / Դեկանատ / their ամբիոն / their group.
+// Top bar. Left: the ինստիտուտ's name (the university's for the Ուսումնական մաս) and, under it,
+// where the user belongs: Ուսումնական մաս / Դեկանատ / their ամբիոն / their group.
 
 export default function Topbar() {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ export default function Topbar() {
 
   const title = isRector ? UNIVERSITY_NAME : byId(data.institutes, instituteId)?.name;
   const place = isRector
-    ? "Ռեկտորատ"
+    ? "Ուսումնական մաս"
     : isDean
       ? "Դեկանատ"
       : student

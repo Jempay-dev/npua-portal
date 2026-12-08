@@ -10,16 +10,16 @@
 //     a room of an ամբիոն → only that ամբիոն's subjects; a shared room of an ինստիտուտ → that ինստիտուտ;
 //     a university-wide room (no ինստիտուտ) → everyone.
 //
-// The Ռեկտորատ makes one schedule for the whole university, so rooms and examiners never clash
+// The Ուսումնական մաս makes one schedule for the whole university, so rooms and examiners never clash
 // between ինստիտուտներ.
 //
 // Method (greedy): groups with the most exams go first; each exam takes the
 // earliest day/time/room that breaks no rule. Exams that don't fit are returned
-// in `unplaced` so the Ռեկտորատ can widen the period or shorten the gap.
+// in `unplaced` so the Ուսումնական մաս can widen the period or shorten the gap.
 //
 // An exam: { groupId, subjectId, departmentId, instituteId, examinerIds: [], commission, size }
 //
-// Exam times: the Ռեկտորատ sets only the day window (e.g. 09:30–15:00). Every exam lasts
+// Exam times: the Ուսումնական մաս sets only the day window (e.g. 09:30–15:00). Every exam lasts
 // EXAM_MINUTES with BREAK_MINUTES between exams, so the start times are worked out here:
 // 09:30–15:00 → 09:30, 12:00 (a 14:30 exam would end at 16:30, too late).
 

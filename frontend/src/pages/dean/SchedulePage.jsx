@@ -16,7 +16,7 @@ import { downloadExcel } from "../../utils/exportExcel.js";
 
 const CURRENT = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 
-// Only the Ռեկտորատ makes the Քննատախտակ: one for the whole university, so rooms and examiners
+// Only the Ուսումնական մաս makes the Քննատախտակ: one for the whole university, so rooms and examiners
 // never clash between ինստիտուտներ.
 // Steps: settings → "Կազմել" (generate) → fix by hand → "Հաստատել և հրապարակել".
 // Only a published schedule is visible, and each դեկանատ / ամբիոն / student sees only its own ինստիտուտ's part.
@@ -177,7 +177,7 @@ export default function SchedulePage() {
               <>
                 <Badge tone="warning">Չհրապարակված</Badge>
                 <span className="muted">
-                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն ռեկտորատն է տեսնում
+                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն Ուսումնական մասն է տեսնում
                 </span>
                 <button type="button" className="btn btn--primary btn--sm" onClick={publish}>
                   Հաստատել և հրապարակել

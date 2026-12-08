@@ -15,7 +15,7 @@ import { matches, toOptions } from "../../utils/format.js";
 // Առարկաներ = the ուսումնական պլան of one specialty.
 // A subject (name + ամբիոն) is shared; semester, credits and type are set per specialty.
 // Filters: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն (one is always chosen) → Կիսամյակ.
-// The Ռեկտորատ sees every plan, view only.
+// The Ուսումնական մաս sees every plan, view only.
 
 const NEW_SUBJECT = "new";
 const SEMESTER_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: String(n), label: `${n}-րդ կիսամյակ` }));

@@ -1,5 +1,5 @@
-// One ինստիտուտ (/institutes/:id, Ռեկտորատ only).
-// Դեկանատ: the Ռեկտորատ creates its accounts (inactive, with a 6-digit code, like every account),
+// One ինստիտուտ (/institutes/:id, Ուսումնական մաս only).
+// Դեկանատ: the Ուսումնական մաս creates its accounts (inactive, with a 6-digit code, like every account),
 // can edit them, send a new code, deactivate or delete them. Everyone else in the ինստիտուտ is then
 // created by its դեկանատ. Ամբիոններ: view only, each opens its own page.
 

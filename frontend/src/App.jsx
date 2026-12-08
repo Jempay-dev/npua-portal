@@ -12,12 +12,12 @@ import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
 import ResetLinkSent from "./pages/auth/ResetLinkSent.jsx";
 import ResetPassword from "./pages/auth/ResetPassword.jsx";
 
-// Ռեկտորատ
+// Ուսումնական մաս
 import RectorHome from "./pages/rector/RectorHome.jsx";
 import InstitutesPage from "./pages/rector/InstitutesPage.jsx";
 import InstituteDetailPage from "./pages/rector/InstituteDetailPage.jsx";
 
-// Դեկանատ (most of these pages are also the Ռեկտորատ's view-only pages)
+// Դեկանատ (most of these pages are also the Ուսումնական մաս's view-only pages)
 import DeanHome from "./pages/dean/DeanHome.jsx";
 import StudentsPage from "./pages/dean/StudentsPage.jsx";
 import GroupsPage from "./pages/dean/GroupsPage.jsx";
@@ -49,8 +49,8 @@ export default function App() {
   const { isRector, isDean, isStudent, student, headOf, can } = useAuth();
 
   // Wrap a page so only these users can open it.
-  // dean: only the դեկանատ (optionally with a permission). office: the դեկանատ or the Ռեկտորատ
-  // (the Ռեկտորատ has no edit permissions there, so the page is view only). rector: only the Ռեկտորատ.
+  // dean: only the դեկանատ (optionally with a permission). office: the դեկանատ or the Ուսումնական մաս
+  // (the Ուսումնական մաս has no edit permissions there, so the page is view only). rector: only the Ուսումնական մաս.
   const dean = (page, permission) => <Guard allowed={isDean && (!permission || can(permission))}>{page}</Guard>;
   const office = (page, permission) => (
     <Guard allowed={isRector || (isDean && (!permission || can(permission)))}>{page}</Guard>

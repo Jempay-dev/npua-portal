@@ -10,7 +10,7 @@ import { addItem, newId, removeItem, updateItem } from "../../data/store.js";
 import { instituteLabel } from "../../data/queries.js";
 
 // Դասասենյակներ.
-//   Ռեկտորատ: adds / edits / deletes rooms and says which ինստիտուտ each belongs to (or the whole university).
+//   Ուսումնական մաս: adds / edits / deletes rooms and says which ինստիտուտ each belongs to (or the whole university).
 //   Դեկանատ:  sees its ինստիտուտ's rooms and the university-wide ones; it may only give its own
 //             rooms to one of its ամբիոններ (or leave them shared in the ինստիտուտ).
 // The Քննատախտակ uses a room only if it has enough seats and the exam may use it (see scheduler.js).
@@ -57,7 +57,7 @@ export default function RoomsPage() {
     setMaxSeats("");
   };
 
-  // Ռեկտորատ: the room itself. Դեկանատ: only which of its ամբիոններ owns it.
+  // Ուսումնական մաս: the room itself. Դեկանատ: only which of its ամբիոններ owns it.
   const fields = isRector
     ? [
         { name: "name", label: "Լսարան", required: true },

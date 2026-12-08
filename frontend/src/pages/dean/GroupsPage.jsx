@@ -17,7 +17,7 @@ const CURRENT = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 // Card header colors: one per specialty, taken in turn.
 const SPECIALTY_COLORS = ["blue", "green", "purple", "teal"];
 
-// Խմբեր: the դեկանատ adds / edits its ինստիտուտ's groups; the Ռեկտորատ sees all of them, view only.
+// Խմբեր: the դեկանատ adds / edits its ինստիտուտ's groups; the Ուսումնական մաս sees all of them, view only.
 
 export default function GroupsPage() {
   const navigate = useNavigate();

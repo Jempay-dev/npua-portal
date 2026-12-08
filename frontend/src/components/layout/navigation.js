@@ -16,7 +16,7 @@ import {
   UserCogIcon,
 } from "../ui/Icons.jsx";
 
-// Ռեկտորատ: makes ինստիտուտներ, rooms and the Քննատախտակ; everything else is view only.
+// Ուսումնական մաս: makes ինստիտուտներ, rooms and the Քննատախտակ; everything else is view only.
 const RECTOR_MENU = [
   { to: "/", label: "Գլխավոր", icon: HomeIcon },
   { section: "Կառուցվածք" },

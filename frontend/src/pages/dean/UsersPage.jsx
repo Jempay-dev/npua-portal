@@ -14,7 +14,7 @@ import { PERMISSIONS, POSITIONS, USER_TYPES } from "../../data/constants.js";
 import { fullName, matches, toOptions } from "../../utils/format.js";
 
 // Staff accounts only. Student accounts are created on the Ուսանողներ page.
-// The դեկանատ manages its own ինստիտուտ's accounts. The Ռեկտորատ sees every staff account, view only
+// The դեկանատ manages its own ինստիտուտ's accounts. The Ուսումնական մաս sees every staff account, view only
 // (it creates the first դեկանատ account of an ինստիտուտ on the Ինստիտուտներ page).
 
 export default function UsersPage() {

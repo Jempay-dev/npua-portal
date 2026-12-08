@@ -2,7 +2,7 @@
 
 University project: a web portal for the National Polytechnic University of Armenia (ՀԱՊՀ).
 The university is split into **ինստիտուտներ** (not "ֆակուլտետ"; no մասնաճյուղեր), each into **ամբիոններ**,
-each ամբիոն runs **մասնագիտություններ**. Four kinds of users: **Ռեկտորատ** (super admin over all ինստիտուտներ),
+each ամբիոն runs **մասնագիտություններ**. Four kinds of users: **Ուսումնական մաս** (super admin over all ինստիտուտներ),
 **Դեկանատ** (one ինստիտուտ's office), **Ամբիոն** (teachers + one վարիչ/head), **Ուսանող** (students).
 Main ինստիտուտ in focus: *14 Տեղեկատվական և հաղորդակցական տեխնոլոգիաների ու էլեկտրոնիկայի ինստիտուտ*,
 main ամբիոն: *Ծրագրային ապահովման և կիբերանվտանգության ամբիոն*.
@@ -33,7 +33,7 @@ npm run dev        # http://localhost:5173
 npm run build      # production build into frontend/dist
 ```
 
-Demo accounts (password `password123`): `admin@` (Ռեկտորատ), `dean@`, `secretary@` (դեկանատ of 14),
+Demo accounts (password `password123`): `admin@` (Ուսումնական մաս), `dean@`, `secretary@` (դեկանատ of 14),
 `dean2@` (դեկանատ of 08), `head@`, `teacher@`, `student@` + `polytech.am`; `new@polytech.am` is not
 activated (code `123456`). Demo ինստիտուտներ: 14 (full data), 08 (small: 2 ամբիոն, 1 մասնագիտություն, 2 groups),
 09 (empty, no դեկանատ — e.g. to try deleting).
@@ -54,16 +54,16 @@ installed. Hosting is Vercel (root directory `frontend`, `frontend/vercel.json` 
 `index.html` so refreshes work); it redeploys from `main` automatically.
 
 **Built and on `main`:**
-- **Ռեկտորատ** (`pages/rector/`): Գլխավոր (counts per ինստիտուտ), Ինստիտուտներ (add / rename / delete only
+- **Ուսումնական մաս** (`pages/rector/`): Գլխավոր (counts per ինստիտուտ), Ինստիտուտներ (add / rename / delete only
   when empty) → `/institutes/:id` (creates and manages the դեկանատ accounts: new code, deactivate, delete),
   Դասասենյակներ (add / edit / delete, picks the ինստիտուտ or Համալսարանային), Քննատախտակ (the only one who
   makes and publishes it — one schedule for the whole university). View only: Ամբիոններ, Մասնագիտություններ,
   Ուսանողներ (+ transcript), Խմբեր, Առարկաներ, Օգտատերեր. Nothing to do with Տեղեկագրեր, Առաջադիմություն,
   Բեռնվածություն.
 - **Separation:** every դեկանատ / ամբիոն / student page reads through `useInstituteData()` (AuthContext), which
-  calls `scopeToInstitute()` in `queries.js` — the one rule that keeps ինստիտուտներ apart. The Ռեկտորատ gets all
-  data. Top bar: ինստիտուտ name, and under it Դեկանատ / ամբիոն / group (university name + Ռեկտորատ for admin).
-- **Filter chain everywhere:** (Ինստիտուտ, Ռեկտորատ only →) Ամբիոն → Մասնագիտություն → then the page's own
+  calls `scopeToInstitute()` in `queries.js` — the one rule that keeps ինստիտուտներ apart. The Ուսումնական մաս gets all
+  data. Top bar: ինստիտուտ name, and under it Դեկանատ / ամբիոն / group (university name + Ուսումնական մաս for admin).
+- **Filter chain everywhere:** (Ինստիտուտ, Ուսումնական մաս only →) Ամբիոն → Մասնագիտություն → then the page's own
   filters. One shared piece: `components/ui/PlaceFilters.jsx` (`usePlaceFilter` + `<PlaceFilters>`).
 - Login, activation, password reset (`auth.css`, dark navy design — **don't touch** unless asked).
 - Դեկանատ: dashboard, Ամբիոններ (colored cards → `/departments/:id` with members and specialties; add / edit /
@@ -86,13 +86,15 @@ installed. Hosting is Vercel (root directory `frontend`, `frontend/vercel.json` 
   New colors must go through tokens, or they won't switch.
 
 **Decisions made along the way:**
+- The super admin is called **Ուսումնական մաս** in the UI (it was Ռեկտորատ). Code names stay `rector` (`isRector`,
+  `pages/rector/`, user type `"rector"`) — only the Armenian text changed.
 - Ուսանողական № removed everywhere (also the transcript). Demo student email = lowercase passport number.
 - Everything belongs to one ինստիտուտ: a subject is taught by an ամբիոն of the **same** ինստիտուտ (no
   cross-ինստիտուտ teaching). Specialties are data now (`data.specialties`), not a constant.
 - Deleting a non-empty ամբիոն / մասնագիտություն = **move, then delete** (`MoveAndDeleteModal`): an ամբիոն's
   specialties, teachers, subjects and rooms go to another ամբիոն of the ինստիտուտ; a specialty's groups go to
   another specialty (and follow its plan). Nothing is left without an owner.
-- The `makeSchedule` permission is gone (only the Ռեկտորատ makes the schedule).
+- The `makeSchedule` permission is gone (only the Ուսումնական մաս makes the schedule).
 - A group's ամբիոն comes from its specialty (`departmentOfGroup()` in `queries.js`); groups don't store it.
 - The Պարտքեր filter was removed. Rooms have no status.
 - Design for real data volume: the demo data is small, but lists must work with many rows (filters, search,
@@ -156,7 +158,7 @@ frontend/src/
     sheetRules.js          who can view / edit / send / sign a grade sheet
     semester.js, format.js, validation.js, exportExcel.js
   components/  auth/ (login pieces)  layout/ (topbar, sidebar, menu)  ui/ (table, modal, form, filters…)
-  pages/       auth/  rector/  dean/ (also the Ռեկտորատ's view-only pages)  department/  student/
+  pages/       auth/  rector/  dean/ (also the Ուսումնական մաս's view-only pages)  department/  student/
                shared/ (grade sheet, read-only exam schedule)
 ```
 
@@ -175,16 +177,16 @@ frontend/src/
   "Դեկանատ" signature showing who/when) and can unsign to fix mistakes. Only approved sheets count.
 - **Responsible teachers:** several per subject, or **Հանձնաժողով** (`commission: true` = the whole ամբիոն).
 - **Students** see midterms immediately, final/total only after approval; only their own data and group.
-- **Exam schedule:** made only by the **Ռեկտորատ**, one for the whole university; only final exams; working
-  days only; the Ռեկտորատ sets the day window
+- **Exam schedule:** made only by the **Ուսումնական մաս**, one for the whole university; only final exams; working
+  days only; the Ուսումնական մաս sets the day window
   (default 09:30–15:00) and the start times are computed: each exam is 120 min with a 30 min break
   (fixed constants in `scheduler.js`, not shown in the UI; only the start time is displayed); a group has ≤ 1 exam/day and a minimum gap
   of N days; no examiner or room clashes (Հանձնաժողով exams skip the examiner check); rooms must have
   enough seats and be allowed (`roomAllowed`): the subject's ամբիոն's room, a shared room of its ինստիտուտ, or a
   university-wide room. Rooms have **no status** (no "under repair") — removed on purpose. Hidden from others
-  until the Ռեկտորատ presses **Հաստատել և հրապարակել**; then each դեկանատ / ամբիոն / student sees only its own
+  until the Ուսումնական մաս presses **Հաստատել և հրապարակել**; then each դեկանատ / ամբիոն / student sees only its own
   ինստիտուտ's exams. Exported to Excel (what the filters show).
-- **Accounts:** the Ռեկտորատ creates each ինստիտուտ's դեկանատ accounts; the դեկանատ creates all other accounts
+- **Accounts:** the Ուսումնական մաս creates each ինստիտուտ's դեկանատ accounts; the դեկանատ creates all other accounts
   of its ինստիտուտ (staff on Օգտատերեր, students on Ուսանողներ); emails are unique in the whole university;
   each starts inactive with a 6-digit activation code. Permissions are per account.
 - PDFs are made with the browser print dialog ("Save as PDF") — keeps Armenian letters correct.

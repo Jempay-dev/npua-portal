@@ -2,7 +2,7 @@
 // Clicking a card opens /departments/:id (members + specialties).
 // The դեկանատ adds / edits / deletes its own ինստիտուտ's ամբիոններ (rare, but it happens).
 // Deleting a non-empty ամբիոն first moves everything in it (specialties with their groups, teachers,
-// subjects, rooms) to another ամբիոն of the same ինստիտուտ. The Ռեկտորատ sees all of them, view only.
+// subjects, rooms) to another ամբիոն of the same ինստիտուտ. The Ուսումնական մաս sees all of them, view only.
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -26,7 +26,7 @@ export default function DepartmentsPage() {
   const canEdit = can("manageAccounts");
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null); // a non-empty ամբիոն waiting for "move to"
-  const [shownInstitute, setShownInstitute] = useState(""); // Ռեկտորատ's filter
+  const [shownInstitute, setShownInstitute] = useState(""); // Ուսումնական մաս's filter
 
   const departments = data.departments.filter((d) => !shownInstitute || d.instituteId === shownInstitute);
 

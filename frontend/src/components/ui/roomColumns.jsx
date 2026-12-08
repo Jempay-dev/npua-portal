@@ -1,7 +1,7 @@
 import { byId } from "../../data/queries.js";
 import { matches } from "../../utils/format.js";
 
-// Shared pieces for room (լսարան) lists: the Ռեկտորատ's / դեկանատ's Դասասենյակներ page and the ամբիոնի վարիչ's page.
+// Shared pieces for room (լսարան) lists: the Ուսումնական մաս's / դեկանատ's Դասասենյակներ page and the ամբիոնի վարիչ's page.
 // Who a room belongs to:
 //   instituteId null            → Համալսարանային (the whole university may use it)
 //   instituteId, no departmentId → Ընդհանուր (any ամբիոն of that ինստիտուտ)

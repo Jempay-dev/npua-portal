@@ -39,7 +39,7 @@ export const instituteNumber = (data, department) => byId(data.institutes, depar
 /** "14 · Տեղեկատվական ..." */
 export const instituteLabel = (institute) => (institute ? `${institute.number} · ${institute.name}` : "—");
 
-/** The ինստիտուտ a signed-in user belongs to (null for the Ռեկտորատ). */
+/** The ինստիտուտ a signed-in user belongs to (null for the Ուսումնական մաս). */
 export function instituteIdOfUser(data, user) {
   if (!user || user.type === "rector") return null;
   if (user.type === "dean") return user.instituteId;

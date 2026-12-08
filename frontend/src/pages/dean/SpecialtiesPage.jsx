@@ -1,5 +1,5 @@
 // Մասնագիտություններ: every specialty with its ամբիոն, groups and number of students.
-// The դեկանատ adds / edits / deletes its own ինստիտուտ's specialties; the Ռեկտորատ sees all, view only.
+// The դեկանատ adds / edits / deletes its own ինստիտուտ's specialties; the Ուսումնական մաս sees all, view only.
 // Deleting a specialty that still has groups first moves those groups to another specialty
 // of the same ինստիտուտ (they then follow that specialty's plan).
 
