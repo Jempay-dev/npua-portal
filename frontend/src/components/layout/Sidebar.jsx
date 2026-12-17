@@ -1,13 +1,13 @@
 import { NavLink } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext.jsx";
-import { menuFor } from "./navigation.js";
+import { useCurrentUser } from "../../CurrentUser.jsx";
+import { sidebarMenuFor } from "./sidebarMenus.js";
 
 export default function Sidebar() {
-  const auth = useAuth();
+  const auth = useCurrentUser();
 
   return (
     <nav className="sidebar" aria-label="Գլխավոր մենյու">
-      {menuFor(auth).map((item) =>
+      {sidebarMenuFor(auth).map((item) =>
         item.section ? (
           <p key={item.section} className="sidebar__section">
             {item.section}

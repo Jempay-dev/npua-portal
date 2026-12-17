@@ -1,90 +1,98 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "./context/AuthContext.jsx";
+import { useCurrentUser } from "./CurrentUser.jsx";
 
-import AuthLayout from "./components/auth/AuthLayout.jsx";
-import AppLayout, { Guard } from "./components/layout/AppLayout.jsx";
+import LoginLayout from "./components/login/LoginLayout.jsx";
+import PortalLayout, { Guard } from "./components/layout/PortalLayout.jsx";
 
 // Login screens
-import SignIn from "./pages/auth/SignIn.jsx";
-import ActivateAccount from "./pages/auth/ActivateAccount.jsx";
-import CreatePassword from "./pages/auth/CreatePassword.jsx";
-import ForgotPassword from "./pages/auth/ForgotPassword.jsx";
-import ResetLinkSent from "./pages/auth/ResetLinkSent.jsx";
-import ResetPassword from "./pages/auth/ResetPassword.jsx";
+import SignInPage from "./pages/login/SignInPage.jsx";
+import ActivateAccountPage from "./pages/login/ActivateAccountPage.jsx";
+import CreatePasswordPage from "./pages/login/CreatePasswordPage.jsx";
+import ForgotPasswordPage from "./pages/login/ForgotPasswordPage.jsx";
+import ResetLinkSentPage from "./pages/login/ResetLinkSentPage.jsx";
+import ResetPasswordPage from "./pages/login/ResetPasswordPage.jsx";
 
 // Ուսումնական մաս
-import RectorHome from "./pages/rector/RectorHome.jsx";
-import InstitutesPage from "./pages/rector/InstitutesPage.jsx";
-import InstituteDetailPage from "./pages/rector/InstituteDetailPage.jsx";
+import AcademicOfficeHomePage from "./pages/home/AcademicOfficeHomePage.jsx";
+import InstitutesPage from "./pages/institutes/InstitutesPage.jsx";
+import InstituteDetailsPage from "./pages/institutes/InstituteDetailsPage.jsx";
 
 // Դեկանատ (most of these pages are also the Ուսումնական մաս's view-only pages)
-import DeanHome from "./pages/dean/DeanHome.jsx";
-import StudentsPage from "./pages/dean/StudentsPage.jsx";
-import GroupsPage from "./pages/dean/GroupsPage.jsx";
-import SubjectsPage from "./pages/dean/SubjectsPage.jsx";
-import DepartmentDetailPage from "./pages/dean/DepartmentDetailPage.jsx";
-import DepartmentsPage from "./pages/dean/DepartmentsPage.jsx";
-import SpecialtiesPage from "./pages/dean/SpecialtiesPage.jsx";
-import RoomsPage from "./pages/dean/RoomsPage.jsx";
-import WorkloadPage from "./pages/dean/WorkloadPage.jsx";
-import SheetsPage from "./pages/dean/SheetsPage.jsx";
-import ProgressPage from "./pages/dean/ProgressPage.jsx";
-import TranscriptPage from "./pages/dean/TranscriptPage.jsx";
-import SchedulePage from "./pages/dean/SchedulePage.jsx";
-import UsersPage from "./pages/dean/UsersPage.jsx";
+import DeansOfficeHomePage from "./pages/home/DeansOfficeHomePage.jsx";
+import StudentsPage from "./pages/students/StudentsPage.jsx";
+import GroupsPage from "./pages/groups/GroupsPage.jsx";
+import SubjectsPage from "./pages/subjects/SubjectsPage.jsx";
+import DepartmentDetailsPage from "./pages/departments/DepartmentDetailsPage.jsx";
+import DepartmentsPage from "./pages/departments/DepartmentsPage.jsx";
+import SpecialtiesPage from "./pages/specialties/SpecialtiesPage.jsx";
+import RoomsPage from "./pages/rooms/RoomsPage.jsx";
+import WorkloadPage from "./pages/workload/WorkloadPage.jsx";
+import GradeSheetsPage from "./pages/grade-sheets/GradeSheetsPage.jsx";
+import ProgressPage from "./pages/progress/ProgressPage.jsx";
+import TranscriptPage from "./pages/progress/TranscriptPage.jsx";
+import ExamScheduleEditorPage from "./pages/exam-schedule/ExamScheduleEditorPage.jsx";
+import UsersPage from "./pages/users/UsersPage.jsx";
 
 // Ամբիոն
-import TeacherHome from "./pages/department/TeacherHome.jsx";
-import DepartmentPage from "./pages/department/DepartmentPage.jsx";
-import DepartmentRoomsPage from "./pages/department/DepartmentRoomsPage.jsx";
+import TeacherHomePage from "./pages/home/TeacherHomePage.jsx";
+import HeadOfDepartmentPage from "./pages/departments/HeadOfDepartmentPage.jsx";
+import DepartmentRoomsPage from "./pages/rooms/DepartmentRoomsPage.jsx";
 
 // Ուսանող
-import StudentGrades from "./pages/student/StudentGrades.jsx";
+import StudentHomePage from "./pages/home/StudentHomePage.jsx";
 
 // Shared
-import SheetPage from "./pages/shared/SheetPage.jsx";
-import ExamsPage from "./pages/shared/ExamsPage.jsx";
+import GradeSheetPage from "./pages/grade-sheets/GradeSheetPage.jsx";
+import ExamScheduleViewPage from "./pages/exam-schedule/ExamScheduleViewPage.jsx";
 
 export default function App() {
-  const { isRector, isDean, isStudent, student, headOf, can } = useAuth();
+  const { isAcademicOffice, isDeansOffice, isStudent, student, ledDepartment, can } = useCurrentUser();
 
   // Wrap a page so only these users can open it.
   // dean: only the դեկանատ (optionally with a permission). office: the դեկանատ or the Ուսումնական մաս
   // (the Ուսումնական մաս has no edit permissions there, so the page is view only). rector: only the Ուսումնական մաս.
-  const dean = (page, permission) => <Guard allowed={isDean && (!permission || can(permission))}>{page}</Guard>;
+  const dean = (page, permission) => <Guard allowed={isDeansOffice && (!permission || can(permission))}>{page}</Guard>;
   const office = (page, permission) => (
-    <Guard allowed={isRector || (isDean && (!permission || can(permission)))}>{page}</Guard>
+    <Guard allowed={isAcademicOffice || (isDeansOffice && (!permission || can(permission)))}>{page}</Guard>
   );
-  const rector = (page) => <Guard allowed={isRector}>{page}</Guard>;
+  const rector = (page) => <Guard allowed={isAcademicOffice}>{page}</Guard>;
 
-  const home = isRector ? <RectorHome /> : isDean ? <DeanHome /> : isStudent ? <StudentGrades /> : <TeacherHome />;
+  const home = isAcademicOffice ? (
+    <AcademicOfficeHomePage />
+  ) : isDeansOffice ? (
+    <DeansOfficeHomePage />
+  ) : isStudent ? (
+    <StudentHomePage />
+  ) : (
+    <TeacherHomePage />
+  );
 
   return (
     <Routes>
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<SignIn />} />
-        <Route path="/activate" element={<ActivateAccount />} />
-        <Route path="/activate/password" element={<CreatePassword />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/forgot-password/sent" element={<ResetLinkSent />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+      <Route element={<LoginLayout />}>
+        <Route path="/login" element={<SignInPage />} />
+        <Route path="/activate" element={<ActivateAccountPage />} />
+        <Route path="/activate/password" element={<CreatePasswordPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/forgot-password/sent" element={<ResetLinkSentPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
       </Route>
 
-      <Route element={<AppLayout />}>
+      <Route element={<PortalLayout />}>
         <Route path="/" element={home} />
         <Route
           path="/sheets/:id"
           element={
-            <Guard allowed={!isStudent && !isRector}>
-              <SheetPage />
+            <Guard allowed={!isStudent && !isAcademicOffice}>
+              <GradeSheetPage />
             </Guard>
           }
         />
         <Route
           path="/exams"
           element={
-            <Guard allowed={!isRector}>
-              <ExamsPage />
+            <Guard allowed={!isAcademicOffice}>
+              <ExamScheduleViewPage />
             </Guard>
           }
         />
@@ -98,35 +106,35 @@ export default function App() {
         />
 
         <Route path="/institutes" element={rector(<InstitutesPage />)} />
-        <Route path="/institutes/:id" element={rector(<InstituteDetailPage />)} />
-        <Route path="/schedule" element={rector(<SchedulePage />)} />
+        <Route path="/institutes/:id" element={rector(<InstituteDetailsPage />)} />
+        <Route path="/schedule" element={rector(<ExamScheduleEditorPage />)} />
 
         <Route path="/students" element={office(<StudentsPage />)} />
         <Route path="/students/:id/transcript" element={office(<TranscriptPage />)} />
         <Route path="/groups" element={office(<GroupsPage />)} />
         <Route path="/subjects" element={office(<SubjectsPage />)} />
         <Route path="/departments" element={office(<DepartmentsPage />)} />
-        <Route path="/departments/:id" element={office(<DepartmentDetailPage />)} />
+        <Route path="/departments/:id" element={office(<DepartmentDetailsPage />)} />
         <Route path="/specialties" element={office(<SpecialtiesPage />)} />
         <Route path="/rooms" element={office(<RoomsPage />)} />
         <Route path="/users" element={office(<UsersPage />, "manageAccounts")} />
 
         <Route path="/workload" element={dean(<WorkloadPage />)} />
-        <Route path="/sheets" element={dean(<SheetsPage />)} />
+        <Route path="/sheets" element={dean(<GradeSheetsPage />)} />
         <Route path="/progress" element={dean(<ProgressPage />)} />
 
         <Route
           path="/department"
           element={
-            <Guard allowed={Boolean(headOf)}>
-              <DepartmentPage />
+            <Guard allowed={Boolean(ledDepartment)}>
+              <HeadOfDepartmentPage />
             </Guard>
           }
         />
         <Route
           path="/department-rooms"
           element={
-            <Guard allowed={Boolean(headOf)}>
+            <Guard allowed={Boolean(ledDepartment)}>
               <DepartmentRoomsPage />
             </Guard>
           }

@@ -9,17 +9,17 @@ export const ACADEMIC_YEARS = ["2023-2024", "2024-2025", "2025-2026", "2026-2027
 // Shown at the top for the Ուսումնական մաս (who belongs to no ինստիտուտ).
 export const UNIVERSITY_NAME = "Հայաստանի ազգային պոլիտեխնիկական համալսարան";
 
-export const LEVELS = {
+export const DEGREE_LEVELS = {
   bachelor: { label: "Բակալավր", short: "Բ" },
   master: { label: "Մագիստրոս", short: "Մ" },
 };
 
-export const SUBJECT_TYPES = {
+export const ASSESSMENT_TYPES = {
   exam: "Քննություն",
   credit: "Ստուգարք",
 };
 
-export const FUNDING = {
+export const FUNDING_TYPES = {
   state: { label: "Պետպատվեր", short: "Պ" },
   paid: { label: "Վճարովի", short: "Վ" },
 };
@@ -31,7 +31,7 @@ export const GENDERS = {
 
 // Staff account types (shown on the Օգտատերեր page).
 // Students have type "student"; their accounts are made on the Ուսանողներ page.
-export const USER_TYPES = {
+export const STAFF_ACCOUNT_TYPES = {
   dean: "Դեկանատ",
   department: "Ամբիոն",
 };
@@ -51,7 +51,7 @@ export const PERMISSIONS = {
 
 // Ведомость (քննական տեղեկագիր) life cycle:
 // draft → head_review (ամբիոնի վարիչ) → dean_review (դեկանատ) → approved
-export const SHEET_STATUS = {
+export const GRADE_SHEET_STATUSES = {
   draft: { label: "Սևագիր", tone: "neutral" },
   head_review: { label: "Վարիչի մոտ", tone: "warning" },
   dean_review: { label: "Դեկանատում", tone: "info" },
