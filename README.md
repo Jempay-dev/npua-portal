@@ -1,11 +1,12 @@
 # ՀԱՊՀ ուսումնական պորտալ
 
-University project: a portal for the դեկանատ, the ամբիոններ and students
-(students data, grade sheets, exam schedule, academic progress).
+University project: a portal for the National Polytechnic University of Armenia — the Ուսումնական մաս,
+the դեկանատներ of the ինստիտուտներ, the ամբիոններ and the students (students' data, grade sheets,
+exam schedule, academic progress).
 
-| Folder        | What                                             |
-| ------------- | ------------------------------------------------ |
-| `frontend/`   | React site (see `frontend/README.md`)            |
+| Folder      | What                                                                      |
+| ----------- | ------------------------------------------------------------------------- |
+| `frontend/` | the React site — see `frontend/README.md` for where to find what in the code |
 
 ## Run it on your computer
 
@@ -17,20 +18,7 @@ npm install
 npm run dev
 ```
 
-3. Open http://localhost:5173 and sign in with `dean@polytech.am` / `password123`
-   (other demo accounts are listed in `frontend/README.md`).
+(On Windows PowerShell: `npm.cmd install` and `npm.cmd run dev`.)
 
-## Demo accounts
-
-Password for all accounts: `password123`
-
-| Email                   | Who                                    | Sees                                        |
-| ----------------------- | -------------------------------------- | ------------------------------------------- |
-| `dean@polytech.am`      | Դեկանատ, all permissions               | every դեկանատ page                          |
-| `secretary@polytech.am` | Դեկանատ, only "edit data"              | data pages, no schedule / accounts          |
-| `head@polytech.am`      | Ամբիոնի վարիչ (ծրագրային ապ. և կիբեր.) | own subjects + "Ամբիոն" page                |
-| `teacher@polytech.am`   | Teacher in the same ամբիոն             | own subjects and grade sheets               |
-| `student@polytech.am`   | Student of group SS-311                | own grades, առաջադիմություն, exam schedule  |
-| `new@polytech.am`       | Not activated yet                      | use "Activate" with code `123456`           |
-
-**Reset the demo data:** sign in as `dean@polytech.am` → "Վերականգնել դեմո տվյալները" on the home page.
+3. Open http://localhost:5173 and sign in with `admin@polytech.am` / `password123`
+   (the other demo accounts are listed in `frontend/README.md`).
