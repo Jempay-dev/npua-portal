@@ -7,8 +7,7 @@ import { getData, updateItem } from "../data/store.js";
 
 const wait = (ms = 400) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const findUser = (email) =>
-  getData().users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+const findUser = (email) => getData().users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
 
 export async function signIn({ email, password }) {
   await wait();

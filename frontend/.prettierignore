@@ -1,0 +1,5 @@
+# Files Prettier leaves alone
+dist
+public
+package-lock.json
+*.md

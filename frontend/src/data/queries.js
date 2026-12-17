@@ -13,29 +13,30 @@ export const specialtyOf = (data, group) => byId(data.specialties, group?.specia
 /** A group belongs to the ամբիոն that runs its specialty (groups don't store it themselves). */
 export const departmentOfGroup = (data, group) => byId(data.departments, specialtyOf(data, group)?.departmentId);
 
-const nameOrder = (a, b) =>
-  a.lastName.localeCompare(b.lastName, "hy") || a.firstName.localeCompare(b.firstName, "hy");
+const nameOrder = (a, b) => a.lastName.localeCompare(b.lastName, "hy") || a.firstName.localeCompare(b.firstName, "hy");
 
 const subjectOrder = (a, b) => a.name.localeCompare(b.name, "hy");
 
 /** Students of a group in alphabetical order. */
-export const studentsOfGroup = (data, groupId) =>
-  data.students.filter((s) => s.groupId === groupId).sort(nameOrder);
+export const studentsOfGroup = (data, groupId) => data.students.filter((s) => s.groupId === groupId).sort(nameOrder);
 
 export const teachersOfDepartment = (data, departmentId) =>
   data.users.filter((u) => u.type === "department" && u.departmentId === departmentId);
 
-export const specialtiesOfDepartment = (data, departmentId) => data.specialties.filter((s) => s.departmentId === departmentId);
+export const specialtiesOfDepartment = (data, departmentId) =>
+  data.specialties.filter((s) => s.departmentId === departmentId);
 
 export const isHeadOf = (data, user) => data.departments.find((d) => d.headId === user?.id) ?? null;
 
 /* ---------- Ինստիտուտներ ---------- */
 
-export const instituteIdOfDepartment = (data, departmentId) => byId(data.departments, departmentId)?.instituteId ?? null;
+export const instituteIdOfDepartment = (data, departmentId) =>
+  byId(data.departments, departmentId)?.instituteId ?? null;
 
 /** The short name ("ՏՀՏԷ") of the ինստիտուտ an ամբիոն belongs to — for table columns and cards.
  *  Full names are long, so they are used only in filters and titles. */
-export const instituteShortName = (data, department) => byId(data.institutes, department?.instituteId)?.shortName ?? "—";
+export const instituteShortName = (data, department) =>
+  byId(data.institutes, department?.instituteId)?.shortName ?? "—";
 
 /** The ինստիտուտ a signed-in user belongs to (null for the Ուսումնական մաս). */
 export function instituteIdOfUser(data, user) {
@@ -233,7 +234,7 @@ export function studentSemesterGrades(data, studentId, semester) {
         subject,
         m1: row.m1 ?? null,
         m2: row.m2 ?? null,
-        final: approved ? row.final ?? null : null, // hidden until approved
+        final: approved ? (row.final ?? null) : null, // hidden until approved
         approved,
         result: approved ? subjectResult(subject, row) : null,
       };

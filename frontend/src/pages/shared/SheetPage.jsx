@@ -176,7 +176,9 @@ function SheetEditor({ details }) {
                           className="input input--sm"
                           value={row.passed === undefined ? "" : String(row.passed)}
                           disabled={!access.canEdit}
-                          onChange={(e) => setCell(student.id, "passed", e.target.value === "" ? undefined : e.target.value === "true")}
+                          onChange={(e) =>
+                            setCell(student.id, "passed", e.target.value === "" ? undefined : e.target.value === "true")
+                          }
                           aria-label={`${fullName(student)} արդյունք`}
                         >
                           <option value="">—</option>
@@ -192,7 +194,8 @@ function SheetEditor({ details }) {
           </table>
         </TableScroll>
         <p className="sheet-summary">
-          Գնահատված՝ {graded.length}/{students.length} · Անցել՝ {passed.length} · Չի անցել՝ {graded.length - passed.length}
+          Գնահատված՝ {graded.length}/{students.length} · Անցել՝ {passed.length} · Չի անցել՝{" "}
+          {graded.length - passed.length}
         </p>
       </section>
 
@@ -244,7 +247,8 @@ function SignatureStamp({ signature }) {
         Ստորագրեց՝ <strong>{signature.name}</strong>
       </p>
       <p>
-        {formatDate(signature.at.slice(0, 10))}, {at.toLocaleTimeString("hy-AM", { hour: "2-digit", minute: "2-digit" })}
+        {formatDate(signature.at.slice(0, 10))},{" "}
+        {at.toLocaleTimeString("hy-AM", { hour: "2-digit", minute: "2-digit" })}
       </p>
     </div>
   );
@@ -281,7 +285,9 @@ function SignDialog({ userId, onSigned, onClose }) {
       }
     >
       <form id="sign-form" className="form-field" onSubmit={submit}>
-        <p className="muted">Տեղեկագիրը կստորագրվի դեկանատի էլեկտրոնային ստորագրությամբ։ Հաստատելու համար մուտքագրեք ձեր գաղտնաբառը։</p>
+        <p className="muted">
+          Տեղեկագիրը կստորագրվի դեկանատի էլեկտրոնային ստորագրությամբ։ Հաստատելու համար մուտքագրեք ձեր գաղտնաբառը։
+        </p>
         <input
           className="input"
           type="password"
@@ -331,7 +337,8 @@ function findProblems(students, rows, isExam) {
       for (const field of ["m1", "m2", "final"]) {
         const v = row[field];
         if (typeof v !== "number") problems.push(`${fullName(s)}՝ բոլոր գնահատականները լրացված չեն։`);
-        else if (v < 0 || v > MAX[field] || !Number.isInteger(v)) problems.push(`${fullName(s)}՝ սխալ գնահատական (0–${MAX[field]})։`);
+        else if (v < 0 || v > MAX[field] || !Number.isInteger(v))
+          problems.push(`${fullName(s)}՝ սխալ գնահատական (0–${MAX[field]})։`);
       }
     } else if (typeof row.passed !== "boolean") {
       problems.push(`${fullName(s)}՝ արդյունքը նշված չէ։`);

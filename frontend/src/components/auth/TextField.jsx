@@ -5,14 +5,7 @@ import { CheckIcon, EyeIcon, EyeOffIcon } from "./Icons.jsx";
  * Input with a label, optional left icon, password show/hide toggle,
  * and an optional "verified" (read-only, green check) state.
  */
-export default function TextField({
-  label,
-  icon: Icon,
-  type = "text",
-  verified = false,
-  error,
-  ...inputProps
-}) {
+export default function TextField({ label, icon: Icon, type = "text", verified = false, error, ...inputProps }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";

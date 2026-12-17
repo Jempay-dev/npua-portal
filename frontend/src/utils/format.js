@@ -3,8 +3,7 @@
 export const fullName = (person) =>
   person ? [person.lastName, person.firstName, person.middleName].filter(Boolean).join(" ") : "—";
 
-export const shortName = (person) =>
-  person ? `${person.lastName} ${person.firstName?.[0] ?? ""}.` : "—";
+export const shortName = (person) => (person ? `${person.lastName} ${person.firstName?.[0] ?? ""}.` : "—");
 
 /** "2026-01-15" → "15.01.2026" */
 export function formatDate(iso) {
@@ -18,4 +17,6 @@ export const toOptions = (obj) => Object.entries(obj).map(([value, v]) => ({ val
 
 /** Case-insensitive "contains" check for search boxes. */
 export const matches = (text, query) =>
-  String(text ?? "").toLowerCase().includes(query.trim().toLowerCase());
+  String(text ?? "")
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());

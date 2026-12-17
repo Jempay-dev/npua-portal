@@ -37,11 +37,7 @@ export default function SubjectsPage() {
   const rows = data.curriculum
     .filter((c) => c.specialtyId === specialtyId)
     .map((c) => ({ ...c, subject: byId(data.subjects, c.subjectId) }))
-    .filter(
-      (r) =>
-        matches(r.subject.name, search) &&
-        (!semesterNo || r.semesterNo === Number(semesterNo))
-    )
+    .filter((r) => matches(r.subject.name, search) && (!semesterNo || r.semesterNo === Number(semesterNo)))
     .sort((a, b) => a.semesterNo - b.semesterNo || a.subject.name.localeCompare(b.subject.name, "hy"));
 
   const departmentOptions = data.departments.map((d) => ({ value: d.id, label: d.name }));
@@ -57,9 +53,25 @@ export default function SubjectsPage() {
   const typingName = (v) => !isNew || v.subjectId === NEW_SUBJECT;
 
   const fields = [
-    { name: "subjectId", label: "Առարկա", type: "select", required: true, full: true, options: subjectChoices, hidden: () => !isNew },
+    {
+      name: "subjectId",
+      label: "Առարկա",
+      type: "select",
+      required: true,
+      full: true,
+      options: subjectChoices,
+      hidden: () => !isNew,
+    },
     { name: "name", label: "Անվանում", required: true, full: true, hidden: (v) => !typingName(v) },
-    { name: "departmentId", label: "Ամբիոն", type: "select", required: true, full: true, options: departmentOptions, hidden: (v) => !typingName(v) },
+    {
+      name: "departmentId",
+      label: "Ամբիոն",
+      type: "select",
+      required: true,
+      full: true,
+      options: departmentOptions,
+      hidden: (v) => !typingName(v),
+    },
     { name: "semesterNo", label: "Կիսամյակ", type: "select", required: true, options: SEMESTER_NUMBERS },
     { name: "credits", label: "Կրեդիտ", type: "number", required: true },
     { name: "type", label: "Տեսակ", type: "select", required: true, full: true, options: toOptions(SUBJECT_TYPES) },
@@ -75,7 +87,9 @@ export default function SubjectsPage() {
       subjects = [...subjects, { id: subjectId, name: values.name, departmentId: values.departmentId }];
     } else if (!isNew) {
       // Name and ամբիոն belong to the subject, so they change in every specialty.
-      subjects = subjects.map((s) => (s.id === subjectId ? { ...s, name: values.name, departmentId: values.departmentId } : s));
+      subjects = subjects.map((s) =>
+        s.id === subjectId ? { ...s, name: values.name, departmentId: values.departmentId } : s,
+      );
     }
 
     const plan = { semesterNo: Number(values.semesterNo), credits: values.credits, type: values.type };
@@ -89,7 +103,7 @@ export default function SubjectsPage() {
 
   const remove = (row) => {
     const used = data.assignments.some(
-      (a) => a.subjectId === row.subjectId && byId(data.groups, a.groupId)?.specialtyId === specialtyId
+      (a) => a.subjectId === row.subjectId && byId(data.groups, a.groupId)?.specialtyId === specialtyId,
     );
     if (used) return alert("Այս առարկան օգտագործվում է բեռնվածության մեջ և չի կարող հանվել պլանից։");
     if (confirm(`Հանե՞լ «${row.subject.name}» առարկան այս մասնագիտության պլանից։`)) removeItem("curriculum", row.id);
@@ -97,7 +111,11 @@ export default function SubjectsPage() {
 
   const columns = [
     { key: "name", label: "Առարկա", render: (r) => r.subject.name },
-    { key: "department", label: "Դասավանդող ամբիոն", render: (r) => byId(data.departments, r.subject.departmentId)?.name },
+    {
+      key: "department",
+      label: "Դասավանդող ամբիոն",
+      render: (r) => byId(data.departments, r.subject.departmentId)?.name,
+    },
     { key: "semesterNo", label: "Կիսամյակ", className: "num" },
     { key: "credits", label: "Կրեդիտ", className: "num" },
     {
@@ -117,7 +135,12 @@ export default function SubjectsPage() {
               className="icon-btn"
               title="Խմբագրել"
               onClick={() =>
-                setEditing({ ...r, name: r.subject.name, departmentId: r.subject.departmentId, semesterNo: String(r.semesterNo) })
+                setEditing({
+                  ...r,
+                  name: r.subject.name,
+                  departmentId: r.subject.departmentId,
+                  semesterNo: String(r.semesterNo),
+                })
               }
             >
               <EditIcon />
@@ -138,7 +161,11 @@ export default function SubjectsPage() {
         actions={
           canEdit &&
           specialty && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ subjectId: NEW_SUBJECT, type: "exam" })}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => setEditing({ subjectId: NEW_SUBJECT, type: "exam" })}
+            >
               <PlusIcon /> Ավելացնել առարկա
             </button>
           )
@@ -148,7 +175,13 @@ export default function SubjectsPage() {
       <FilterBar>
         <div className="filter-row">
           <PlaceFilters place={place} specialtyAllLabel={null} />
-          <SelectFilter label="Կիսամյակ" value={semesterNo} onChange={setSemesterNo} allLabel="Բոլոր կիսամյակները" options={SEMESTER_NUMBERS} />
+          <SelectFilter
+            label="Կիսամյակ"
+            value={semesterNo}
+            onChange={setSemesterNo}
+            allLabel="Բոլոր կիսամյակները"
+            options={SEMESTER_NUMBERS}
+          />
         </div>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման" />
       </FilterBar>

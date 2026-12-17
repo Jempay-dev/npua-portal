@@ -36,9 +36,21 @@ export default function InstituteDetailPage() {
     { name: "lastName", label: "Ազգանուն", required: true },
     { name: "firstName", label: "Անուն", required: true },
     { name: "middleName", label: "Հայրանուն" },
-    { name: "position", label: "Պաշտոն", type: "select", required: true, options: DEAN_POSITIONS.map((p) => ({ value: p, label: p })) },
+    {
+      name: "position",
+      label: "Պաշտոն",
+      type: "select",
+      required: true,
+      options: DEAN_POSITIONS.map((p) => ({ value: p, label: p })),
+    },
     { name: "email", label: "Էլ. հասցե", type: "email", required: true, full: true },
-    { name: "permissions", label: "Թույլտվություններ", type: "checkboxes", full: true, options: toOptions(PERMISSIONS) },
+    {
+      name: "permissions",
+      label: "Թույլտվություններ",
+      type: "checkboxes",
+      full: true,
+      options: toOptions(PERMISSIONS),
+    },
   ];
 
   const save = (values) => {

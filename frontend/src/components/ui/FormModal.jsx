@@ -68,7 +68,12 @@ export default function FormModal({ title, fields, initialValues = {}, submitLab
 function FieldInput({ field, value, onChange }) {
   if (field.type === "yesno") {
     return (
-      <select className="input" value={value ? "yes" : "no"} onChange={(e) => onChange(e.target.value === "yes")} aria-label={field.label}>
+      <select
+        className="input"
+        value={value ? "yes" : "no"}
+        onChange={(e) => onChange(e.target.value === "yes")}
+        aria-label={field.label}
+      >
         <option value="yes">Այո</option>
         <option value="no">Ոչ</option>
       </select>

@@ -35,7 +35,9 @@ export default function SchedulePage() {
   const conflictCount = Object.keys(conflicts).length;
   const groupChoices = data.groups.filter((g) => place.matchSpecialty(g.specialtyId));
   const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
-  const visible = items.filter((i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId));
+  const visible = items.filter(
+    (i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId),
+  );
   const instituteOf = (item) => instituteShortName(data, departmentOfGroup(data, byId(data.groups, item.groupId)));
 
   const saveSchedule = (changes) => setValues({ schedule: { ...getData().schedule, ...changes } });
@@ -93,7 +95,7 @@ export default function SchedulePage() {
         Ժամ: i.time,
         Լսարան: byId(data.rooms, i.roomId)?.name,
         Քննող: examinersLabel(data, i),
-      }))
+      })),
     );
   };
 
@@ -119,11 +121,21 @@ export default function SchedulePage() {
         <div className="schedule-settings">
           <label className="form-field">
             <span className="form-label">Սկիզբ</span>
-            <input className="input" type="date" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} />
+            <input
+              className="input"
+              type="date"
+              value={form.start}
+              onChange={(e) => setForm({ ...form, start: e.target.value })}
+            />
           </label>
           <label className="form-field">
             <span className="form-label">Ավարտ</span>
-            <input className="input" type="date" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} />
+            <input
+              className="input"
+              type="date"
+              value={form.end}
+              onChange={(e) => setForm({ ...form, end: e.target.value })}
+            />
           </label>
           <label className="form-field">
             <span className="form-label">Նվազագույն ընդմիջում (օր)</span>
@@ -137,16 +149,26 @@ export default function SchedulePage() {
           </label>
           <label className="form-field">
             <span className="form-label">Օրվա սկիզբ</span>
-            <input className="input" type="time" value={form.dayStart} onChange={(e) => setForm({ ...form, dayStart: e.target.value })} />
+            <input
+              className="input"
+              type="time"
+              value={form.dayStart}
+              onChange={(e) => setForm({ ...form, dayStart: e.target.value })}
+            />
           </label>
           <label className="form-field">
             <span className="form-label">Օրվա ավարտ</span>
-            <input className="input" type="time" value={form.dayEnd} onChange={(e) => setForm({ ...form, dayEnd: e.target.value })} />
+            <input
+              className="input"
+              type="time"
+              value={form.dayEnd}
+              onChange={(e) => setForm({ ...form, dayEnd: e.target.value })}
+            />
           </label>
         </div>
         <p className="hint-text">
-          Շաբաթ և կիրակի օրերը բաց են թողնվում։ Խումբն օրական ունի առավելագույնը մեկ քննություն։ Լսարանը ընտրվում է առարկայի
-          ամբիոնի, նրա ինստիտուտի ընդհանուր կամ համալսարանային լսարաններից։
+          Շաբաթ և կիրակի օրերը բաց են թողնվում։ Խումբն օրական ունի առավելագույնը մեկ քննություն։ Լսարանը ընտրվում է
+          առարկայի ամբիոնի, նրա ինստիտուտի ընդհանուր կամ համալսարանային լսարաններից։
         </p>
         {error && <p className="notice notice--danger">{error}</p>}
       </section>
@@ -154,8 +176,10 @@ export default function SchedulePage() {
       {unplaced.length > 0 && (
         <div className="notice notice--warning">
           {unplaced.length} քննություն չտեղավորվեց ժամանակահատվածում․{" "}
-          {unplaced.map((e) => `${byId(data.groups, e.groupId)?.code} · ${byId(data.subjects, e.subjectId)?.name}`).join("; ")}։
-          Երկարացրեք ժամանակահատվածը կամ փոքրացրեք ընդմիջումը։
+          {unplaced
+            .map((e) => `${byId(data.groups, e.groupId)?.code} · ${byId(data.subjects, e.subjectId)?.name}`)
+            .join("; ")}
+          ։ Երկարացրեք ժամանակահատվածը կամ փոքրացրեք ընդմիջումը։
         </div>
       )}
 
@@ -166,8 +190,8 @@ export default function SchedulePage() {
               <>
                 <Badge tone="success">Հրապարակված</Badge>
                 <span className="muted">
-                  {data.schedule.publishedBy} · {formatDate(data.schedule.publishedAt?.slice(0, 10))} · տեսանելի է դեկանատներին,
-                  ամբիոններին և ուսանողներին
+                  {data.schedule.publishedBy} · {formatDate(data.schedule.publishedAt?.slice(0, 10))} · տեսանելի է
+                  դեկանատներին, ամբիոններին և ուսանողներին
                 </span>
                 <button type="button" className="btn btn--ghost btn--sm" onClick={unpublish}>
                   Հանել հրապարակումից
@@ -177,7 +201,8 @@ export default function SchedulePage() {
               <>
                 <Badge tone="warning">Չհրապարակված</Badge>
                 <span className="muted">
-                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն Ուսումնական մասն է տեսնում
+                  {conflictCount ? `${conflictCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն Ուսումնական
+                  մասն է տեսնում
                 </span>
                 <button type="button" className="btn btn--primary btn--sm" onClick={publish}>
                   Հաստատել և հրապարակել
@@ -232,14 +257,24 @@ export default function SchedulePage() {
                         />
                       </td>
                       <td>
-                        <select className="input input--sm" value={item.time} onChange={(e) => updateExam(item.id, { time: e.target.value })} aria-label="Ժամ">
+                        <select
+                          className="input input--sm"
+                          value={item.time}
+                          onChange={(e) => updateExam(item.id, { time: e.target.value })}
+                          aria-label="Ժամ"
+                        >
                           {[...new Set([...startTimes, item.time])].map((t) => (
                             <option key={t}>{t}</option>
                           ))}
                         </select>
                       </td>
                       <td>
-                        <select className="input input--sm" value={item.roomId} onChange={(e) => updateExam(item.id, { roomId: e.target.value })} aria-label="Լսարան">
+                        <select
+                          className="input input--sm"
+                          value={item.roomId}
+                          onChange={(e) => updateExam(item.id, { roomId: e.target.value })}
+                          aria-label="Լսարան"
+                        >
                           {/* Only rooms allowed for this exam (plus the current one, if it was set by hand) */}
                           {data.rooms
                             .filter((r) => roomFits(r, item) || r.id === item.roomId)
@@ -260,7 +295,9 @@ export default function SchedulePage() {
         </>
       )}
 
-      {items.length === 0 && <p className="empty">Քննատախտակը դեռ կազմված չէ։ Լրացրեք կարգավորումները և սեղմեք «Կազմել»։</p>}
+      {items.length === 0 && (
+        <p className="empty">Քննատախտակը դեռ կազմված չէ։ Լրացրեք կարգավորումները և սեղմեք «Կազմել»։</p>
+      )}
     </>
   );
 }

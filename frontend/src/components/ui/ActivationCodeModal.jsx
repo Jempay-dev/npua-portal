@@ -14,8 +14,8 @@ export default function ActivationCodeModal({ user, onClose }) {
       }
     >
       <p>
-        Փոխանցեք այս կոդը <strong>{fullName(user)}</strong>-ին ({user.email})։ Նա այն կմուտքագրի «Ակտիվացրեք ձեր հաշիվը» էջում
-        և կստեղծի իր գաղտնաբառը։
+        Փոխանցեք այս կոդը <strong>{fullName(user)}</strong>-ին ({user.email})։ Նա այն կմուտքագրի «Ակտիվացրեք ձեր հաշիվը»
+        էջում և կստեղծի իր գաղտնաբառը։
       </p>
       <p className="activation-code">{user.activationCode}</p>
     </Modal>

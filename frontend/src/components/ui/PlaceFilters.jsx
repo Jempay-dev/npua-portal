@@ -19,13 +19,14 @@ export function usePlaceFilter(data, initial = {}) {
 
   const departments = data.departments.filter((d) => !instituteId || d.instituteId === instituteId);
   const specialties = data.specialties.filter((s) =>
-    departmentId ? s.departmentId === departmentId : departments.some((d) => d.id === s.departmentId)
+    departmentId ? s.departmentId === departmentId : departments.some((d) => d.id === s.departmentId),
   );
 
   const matchInstitute = (id) => !instituteId || id === instituteId;
   const matchDepartment = (id) =>
     (!departmentId || id === departmentId) && matchInstitute(byId(data.departments, id)?.instituteId);
-  const matchSpecialty = (id) => (!specialtyId || id === specialtyId) && matchDepartment(byId(data.specialties, id)?.departmentId);
+  const matchSpecialty = (id) =>
+    (!specialtyId || id === specialtyId) && matchDepartment(byId(data.specialties, id)?.departmentId);
 
   return {
     showInstitute: isRector,
@@ -61,7 +62,12 @@ export function usePlaceFilter(data, initial = {}) {
  * withSpecialty: false for lists that have no specialty (users, ամբիոններ).
  * specialtyAllLabel: null when one specialty must always be chosen (Առարկաներ).
  */
-export default function PlaceFilters({ place, withDepartment = true, withSpecialty = true, specialtyAllLabel = "Բոլոր մասնագիտությունները" }) {
+export default function PlaceFilters({
+  place,
+  withDepartment = true,
+  withSpecialty = true,
+  specialtyAllLabel = "Բոլոր մասնագիտությունները",
+}) {
   return (
     <>
       {place.showInstitute && (

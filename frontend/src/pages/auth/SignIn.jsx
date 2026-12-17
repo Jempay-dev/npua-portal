@@ -69,7 +69,11 @@ export default function SignIn() {
           </Link>
         </div>
 
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" className="btn-primary" disabled={loading}>
           {loading ? "Մուտք…" : "Մուտք"}

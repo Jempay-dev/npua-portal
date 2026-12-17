@@ -59,7 +59,9 @@ export function workingDays(start, end) {
 
 /** May this exam use this room? (who the room belongs to — see rule 4 at the top) */
 export const roomAllowed = (room, exam) =>
-  room.departmentId ? room.departmentId === exam.departmentId : !room.instituteId || room.instituteId === exam.instituteId;
+  room.departmentId
+    ? room.departmentId === exam.departmentId
+    : !room.instituteId || room.instituteId === exam.instituteId;
 
 /** Can this room be used for this exam at all (ignoring time)? */
 export const roomFits = (room, exam) => room.capacity >= exam.size && roomAllowed(room, exam);

@@ -36,9 +36,7 @@ export default function ResetPassword() {
     <>
       <header className="auth__header">
         <h1 className="auth__title">Ստեղծեք նոր գաղտնաբառ</h1>
-        <p className="auth__subtitle auth__subtitle--sm">
-          Ընտրեք նոր գաղտնաբառ ձեր համալսարանական հաշվի համար։
-        </p>
+        <p className="auth__subtitle auth__subtitle--sm">Ընտրեք նոր գաղտնաբառ ձեր համալսարանական հաշվի համար։</p>
       </header>
 
       <form className="auth__form auth__form--tight" onSubmit={handleSubmit} noValidate>

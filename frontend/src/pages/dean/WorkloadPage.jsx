@@ -31,7 +31,12 @@ export default function WorkloadPage() {
   const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
 
   const rows = data.assignments
-    .filter((a) => a.semester === semester && groupChoices.some((g) => g.id === a.groupId) && (!shownGroupId || a.groupId === shownGroupId))
+    .filter(
+      (a) =>
+        a.semester === semester &&
+        groupChoices.some((g) => g.id === a.groupId) &&
+        (!shownGroupId || a.groupId === shownGroupId),
+    )
     .map((a) => ({
       ...a,
       group: byId(data.groups, a.groupId),
@@ -96,7 +101,11 @@ export default function WorkloadPage() {
     { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
     { key: "type", label: "Տեսակ", render: (r) => SUBJECT_TYPES[r.subject.type] },
     { key: "lecturer", label: "Դասախոսություն", render: (r) => fullName(byId(data.users, r.lecturerId)) },
-    { key: "lab", label: "Լաբ. / գործնական", render: (r) => (r.labTeacherId ? fullName(byId(data.users, r.labTeacherId)) : "—") },
+    {
+      key: "lab",
+      label: "Լաբ. / գործնական",
+      render: (r) => (r.labTeacherId ? fullName(byId(data.users, r.labTeacherId)) : "—"),
+    },
     { key: "responsible", label: "Պատասխանատու", render: (r) => responsibleLabel(data, r) },
     { key: "status", label: "Տեղեկագիր", render: (r) => r.sheet && <SheetStatusBadge status={r.sheet.status} /> },
     {
@@ -174,7 +183,9 @@ function WorkloadForm({ editing, groupOptions, teacherOptions, subjectOptionsFor
       <FormModal
         title="Նոր կապ — ընտրեք խումբը"
         submitLabel="Շարունակել"
-        fields={[{ name: "groupId", label: "Խումբ", type: "select", required: true, full: true, options: groupOptions }]}
+        fields={[
+          { name: "groupId", label: "Խումբ", type: "select", required: true, full: true, options: groupOptions },
+        ]}
         onSubmit={(v) => setGroupId(v.groupId)}
         onClose={onClose}
       />
@@ -183,10 +194,32 @@ function WorkloadForm({ editing, groupOptions, teacherOptions, subjectOptionsFor
 
   const fields = [
     ...(isNew
-      ? [{ name: "subjectId", label: "Առարկա", type: "select", required: true, full: true, options: subjectOptionsFor(groupId) }]
+      ? [
+          {
+            name: "subjectId",
+            label: "Առարկա",
+            type: "select",
+            required: true,
+            full: true,
+            options: subjectOptionsFor(groupId),
+          },
+        ]
       : []),
-    { name: "lecturerId", label: "Դասախոսություն", type: "select", required: true, full: true, options: teacherOptions },
-    { name: "labTeacherId", label: "Լաբ. / գործնական (ըստ ցանկության)", type: "select", full: true, options: teacherOptions },
+    {
+      name: "lecturerId",
+      label: "Դասախոսություն",
+      type: "select",
+      required: true,
+      full: true,
+      options: teacherOptions,
+    },
+    {
+      name: "labTeacherId",
+      label: "Լաբ. / գործնական (ըստ ցանկության)",
+      type: "select",
+      full: true,
+      options: teacherOptions,
+    },
   ];
 
   return (

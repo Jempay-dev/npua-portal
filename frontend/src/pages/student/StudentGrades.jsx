@@ -29,8 +29,18 @@ export default function StudentGrades() {
     { key: "type", label: "Տեսակ", render: (r) => SUBJECT_TYPES[r.subject.type] },
     { key: "m1", label: "Մ1 (20)", className: "num", render: (r) => (r.subject.type === "exam" ? dash(r.m1) : "") },
     { key: "m2", label: "Մ2 (20)", className: "num", render: (r) => (r.subject.type === "exam" ? dash(r.m2) : "") },
-    { key: "final", label: "Եզրափ. (60)", className: "num", render: (r) => (r.subject.type === "exam" ? dash(r.final) : "") },
-    { key: "total", label: "Ընդհանուր", className: "num strong", render: (r) => (r.result?.type === "exam" ? r.result.total : "") },
+    {
+      key: "final",
+      label: "Եզրափ. (60)",
+      className: "num",
+      render: (r) => (r.subject.type === "exam" ? dash(r.final) : ""),
+    },
+    {
+      key: "total",
+      label: "Ընդհանուր",
+      className: "num strong",
+      render: (r) => (r.result?.type === "exam" ? r.result.total : ""),
+    },
     {
       key: "grade",
       label: "Գնահատական",
@@ -49,7 +59,10 @@ export default function StudentGrades() {
 
   return (
     <>
-      <PageHeader title="Իմ գնահատականները" subtitle="Ընթացիկ գնահատումները երևում են անմիջապես, եզրափակիչը՝ հաստատումից հետո" />
+      <PageHeader
+        title="Իմ գնահատականները"
+        subtitle="Ընթացիկ գնահատումները երևում են անմիջապես, եզրափակիչը՝ հաստատումից հետո"
+      />
 
       <FilterBar>
         <div className="filter-row">

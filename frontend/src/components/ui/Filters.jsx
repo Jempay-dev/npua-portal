@@ -57,12 +57,20 @@ export function NumberFilter({ label, value, onChange, placeholder }) {
 }
 
 const SEMESTER_OPTIONS = ACADEMIC_YEARS.flatMap((year) =>
-  [1, 2].map((term) => ({ value: semesterKey(year, term), label: semesterLabel(semesterKey(year, term)) }))
+  [1, 2].map((term) => ({ value: semesterKey(year, term), label: semesterLabel(semesterKey(year, term)) })),
 ).reverse();
 
 /** Academic year + semester picker used on every list that depends on time. */
 export function SemesterFilter({ value, onChange, allLabel }) {
-  return <SelectFilter label="Ուսումնական կիսամյակ" value={value} onChange={onChange} options={SEMESTER_OPTIONS} allLabel={allLabel} />;
+  return (
+    <SelectFilter
+      label="Ուսումնական կիսամյակ"
+      value={value}
+      onChange={onChange}
+      options={SEMESTER_OPTIONS}
+      allLabel={allLabel}
+    />
+  );
 }
 
 /** Row of toggle buttons, e.g. Բոլորը | Բակալավր | Մագիստրոս */

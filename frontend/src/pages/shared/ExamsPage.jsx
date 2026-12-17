@@ -25,7 +25,9 @@ export default function ExamsPage() {
   const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
   const rows = student
     ? items.filter((i) => i.groupId === student.groupId)
-    : items.filter((i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId));
+    : items.filter(
+        (i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId),
+      );
 
   return (
     <>

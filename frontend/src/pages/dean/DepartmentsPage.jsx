@@ -13,7 +13,13 @@ import { FilterBar, SelectFilter } from "../../components/ui/Filters.jsx";
 import { EditIcon, GroupIcon, PlusIcon, TrashIcon } from "../../components/ui/Icons.jsx";
 import { useAuth, useInstituteData } from "../../context/AuthContext.jsx";
 import { addItem, getData, newId, removeItem, setValues, updateItem } from "../../data/store.js";
-import { byId, instituteShortName, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/queries.js";
+import {
+  byId,
+  instituteShortName,
+  specialtiesOfDepartment,
+  studentsOfGroup,
+  teachersOfDepartment,
+} from "../../data/queries.js";
 import { fullName } from "../../utils/format.js";
 
 // Card header colors, taken in turn (a new ամբիոն simply gets the next one).
@@ -129,7 +135,9 @@ export default function DepartmentsPage() {
               onClick={() => openDepartment(d)}
               onKeyDown={(e) => e.key === "Enter" && openDepartment(d)}
             >
-              <header className={`group-card__head group-card__head--${DEPARTMENT_COLORS[index % DEPARTMENT_COLORS.length]}`}>
+              <header
+                className={`group-card__head group-card__head--${DEPARTMENT_COLORS[index % DEPARTMENT_COLORS.length]}`}
+              >
                 <h2 className="department-card__name">{d.name}</h2>
               </header>
               <div className="group-card__body">
@@ -145,7 +153,11 @@ export default function DepartmentsPage() {
                 </span>
                 {canEdit && (
                   // Buttons inside the card must not also open the ամբիոն page.
-                  <span className="row-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                  <span
+                    className="row-actions"
+                    onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  >
                     <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(d)}>
                       <EditIcon size={16} />
                     </button>

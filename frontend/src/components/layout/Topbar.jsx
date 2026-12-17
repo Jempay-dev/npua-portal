@@ -20,8 +20,8 @@ export default function Topbar() {
     : isDean
       ? "Դեկանատ"
       : student
-      ? `Խումբ ${byId(data.groups, student.groupId)?.code}`
-      : byId(data.departments, user.departmentId)?.name;
+        ? `Խումբ ${byId(data.groups, student.groupId)?.code}`
+        : byId(data.departments, user.departmentId)?.name;
   const role = headOf ? "Ամբիոնի վարիչ" : user.position;
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 

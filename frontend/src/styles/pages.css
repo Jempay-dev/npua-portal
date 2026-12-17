@@ -48,7 +48,9 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   cursor: pointer;
-  transition: box-shadow 0.15s, transform 0.15s;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
 .group-card:hover {

@@ -36,7 +36,7 @@ export default function GroupsPage() {
       matches(g.code, search) &&
       place.matchSpecialty(g.specialtyId) &&
       (!level || g.level === level) &&
-      (!course || groupCourse(g, CURRENT_YEAR) === Number(course))
+      (!course || groupCourse(g, CURRENT_YEAR) === Number(course)),
   );
 
   const fields = [
@@ -75,7 +75,11 @@ export default function GroupsPage() {
         subtitle={`${groups.length} խումբ`}
         actions={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ admissionYear: Number(CURRENT_YEAR.slice(0, 4)) })}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => setEditing({ admissionYear: Number(CURRENT_YEAR.slice(0, 4)) })}
+            >
               <PlusIcon /> Ավելացնել խումբ
             </button>
           )
@@ -92,13 +96,19 @@ export default function GroupsPage() {
             label="Աստիճան"
             value={level}
             onChange={setLevel}
-            options={[{ value: "", label: "Բոլորը" }, ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label }))]}
+            options={[
+              { value: "", label: "Բոլորը" },
+              ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label })),
+            ]}
           />
           <Segmented
             label="Կուրս"
             value={course}
             onChange={setCourse}
-            options={[{ value: "", label: "Բոլորը" }, ...[1, 2, 3, 4].map((c) => ({ value: String(c), label: courseLabel(c).replace(" կուրս", "") }))]}
+            options={[
+              { value: "", label: "Բոլորը" },
+              ...[1, 2, 3, 4].map((c) => ({ value: String(c), label: courseLabel(c).replace(" կուրս", "") })),
+            ]}
           />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները

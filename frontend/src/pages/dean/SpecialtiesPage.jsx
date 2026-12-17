@@ -29,13 +29,11 @@ export default function SpecialtiesPage() {
   const [deleting, setDeleting] = useState(null); // a specialty with groups, waiting for "move to"
 
   const groupsOf = (specialty) => data.groups.filter((g) => g.specialtyId === specialty.id);
-  const studentCount = (specialty) => groupsOf(specialty).reduce((sum, g) => sum + studentsOfGroup(data, g.id).length, 0);
+  const studentCount = (specialty) =>
+    groupsOf(specialty).reduce((sum, g) => sum + studentsOfGroup(data, g.id).length, 0);
 
   const rows = data.specialties.filter(
-    (s) =>
-      place.matchDepartment(s.departmentId) &&
-      (!level || s.level === level) &&
-      matches(s.name, search)
+    (s) => place.matchDepartment(s.departmentId) && (!level || s.level === level) && matches(s.name, search),
   );
 
   const fields = [
@@ -92,7 +90,7 @@ export default function SpecialtiesPage() {
     const current = getData();
     const target = byId(current.specialties, targetId);
     const groups = current.groups.map((g) =>
-      g.specialtyId === deleting.id ? { ...g, specialtyId: target.id, level: target.level } : g
+      g.specialtyId === deleting.id ? { ...g, specialtyId: target.id, level: target.level } : g,
     );
     deleteSpecialty(current, deleting.id, groups);
     setDeleting(null);
@@ -102,9 +100,20 @@ export default function SpecialtiesPage() {
     { key: "name", label: "Մասնագիտություն", className: "strong" },
     { key: "level", label: "Աստիճան", render: (s) => LEVELS[s.level].label },
     { key: "qualification", label: "Որակավորում" },
-    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteShortName(data, byId(data.departments, s.departmentId)) },
+    isRector && {
+      key: "institute",
+      label: "Ինստիտուտ",
+      render: (s) => instituteShortName(data, byId(data.departments, s.departmentId)),
+    },
     { key: "department", label: "Ամբիոն", render: (s) => byId(data.departments, s.departmentId)?.name ?? "—" },
-    { key: "groups", label: "Խմբեր", render: (s) => groupsOf(s).map((g) => g.code).join(", ") || "—" },
+    {
+      key: "groups",
+      label: "Խմբեր",
+      render: (s) =>
+        groupsOf(s)
+          .map((g) => g.code)
+          .join(", ") || "—",
+    },
     { key: "students", label: "Ուսանողներ", className: "num", render: studentCount },
     canEdit && {
       key: "actions",
@@ -153,7 +162,10 @@ export default function SpecialtiesPage() {
             label="Աստիճան"
             value={level}
             onChange={setLevel}
-            options={[{ value: "", label: "Բոլորը" }, ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label }))]}
+            options={[
+              { value: "", label: "Բոլորը" },
+              ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label })),
+            ]}
           />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները

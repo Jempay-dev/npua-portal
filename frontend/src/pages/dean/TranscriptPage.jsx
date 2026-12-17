@@ -86,8 +86,12 @@ export default function TranscriptPage({ studentId }) {
                   <tr key={subject.id}>
                     <td>{subject.name}</td>
                     <td className="num">{subject.credits}</td>
-                    <td className="num">{result.type === "credit" ? result.label : result.total ?? "—"}</td>
-                    <td className="num">{result.type === "exam" && result.complete ? `${formatNumber(result.points)} (${result.letter})` : "—"}</td>
+                    <td className="num">{result.type === "credit" ? result.label : (result.total ?? "—")}</td>
+                    <td className="num">
+                      {result.type === "exam" && result.complete
+                        ? `${formatNumber(result.points)} (${result.letter})`
+                        : "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

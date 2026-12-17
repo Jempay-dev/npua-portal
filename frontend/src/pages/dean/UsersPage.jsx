@@ -32,9 +32,11 @@ export default function UsersPage() {
     (u) =>
       (u.type === "dean" || u.type === "department") &&
       // A դեկանատ account has an ինստիտուտ but no ամբիոն.
-      (u.type === "dean" ? !place.departmentId && place.matchInstitute(u.instituteId) : place.matchDepartment(u.departmentId)) &&
+      (u.type === "dean"
+        ? !place.departmentId && place.matchInstitute(u.instituteId)
+        : place.matchDepartment(u.departmentId)) &&
       (matches(fullName(u), search) || matches(u.email, search)) &&
-      (!type || u.type === type)
+      (!type || u.type === type),
   );
 
   const departmentOptions = data.departments.map((d) => ({ value: d.id, label: d.name }));
@@ -45,7 +47,12 @@ export default function UsersPage() {
     { name: "middleName", label: "Հայրանուն" },
     { name: "email", label: "Էլ. հասցե", type: "email", required: true },
     { name: "type", label: "Տեսակ", type: "select", required: true, options: toOptions(USER_TYPES) },
-    { name: "position", label: "Պաշտոն", type: "select", options: [...POSITIONS, "Դեկան"].map((p) => ({ value: p, label: p })) },
+    {
+      name: "position",
+      label: "Պաշտոն",
+      type: "select",
+      options: [...POSITIONS, "Դեկան"].map((p) => ({ value: p, label: p })),
+    },
     {
       name: "departmentId",
       label: "Ամբիոն",
@@ -55,7 +62,13 @@ export default function UsersPage() {
       options: departmentOptions,
       hidden: (v) => v.type !== "department",
     },
-    { name: "permissions", label: "Թույլտվություններ", type: "checkboxes", full: true, options: toOptions(PERMISSIONS) },
+    {
+      name: "permissions",
+      label: "Թույլտվություններ",
+      type: "checkboxes",
+      full: true,
+      options: toOptions(PERMISSIONS),
+    },
   ];
 
   const save = (values) => {
@@ -100,7 +113,10 @@ export default function UsersPage() {
     isRector && {
       key: "institute",
       label: "Ինստիտուտ",
-      render: (u) => (u.type === "dean" ? byId(data.institutes, u.instituteId)?.shortName : instituteShortName(data, byId(data.departments, u.departmentId))),
+      render: (u) =>
+        u.type === "dean"
+          ? byId(data.institutes, u.instituteId)?.shortName
+          : instituteShortName(data, byId(data.departments, u.departmentId)),
     },
     { key: "department", label: "Ամբիոն", render: (u) => byId(data.departments, u.departmentId)?.name ?? "—" },
     { key: "position", label: "Պաշտոն" },
@@ -120,7 +136,8 @@ export default function UsersPage() {
     {
       key: "status",
       label: "Կարգավիճակ",
-      render: (u) => (u.active ? <Badge tone="success">Ակտիվ</Badge> : <Badge tone="warning">Սպասում է ակտիվացման</Badge>),
+      render: (u) =>
+        u.active ? <Badge tone="success">Ակտիվ</Badge> : <Badge tone="warning">Սպասում է ակտիվացման</Badge>,
     },
     canEdit && {
       key: "actions",
@@ -151,7 +168,11 @@ export default function UsersPage() {
         subtitle={`${users.length} հաշիվ`}
         actions={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ type: "department", permissions: ["enterGrades", "submitSheet"] })}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => setEditing({ type: "department", permissions: ["enterGrades", "submitSheet"] })}
+            >
               <PlusIcon /> Նոր հաշիվ
             </button>
           )
@@ -162,7 +183,13 @@ export default function UsersPage() {
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան կամ էլ. հասցեի" />
         <div className="filter-row">
           <PlaceFilters place={place} withSpecialty={false} />
-          <SelectFilter label="Տեսակ" value={type} onChange={setType} allLabel="Բոլորը" options={toOptions(USER_TYPES)} />
+          <SelectFilter
+            label="Տեսակ"
+            value={type}
+            onChange={setType}
+            allLabel="Բոլորը"
+            options={toOptions(USER_TYPES)}
+          />
         </div>
       </FilterBar>
 

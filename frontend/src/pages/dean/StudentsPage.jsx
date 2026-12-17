@@ -42,7 +42,7 @@ export default function StudentsPage() {
     (g) =>
       place.matchSpecialty(g.specialtyId) &&
       (!level || g.level === level) &&
-      (!course || groupCourse(g, CURRENT_YEAR) === Number(course))
+      (!course || groupCourse(g, CURRENT_YEAR) === Number(course)),
   );
   const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
 
@@ -52,11 +52,13 @@ export default function StudentsPage() {
       (!shownGroupId || s.groupId === shownGroupId) &&
       (!funding || s.funding === funding) &&
       (!admissionYear || s.admissionDate?.startsWith(admissionYear)) &&
-      matches(fullName(s), search)
+      matches(fullName(s), search),
   );
 
   // Years that actually appear in the data, newest first.
-  const admissionYears = [...new Set(data.students.map((s) => s.admissionDate?.slice(0, 4)).filter(Boolean))].sort().reverse();
+  const admissionYears = [...new Set(data.students.map((s) => s.admissionDate?.slice(0, 4)).filter(Boolean))]
+    .sort()
+    .reverse();
 
   const clearFilters = () => {
     setSearch("");
@@ -69,7 +71,13 @@ export default function StudentsPage() {
   };
 
   const fields = [
-    { name: "groupId", label: "Խումբ", type: "select", required: true, options: data.groups.map((g) => ({ value: g.id, label: g.code })) },
+    {
+      name: "groupId",
+      label: "Խումբ",
+      type: "select",
+      required: true,
+      options: data.groups.map((g) => ({ value: g.id, label: g.code })),
+    },
     { name: "lastName", label: "Ազգանուն", required: true },
     { name: "firstName", label: "Անուն", required: true },
     { name: "middleName", label: "Հայրանուն" },
@@ -100,7 +108,13 @@ export default function StudentsPage() {
       updateItem("students", editing.id, student);
       // Keep the student's account (if any) in step with the record.
       const account = accountOf(editing);
-      if (account) updateItem("users", account.id, { email, lastName: student.lastName, firstName: student.firstName, middleName: student.middleName });
+      if (account)
+        updateItem("users", account.id, {
+          email,
+          lastName: student.lastName,
+          firstName: student.firstName,
+          middleName: student.middleName,
+        });
     } else {
       addItem("students", { id: newId("st"), ...student });
     }
@@ -155,7 +169,11 @@ export default function StudentsPage() {
       render: (s) => `${formatDate(s.admissionDate)} (${s.orderNo || "—"})`,
     },
     { key: "funding", label: "Վճար", render: (s) => FUNDING[s.funding]?.label },
-    isRector && { key: "institute", label: "Ինստիտուտ", render: (s) => instituteShortName(data, departmentOfGroup(data, groupOf(s))) },
+    isRector && {
+      key: "institute",
+      label: "Ինստիտուտ",
+      render: (s) => instituteShortName(data, departmentOfGroup(data, groupOf(s))),
+    },
     { key: "department", label: "Ամբիոն", render: (s) => departmentOfGroup(data, groupOf(s))?.name ?? "—" },
     {
       key: "specialty",
@@ -243,20 +261,32 @@ export default function StudentsPage() {
             allLabel="Բոլոր տարիները"
             options={admissionYears.map((y) => ({ value: y, label: y }))}
           />
-          <SelectFilter label="Ուսուցման վճար" value={funding} onChange={setFunding} allLabel="Բոլորը" options={toOptions(FUNDING)} />
+          <SelectFilter
+            label="Ուսուցման վճար"
+            value={funding}
+            onChange={setFunding}
+            allLabel="Բոլորը"
+            options={toOptions(FUNDING)}
+          />
         </div>
         <div className="filter-row filter-row--end">
           <Segmented
             label="Աստիճան"
             value={level}
             onChange={setLevel}
-            options={[{ value: "", label: "Բոլորը" }, ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label }))]}
+            options={[
+              { value: "", label: "Բոլորը" },
+              ...Object.entries(LEVELS).map(([value, l]) => ({ value, label: l.label })),
+            ]}
           />
           <Segmented
             label="Կուրս"
             value={course}
             onChange={setCourse}
-            options={[{ value: "", label: "Բոլորը" }, ...[1, 2, 3, 4].map((c) => ({ value: String(c), label: courseLabel(c).replace(" կուրս", "") }))]}
+            options={[
+              { value: "", label: "Բոլորը" },
+              ...[1, 2, 3, 4].map((c) => ({ value: String(c), label: courseLabel(c).replace(" կուրս", "") })),
+            ]}
           />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները

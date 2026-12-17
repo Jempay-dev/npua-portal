@@ -26,7 +26,8 @@ export default function InstitutesPage() {
     const institute = { shortName: values.shortName.trim(), name: values.name.trim() };
     const others = data.institutes.filter((i) => i.id !== editing.id);
     if (others.some((i) => i.name === institute.name)) return alert("Այս անվանումով ինստիտուտ արդեն կա։");
-    if (others.some((i) => i.shortName === institute.shortName)) return alert("Այս կարճ անվանումով ինստիտուտ արդեն կա։");
+    if (others.some((i) => i.shortName === institute.shortName))
+      return alert("Այս կարճ անվանումով ինստիտուտ արդեն կա։");
     if (editing.id) updateItem("institutes", editing.id, institute);
     else addItem("institutes", { id: newId("i"), ...institute });
     setEditing(null);
@@ -38,7 +39,7 @@ export default function InstitutesPage() {
     if (departments || rooms) {
       return alert(
         `Ինստիտուտը դատարկ չէ (${departments} ամբիոն, ${rooms} լսարան)։ ` +
-          "Ամբիոնները ջնջում է դեկանատը, լսարանները՝ Դասասենյակներ էջում։"
+          "Ամբիոնները ջնջում է դեկանատը, լսարանները՝ Դասասենյակներ էջում։",
       );
     }
     const deans = deansOf(data, institute.id).length;
@@ -85,7 +86,9 @@ export default function InstitutesPage() {
               onClick={() => open(institute)}
               onKeyDown={(e) => e.key === "Enter" && open(institute)}
             >
-              <header className={`group-card__head group-card__head--${INSTITUTE_COLORS[index % INSTITUTE_COLORS.length]}`}>
+              <header
+                className={`group-card__head group-card__head--${INSTITUTE_COLORS[index % INSTITUTE_COLORS.length]}`}
+              >
                 <h2 className="group-card__code">{institute.shortName}</h2>
                 <p className="group-card__specialty">{institute.name}</p>
               </header>
@@ -104,11 +107,20 @@ export default function InstitutesPage() {
                   <GroupIcon size={16} /> {own.students.length} ուսանող
                 </span>
                 {/* Buttons inside the card must not also open the ինստիտուտ page. */}
-                <span className="row-actions" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                <span
+                  className="row-actions"
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
+                >
                   <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(institute)}>
                     <EditIcon size={16} />
                   </button>
-                  <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(institute)}>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--danger"
+                    title="Ջնջել"
+                    onClick={() => remove(institute)}
+                  >
                     <TrashIcon size={16} />
                   </button>
                 </span>

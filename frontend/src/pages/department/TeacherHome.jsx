@@ -64,7 +64,11 @@ export default function TeacherHome() {
             { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
             { key: "type", label: "Տեսակ", render: (r) => SUBJECT_TYPES[r.subject.type] },
             { key: "role", label: "Իմ դերը", render: (r) => r.role },
-            { key: "status", label: "Տեղեկագիր", render: (r) => r.sheet && <SheetStatusBadge status={r.sheet.status} /> },
+            {
+              key: "status",
+              label: "Տեղեկագիր",
+              render: (r) => r.sheet && <SheetStatusBadge status={r.sheet.status} />,
+            },
           ]}
         />
       </section>

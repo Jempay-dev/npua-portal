@@ -17,7 +17,7 @@ export default function Sidebar() {
             <item.icon />
             {item.label}
           </NavLink>
-        )
+        ),
       )}
     </nav>
   );

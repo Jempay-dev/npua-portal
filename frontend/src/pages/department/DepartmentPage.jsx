@@ -60,7 +60,11 @@ export default function DepartmentPage() {
     { key: "group", label: "Խումբ", render: (r) => r.group.code },
     { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
     { key: "lecturer", label: "Դասախոսություն", render: (r) => fullName(byId(data.users, r.lecturerId)) },
-    { key: "lab", label: "Լաբ. / գործնական", render: (r) => (r.labTeacherId ? fullName(byId(data.users, r.labTeacherId)) : "—") },
+    {
+      key: "lab",
+      label: "Լաբ. / գործնական",
+      render: (r) => (r.labTeacherId ? fullName(byId(data.users, r.labTeacherId)) : "—"),
+    },
     {
       key: "responsible",
       label: "Պատասխանատու",
@@ -99,7 +103,13 @@ export default function DepartmentPage() {
       <FilterBar>
         <div className="filter-row">
           <SemesterFilter value={semester} onChange={setSemester} />
-          <SelectFilter label="Տեղեկագրի կարգավիճակ" value={status} onChange={setStatus} allLabel="Բոլորը" options={toOptions(SHEET_STATUS)} />
+          <SelectFilter
+            label="Տեղեկագրի կարգավիճակ"
+            value={status}
+            onChange={setStatus}
+            allLabel="Բոլորը"
+            options={toOptions(SHEET_STATUS)}
+          />
         </div>
       </FilterBar>
 

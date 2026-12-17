@@ -34,7 +34,7 @@ export default function SheetsPage() {
         d.assignment.semester === semester &&
         (!status || d.sheet.status === status) &&
         place.matchSpecialty(d.group.specialtyId) &&
-        (!shownGroupId || d.group.id === shownGroupId)
+        (!shownGroupId || d.group.id === shownGroupId),
     )
     .map((d) => ({ id: d.sheet.id, ...d }))
     .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.name.localeCompare(b.subject.name, "hy"));
@@ -54,7 +54,13 @@ export default function SheetsPage() {
             options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
           />
           <SemesterFilter value={semester} onChange={setSemester} />
-          <SelectFilter label="Կարգավիճակ" value={status} onChange={setStatus} allLabel="Բոլորը" options={toOptions(SHEET_STATUS)} />
+          <SelectFilter
+            label="Կարգավիճակ"
+            value={status}
+            onChange={setStatus}
+            allLabel="Բոլորը"
+            options={toOptions(SHEET_STATUS)}
+          />
         </div>
       </FilterBar>
 

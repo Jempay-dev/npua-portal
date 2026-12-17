@@ -72,9 +72,30 @@ export default function App() {
 
       <Route element={<AppLayout />}>
         <Route path="/" element={home} />
-        <Route path="/sheets/:id" element={<Guard allowed={!isStudent && !isRector}><SheetPage /></Guard>} />
-        <Route path="/exams" element={<Guard allowed={!isRector}><ExamsPage /></Guard>} />
-        <Route path="/my-progress" element={<Guard allowed={isStudent}><TranscriptPage studentId={student?.id} /></Guard>} />
+        <Route
+          path="/sheets/:id"
+          element={
+            <Guard allowed={!isStudent && !isRector}>
+              <SheetPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/exams"
+          element={
+            <Guard allowed={!isRector}>
+              <ExamsPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/my-progress"
+          element={
+            <Guard allowed={isStudent}>
+              <TranscriptPage studentId={student?.id} />
+            </Guard>
+          }
+        />
 
         <Route path="/institutes" element={rector(<InstitutesPage />)} />
         <Route path="/institutes/:id" element={rector(<InstituteDetailPage />)} />
@@ -94,8 +115,22 @@ export default function App() {
         <Route path="/sheets" element={dean(<SheetsPage />)} />
         <Route path="/progress" element={dean(<ProgressPage />)} />
 
-        <Route path="/department" element={<Guard allowed={Boolean(headOf)}><DepartmentPage /></Guard>} />
-        <Route path="/department-rooms" element={<Guard allowed={Boolean(headOf)}><DepartmentRoomsPage /></Guard>} />
+        <Route
+          path="/department"
+          element={
+            <Guard allowed={Boolean(headOf)}>
+              <DepartmentPage />
+            </Guard>
+          }
+        />
+        <Route
+          path="/department-rooms"
+          element={
+            <Guard allowed={Boolean(headOf)}>
+              <DepartmentRoomsPage />
+            </Guard>
+          }
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

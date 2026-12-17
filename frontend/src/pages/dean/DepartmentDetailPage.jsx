@@ -21,7 +21,7 @@ export default function DepartmentDetailPage() {
   const head = byId(data.users, department.headId);
   // The վարիչ goes first, the rest keep their order.
   const members = teachersOfDepartment(data, department.id).sort(
-    (a, b) => (b.id === department.headId) - (a.id === department.headId)
+    (a, b) => (b.id === department.headId) - (a.id === department.headId),
   );
   const specialties = specialtiesOfDepartment(data, department.id);
   const subtitle = `Վարիչ՝ ${head ? fullName(head) : "նշանակված չէ"}`;

@@ -24,7 +24,9 @@ export default function ProgressPage() {
 
   // Only groups that fit the filters and studied in the chosen semester.
   const groups = data.groups.filter(
-    (g) => place.matchSpecialty(g.specialtyId) && data.assignments.some((a) => a.groupId === g.id && a.semester === semester)
+    (g) =>
+      place.matchSpecialty(g.specialtyId) &&
+      data.assignments.some((a) => a.groupId === g.id && a.semester === semester),
   );
   const group = groups.find((g) => g.id === groupId) ?? groups[0];
   const progress = group ? groupProgress(data, group.id, semester) : null;
@@ -139,16 +141,22 @@ function SummaryTable({ rows }) {
                   <th key={c.label + x} className="center">
                     {x}
                   </th>
-                ))
+                )),
               )}
             </tr>
           </thead>
           <tbody>
             <tr>
               {columns.flatMap((c) => [
-                <td key={c.label + "Պ"} className="center">{count(c, "state")}</td>,
-                <td key={c.label + "Վ"} className="center">{count(c, "paid")}</td>,
-                <td key={c.label + "Ը"} className="center strong">{count(c)}</td>,
+                <td key={c.label + "Պ"} className="center">
+                  {count(c, "state")}
+                </td>,
+                <td key={c.label + "Վ"} className="center">
+                  {count(c, "paid")}
+                </td>,
+                <td key={c.label + "Ը"} className="center strong">
+                  {count(c)}
+                </td>,
               ])}
             </tr>
           </tbody>

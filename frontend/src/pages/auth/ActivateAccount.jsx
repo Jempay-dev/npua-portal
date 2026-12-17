@@ -48,7 +48,11 @@ export default function ActivateAccount() {
         />
         <OtpInput label="Մեկանգամյա ակտիվացման կոդ" value={code} onChange={setCode} />
 
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <button type="submit" className="btn-primary" disabled={loading}>
           {loading ? "Ստուգվում է…" : "Ստուգել կոդը"}
