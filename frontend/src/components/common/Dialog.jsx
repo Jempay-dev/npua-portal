@@ -1,17 +1,19 @@
+// A dialog window over the page (title, content, buttons at the bottom).
+// It closes on Escape or on a click on the dark background around it.
+
 import { useEffect } from "react";
 import { CloseIcon } from "./Icons.jsx";
 
-/** Dialog window. Closes on Escape or a click on the dark background. */
-export default function Dialog({ title, onClose, children, footer, wide = false }) {
+export default function Dialog({ title, onClose, children, footer }) {
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    const closeOnEscape = (event) => event.key === "Escape" && onClose();
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
   }, [onClose]);
 
   return (
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={`modal ${wide ? "modal--wide" : ""}`} role="dialog" aria-modal="true" aria-label={title}>
+    <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
         <header className="modal__header">
           <h2 className="modal__title">{title}</h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Փակել">

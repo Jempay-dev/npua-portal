@@ -1,7 +1,8 @@
+// Shows a new account's one-time activation code, to pass on to the person (see rules/accounts.js).
+
 import Dialog from "./Dialog.jsx";
 import { fullName } from "../../helpers/format.js";
 
-/** Shows a new account's one-time activation code to pass on to the person. */
 export default function ActivationCodeDialog({ user, onClose }) {
   return (
     <Dialog
@@ -21,5 +22,3 @@ export default function ActivationCodeDialog({ user, onClose }) {
     </Dialog>
   );
 }
-
-export const newActivationCode = () => String(Math.floor(100000 + Math.random() * 900000));

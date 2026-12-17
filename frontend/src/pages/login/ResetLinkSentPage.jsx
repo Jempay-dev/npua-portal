@@ -1,3 +1,5 @@
+// Shown after ForgotPasswordPage: tells the person to check their email.
+
 import { Link, useNavigate } from "react-router-dom";
 import { MailCheckIcon } from "../../components/login/LoginIcons.jsx";
 

@@ -1,9 +1,11 @@
+// The frame of every page after login: top bar, sidebar menu, and the page itself on the right.
+// Someone who is not signed in is sent to the login page.
+
 import { Navigate, Outlet } from "react-router-dom";
 import { useCurrentUser } from "../../CurrentUser.jsx";
 import Sidebar from "./Sidebar.jsx";
 import TopBar from "./TopBar.jsx";
 
-/** Shell for every page after login: top bar + sidebar + page content. */
 export default function PortalLayout() {
   const { user } = useCurrentUser();
   if (!user) return <Navigate to="/login" replace />;
@@ -19,9 +21,4 @@ export default function PortalLayout() {
       </div>
     </div>
   );
-}
-
-/** Shows the page only if `allowed` is true; otherwise sends the user home. */
-export function Guard({ allowed, children }) {
-  return allowed ? children : <Navigate to="/" replace />;
 }

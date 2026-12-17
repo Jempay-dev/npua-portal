@@ -1,3 +1,8 @@
+// Քննատախտակ — looking at it (read only). It is shown only after the Ուսումնական մաս publishes it.
+// Everyone sees only their own ինստիտուտ's exams:
+//   դեկանատ, ամբիոն members → all of them (filters: Ամբիոն → Մասնագիտություն → Խումբ)
+//   students                → only their own group
+
 import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
@@ -9,24 +14,21 @@ import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
 import { semesterKey, semesterLabel } from "../../helpers/semesters.js";
 import { formatDate } from "../../helpers/format.js";
 
-// Read-only exam schedule, shown only after the Ուսումնական մաս publishes it.
-// Everyone sees only their own ինստիտուտ's exams:
-//   դեկանատ, ամբիոն members → all of them (filters: Ամբիոն → Մասնագիտություն → Խումբ)
-//   students                → only their own group
-
 export default function ExamScheduleViewPage() {
   const data = useVisibleData();
   const { student } = useCurrentUser();
-  const place = useStructureFilter(data);
+  const structureFilter = useStructureFilter(data);
   const [groupId, setGroupId] = useState("");
-  const { items, published } = data.schedule;
+  const { exams, isPublished } = data.examSchedule;
 
-  const groupChoices = data.groups.filter((g) => place.specialtyMatches(g.specialtyId));
-  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
+  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
+  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
   const rows = student
-    ? items.filter((i) => i.groupId === student.groupId)
-    : items.filter(
-        (i) => groupChoices.some((g) => g.id === i.groupId) && (!shownGroupId || i.groupId === shownGroupId),
+    ? exams.filter((exam) => exam.groupId === student.groupId)
+    : exams.filter(
+        (exam) =>
+          groupChoices.some((group) => group.id === exam.groupId) &&
+          (!selectedGroupId || exam.groupId === selectedGroupId),
       );
 
   return (
@@ -36,20 +38,20 @@ export default function ExamScheduleViewPage() {
         subtitle={`${semesterLabel(semesterKey(CURRENT_YEAR, CURRENT_TERM))} · եզրափակիչ քննություններ`}
       />
 
-      {!published ? (
+      {!isPublished ? (
         <p className="empty">Քննատախտակը դեռ հրապարակված չէ։</p>
       ) : (
         <>
           {!student && (
             <FilterBar>
               <div className="filter-row">
-                <StructureFilters place={place} />
+                <StructureFilters filter={structureFilter} />
                 <DropdownFilter
                   label="Խումբ"
-                  value={shownGroupId}
+                  value={selectedGroupId}
                   onChange={setGroupId}
-                  allLabel="Բոլոր խմբերը"
-                  options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
+                  allOptionLabel="Բոլոր խմբերը"
+                  options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
                 />
               </div>
             </FilterBar>
@@ -58,14 +60,14 @@ export default function ExamScheduleViewPage() {
           <section className="card card--flush">
             <DataTable
               rows={rows}
-              empty="Քննություններ չկան"
+              emptyText="Քննություններ չկան"
               columns={[
-                { key: "date", label: "Օր", className: "nowrap", render: (i) => formatDate(i.date) },
-                { key: "time", label: "Ժամ" },
-                { key: "group", label: "Խումբ", render: (i) => findById(data.groups, i.groupId)?.code },
-                { key: "subject", label: "Առարկա", render: (i) => findById(data.subjects, i.subjectId)?.name },
-                { key: "room", label: "Լսարան", render: (i) => findById(data.rooms, i.roomId)?.name },
-                { key: "examiner", label: "Քննող", render: (i) => examinersText(data, i) },
+                { key: "date", label: "Օր", className: "nowrap", render: (exam) => formatDate(exam.date) },
+                { key: "startTime", label: "Ժամ" },
+                { key: "group", label: "Խումբ", render: (exam) => findById(data.groups, exam.groupId)?.code },
+                { key: "subject", label: "Առարկա", render: (exam) => findById(data.subjects, exam.subjectId)?.name },
+                { key: "room", label: "Լսարան", render: (exam) => findById(data.rooms, exam.roomId)?.name },
+                { key: "examiner", label: "Քննող", render: (exam) => examinersText(data, exam) },
               ]}
             />
           </section>

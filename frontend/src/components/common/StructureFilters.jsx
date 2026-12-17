@@ -1,25 +1,30 @@
+// The filter chain most lists start with: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն, then the page's own filters.
+// It follows the university's structure, hence the name.
+// Ինստիտուտ is shown only to the Ուսումնական մաս (a դեկանատ already sees just its own ինստիտուտ).
+// Each dropdown only offers what fits the choice before it, and changing a choice clears the ones after it.
+//
+//   const structureFilter = useStructureFilter(data);
+//   const groups = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
+//   <StructureFilters filter={structureFilter} />
+
 import { useState } from "react";
 import { useCurrentUser } from "../../CurrentUser.jsx";
 import { findById } from "../../data/lookups.js";
 import { DropdownFilter } from "./Filters.jsx";
 
-// The filter chain every list starts with: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն, then the page's own filters.
-// Ինստիտուտ is shown only to the Ուսումնական մաս (a դեկանատ already sees just its own ինստիտուտ).
-// Each list only offers what fits the choice before it, and changing a choice clears the ones after it.
-//
-//   const place = useStructureFilter(data);
-//   rows.filter((g) => place.specialtyMatches(g.specialtyId))
-//   <StructureFilters place={place} />
-
-export function useStructureFilter(data, initial = {}) {
+export function useStructureFilter(data) {
   const { isAcademicOffice } = useCurrentUser();
-  const [instituteId, setInstituteId] = useState(initial.instituteId ?? "");
-  const [departmentId, setDepartmentId] = useState(initial.departmentId ?? "");
-  const [specialtyId, setSpecialtyId] = useState(initial.specialtyId ?? "");
+  const [instituteId, setInstituteId] = useState("");
+  const [departmentId, setDepartmentId] = useState("");
+  const [specialtyId, setSpecialtyId] = useState("");
 
-  const departments = data.departments.filter((d) => !instituteId || d.instituteId === instituteId);
-  const specialties = data.specialties.filter((s) =>
-    departmentId ? s.departmentId === departmentId : departments.some((d) => d.id === s.departmentId),
+  const departmentChoices = data.departments.filter(
+    (department) => !instituteId || department.instituteId === instituteId,
+  );
+  const specialtyChoices = data.specialties.filter((specialty) =>
+    departmentId
+      ? specialty.departmentId === departmentId
+      : departmentChoices.some((department) => department.id === specialty.departmentId),
   );
 
   const instituteMatches = (id) => !instituteId || id === instituteId;
@@ -30,9 +35,9 @@ export function useStructureFilter(data, initial = {}) {
 
   return {
     showInstitute: isAcademicOffice,
-    institutes: data.institutes,
-    departments,
-    specialties,
+    instituteChoices: data.institutes,
+    departmentChoices,
+    specialtyChoices,
     instituteId,
     departmentId,
     specialtyId,
@@ -58,43 +63,43 @@ export function useStructureFilter(data, initial = {}) {
 }
 
 /**
- * The selects for a useStructureFilter() state.
- * withSpecialty: false for lists that have no specialty (users, ամբիոններ).
- * specialtyAllLabel: null when one specialty must always be chosen (Առարկաներ).
+ * The dropdowns of a useStructureFilter().
+ * showSpecialty: false for lists that have no specialty (users, ամբիոններ).
+ * allSpecialtiesLabel: null when one specialty must always be chosen (Առարկաներ).
  */
 export default function StructureFilters({
-  place,
-  withDepartment = true,
-  withSpecialty = true,
-  specialtyAllLabel = "Բոլոր մասնագիտությունները",
+  filter,
+  showDepartment = true,
+  showSpecialty = true,
+  allSpecialtiesLabel = "Բոլոր մասնագիտությունները",
 }) {
   return (
     <>
-      {place.showInstitute && (
+      {filter.showInstitute && (
         <DropdownFilter
           label="Ինստիտուտ"
-          value={place.instituteId}
-          onChange={place.chooseInstitute}
-          allLabel="Բոլոր ինստիտուտները"
-          options={place.institutes.map((i) => ({ value: i.id, label: i.name }))}
+          value={filter.instituteId}
+          onChange={filter.chooseInstitute}
+          allOptionLabel="Բոլոր ինստիտուտները"
+          options={filter.instituteChoices.map((institute) => ({ value: institute.id, label: institute.name }))}
         />
       )}
-      {withDepartment && (
+      {showDepartment && (
         <DropdownFilter
           label="Ամբիոն"
-          value={place.departmentId}
-          onChange={place.chooseDepartment}
-          allLabel="Բոլոր ամբիոնները"
-          options={place.departments.map((d) => ({ value: d.id, label: d.name }))}
+          value={filter.departmentId}
+          onChange={filter.chooseDepartment}
+          allOptionLabel="Բոլոր ամբիոնները"
+          options={filter.departmentChoices.map((department) => ({ value: department.id, label: department.name }))}
         />
       )}
-      {withSpecialty && (
+      {showSpecialty && (
         <DropdownFilter
           label="Մասնագիտություն"
-          value={place.specialtyId}
-          onChange={place.chooseSpecialty}
-          allLabel={specialtyAllLabel}
-          options={place.specialties.map((s) => ({ value: s.id, label: s.name }))}
+          value={filter.specialtyId}
+          onChange={filter.chooseSpecialty}
+          allOptionLabel={allSpecialtiesLabel}
+          options={filter.specialtyChoices.map((specialty) => ({ value: specialty.id, label: specialty.name }))}
         />
       )}
     </>

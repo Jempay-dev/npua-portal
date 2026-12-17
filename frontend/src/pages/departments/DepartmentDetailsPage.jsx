@@ -19,12 +19,11 @@ export default function DepartmentDetailsPage() {
   if (!department) return <Navigate to="/departments" replace />;
 
   const head = findById(data.users, department.headId);
-  // The վարիչ goes first, the rest keep their order.
-  const members = teachersOfDepartment(data, department.id).sort(
-    (a, b) => (b.id === department.headId) - (a.id === department.headId),
-  );
+  // The վարիչ goes first, the others keep their order.
+  const isHead = (teacher) => teacher.id === department.headId;
+  const members = teachersOfDepartment(data, department.id).sort((first, second) => isHead(second) - isHead(first));
   const specialties = specialtiesOfDepartment(data, department.id);
-  const subtitle = `Վարիչ՝ ${head ? fullName(head) : "նշանակված չէ"}`;
+  const headLine = `Վարիչ՝ ${head ? fullName(head) : "նշանակված չէ"}`;
 
   return (
     <>
@@ -35,7 +34,7 @@ export default function DepartmentDetailsPage() {
       <PageTitle
         title={department.name}
         subtitle={
-          isAcademicOffice ? `${findById(data.institutes, department.instituteId)?.name} · ${subtitle}` : subtitle
+          isAcademicOffice ? `${findById(data.institutes, department.instituteId)?.name} · ${headLine}` : headLine
         }
       />
 
@@ -46,15 +45,15 @@ export default function DepartmentDetailsPage() {
             <p className="empty">Դասախոսներ չկան</p>
           ) : (
             <ul className="people">
-              {members.map((t) => (
-                <li key={t.id} className="people__item">
-                  <span className="avatar avatar--sm">{t.firstName[0] + t.lastName[0]}</span>
+              {members.map((teacher) => (
+                <li key={teacher.id} className="people__item">
+                  <span className="avatar avatar--sm">{teacher.firstName[0] + teacher.lastName[0]}</span>
                   <div>
                     <p className="people__name">
-                      {fullName(t)} {t.id === department.headId && <Badge tone="success">Վարիչ</Badge>}
+                      {fullName(teacher)} {isHead(teacher) && <Badge tone="success">Վարիչ</Badge>}
                     </p>
                     <p className="people__meta">
-                      {t.position} · {t.email}
+                      {teacher.position} · {teacher.email}
                     </p>
                   </div>
                 </li>
@@ -69,20 +68,20 @@ export default function DepartmentDetailsPage() {
             <p className="empty">Մասնագիտություններ չկան</p>
           ) : (
             <ul className="people">
-              {specialties.map((s) => {
-                const groups = data.groups.filter((g) => g.specialtyId === s.id);
-                const studentCount = groups.reduce((sum, g) => sum + studentsOfGroup(data, g.id).length, 0);
+              {specialties.map((specialty) => {
+                const groups = data.groups.filter((group) => group.specialtyId === specialty.id);
+                const studentCount = groups.reduce((sum, group) => sum + studentsOfGroup(data, group.id).length, 0);
                 return (
-                  <li key={s.id} className="specialty-item">
-                    <p className="people__name">{s.name}</p>
+                  <li key={specialty.id} className="specialty-item">
+                    <p className="people__name">{specialty.name}</p>
                     <p className="people__meta">
-                      {DEGREE_LEVELS[s.level].label} · {studentCount} ուսանող
+                      {DEGREE_LEVELS[specialty.level].label} · {studentCount} ուսանող
                     </p>
                     <div className="chips">
-                      {groups.map((g) => (
+                      {groups.map((group) => (
                         // A group chip opens that group's students.
-                        <Link key={g.id} to={`/students?group=${g.id}`} className="chip chip--link">
-                          {g.code}
+                        <Link key={group.id} to={`/students?group=${group.id}`} className="chip chip--link">
+                          {group.code}
                         </Link>
                       ))}
                       {groups.length === 0 && <span className="muted">Խմբեր չկան</span>}

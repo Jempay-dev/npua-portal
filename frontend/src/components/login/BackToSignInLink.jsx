@@ -1,3 +1,5 @@
+// The "Վերադառնալ մուտքի էջ" link at the bottom of the login pages.
+
 import { Link } from "react-router-dom";
 import { ArrowLeftIcon } from "./LoginIcons.jsx";
 

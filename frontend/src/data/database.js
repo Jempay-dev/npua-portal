@@ -1,16 +1,16 @@
-// A tiny in-browser "database" for the front-end-only stage.
-// Data is kept in localStorage so changes survive a page refresh.
-// Later every function here will be replaced by calls to the real backend.
+// The site's database. For now it lives in the browser (localStorage), so changes survive a page refresh.
+// Later every function here will be replaced by calls to the real server; the pages won't need to change.
+// Read with useDatabase() / readDatabase(); change with addItem, updateItem, removeItem or updateDatabase.
 
 import { useSyncExternalStore } from "react";
 import { createDemoData } from "./demoData.js";
 
-// Change the version when the data shape changes, so old saved data is replaced.
-const STORAGE_KEY = "npua-data-v12";
-const listeners = new Set();
-let data = load();
+// Change the version when the shape of the data changes, so old saved data is replaced.
+const STORAGE_KEY = "npua-data-v13";
+const listeners = new Set(); // pages to tell when the data changes
+let database = loadSavedData();
 
-function load() {
+function loadSavedData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) return JSON.parse(saved);
@@ -20,59 +20,63 @@ function load() {
   return createDemoData();
 }
 
-function save() {
+function saveData() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(database));
   } catch {
     // ignore: the site still works, it just won't remember changes
   }
 }
 
-function setData(next) {
-  data = next;
-  save();
-  listeners.forEach((listener) => listener());
+function replaceDatabase(newDatabase) {
+  database = newDatabase;
+  saveData();
+  listeners.forEach((tellPage) => tellPage());
 }
 
 /* ---------- Reading ---------- */
 
-export const readDatabase = () => data;
+export const readDatabase = () => database;
 
 function subscribe(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-/** React hook: returns the whole database and re-renders when it changes. */
+/** React hook: the whole database. The page redraws itself when the data changes. */
 export function useDatabase() {
   return useSyncExternalStore(subscribe, readDatabase, readDatabase);
 }
 
 /* ---------- Writing ---------- */
 
+/** A new unique id: the prefix, then the time and a few random letters, e.g. newId("st"). */
 export const newId = (prefix) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-export function addItem(collection, item) {
-  setData({ ...data, [collection]: [...data[collection], item] });
+/** Adds one item to a list, e.g. addItem("rooms", room). */
+export function addItem(listName, item) {
+  replaceDatabase({ ...database, [listName]: [...database[listName], item] });
 }
 
-export function updateItem(collection, id, changes) {
-  setData({
-    ...data,
-    [collection]: data[collection].map((item) => (item.id === id ? { ...item, ...changes } : item)),
+/** Changes some fields of one item, e.g. updateItem("rooms", "r3", { seats: 40 }). */
+export function updateItem(listName, id, changes) {
+  replaceDatabase({
+    ...database,
+    [listName]: database[listName].map((item) => (item.id === id ? { ...item, ...changes } : item)),
   });
 }
 
-export function removeItem(collection, id) {
-  setData({ ...data, [collection]: data[collection].filter((item) => item.id !== id) });
+/** Deletes one item, e.g. removeItem("rooms", "r3"). */
+export function removeItem(listName, id) {
+  replaceDatabase({ ...database, [listName]: database[listName].filter((item) => item.id !== id) });
 }
 
-/** Replace whole collections/values at once, e.g. updateDatabase({ schedule: {...} }). */
+/** Replaces several lists at once, e.g. updateDatabase({ students: [...], users: [...] }). */
 export function updateDatabase(changes) {
-  setData({ ...data, ...changes });
+  replaceDatabase({ ...database, ...changes });
 }
 
-/** Restore the original demo data. */
+/** Puts the original demo data back. */
 export function resetToDemoData() {
-  setData(createDemoData());
+  replaceDatabase(createDemoData());
 }

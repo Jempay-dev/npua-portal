@@ -1,3 +1,6 @@
+// Մուտք: signing in with email and password.
+// "Հիշել ինձ" keeps the user signed in after the browser is closed (see CurrentUser.jsx).
+
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import TextField from "../../components/login/TextField.jsx";
@@ -8,26 +11,30 @@ import { useCurrentUser } from "../../CurrentUser.jsx";
 export default function SignInPage() {
   const navigate = useNavigate();
   const { user, login } = useCurrentUser();
-  const [form, setForm] = useState({ email: "", password: "", remember: false });
+  const [form, setForm] = useState({ email: "", password: "", rememberMe: false });
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   if (user) return <Navigate to="/" replace />;
 
-  const update = (key) => (e) =>
-    setForm((f) => ({ ...f, [key]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+  // One change handler for every field of the form; a checkbox gives true / false.
+  const updateField = (name) => (event) =>
+    setForm((current) => ({
+      ...current,
+      [name]: event.target.type === "checkbox" ? event.target.checked : event.target.value,
+    }));
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const sendForm = async (event) => {
+    event.preventDefault();
     setError("");
-    setLoading(true);
+    setIsLoading(true);
     try {
       const signedInUser = await signIn(form);
-      login(signedInUser, form.remember);
+      login(signedInUser, form.rememberMe);
       navigate("/", { replace: true });
-    } catch (err) {
-      setError(err.message);
-      setLoading(false);
+    } catch (failure) {
+      setError(failure.message);
+      setIsLoading(false);
     }
   };
 
@@ -38,7 +45,7 @@ export default function SignInPage() {
         <p className="auth__subtitle">Մուտք գործեք ձեր համալսարանական հաշիվ</p>
       </header>
 
-      <form className="auth__form" onSubmit={handleSubmit} noValidate>
+      <form className="auth__form" onSubmit={sendForm} noValidate>
         <TextField
           label="Էլ. հասցե"
           icon={MailIcon}
@@ -46,7 +53,7 @@ export default function SignInPage() {
           placeholder="name@polytech.am"
           autoComplete="email"
           value={form.email}
-          onChange={update("email")}
+          onChange={updateField("email")}
         />
         <TextField
           label="Գաղտնաբառ"
@@ -55,12 +62,12 @@ export default function SignInPage() {
           placeholder="••••••••••••"
           autoComplete="current-password"
           value={form.password}
-          onChange={update("password")}
+          onChange={updateField("password")}
         />
 
         <div className="auth__row">
           <label className="checkbox">
-            <input type="checkbox" checked={form.remember} onChange={update("remember")} />
+            <input type="checkbox" checked={form.rememberMe} onChange={updateField("rememberMe")} />
             <span className="checkbox__box" aria-hidden="true" />
             Հիշել ինձ
           </label>
@@ -75,8 +82,8 @@ export default function SignInPage() {
           </p>
         )}
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Մուտք…" : "Մուտք"}
+        <button type="submit" className="btn-primary" disabled={isLoading}>
+          {isLoading ? "Մուտք…" : "Մուտք"}
         </button>
       </form>
 

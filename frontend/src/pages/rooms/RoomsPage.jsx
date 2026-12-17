@@ -1,3 +1,9 @@
+// Դասասենյակներ.
+//   Ուսումնական մաս: adds / edits / deletes rooms and says which ինստիտուտ each belongs to (or the whole university).
+//   Դեկանատ: sees its ինստիտուտ's rooms and the university-wide ones; it may only give its own
+//            rooms to one of its ամբիոններ (or leave them shared in the ինստիտուտ).
+// The Քննատախտակ uses a room only if it has enough seats and the exam may use it (see rules/examSchedule.js).
+
 import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
@@ -8,40 +14,36 @@ import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, newId, removeItem, updateItem } from "../../data/database.js";
 
-// Դասասենյակներ.
-//   Ուսումնական մաս: adds / edits / deletes rooms and says which ինստիտուտ each belongs to (or the whole university).
-//   Դեկանատ:  sees its ինստիտուտ's rooms and the university-wide ones; it may only give its own
-//             rooms to one of its ամբիոններ (or leave them shared in the ինստիտուտ).
-// The Քննատախտակ uses a room only if it has enough seats and the exam may use it (see scheduler.js).
-
 // Special values of the Ամբիոն / Ինստիտուտ filters.
-const SHARED = "shared"; // ինստիտուտ room without an ամբիոն
-const UNIVERSITY = "university"; // room without an ինստիտուտ
+const SHARED = "shared"; // an ինստիտուտ's room without an ամբիոն
+const UNIVERSITY = "university"; // a room without an ինստիտուտ
 
 export default function RoomsPage() {
   const data = useVisibleData();
-  const { can, isAcademicOffice, instituteId: myInstitute } = useCurrentUser();
-  const canLink = !isAcademicOffice && can("editData"); // դեկանատ: link own rooms to an ամբիոն
+  const { hasPermission, isAcademicOffice, userInstituteId } = useCurrentUser();
+  const canChooseDepartment = !isAcademicOffice && hasPermission("editStudyData"); // դեկանատ: give a room to an ամբիոն
 
   const [search, setSearch] = useState("");
   const [instituteId, setInstituteId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [minSeats, setMinSeats] = useState("");
   const [maxSeats, setMaxSeats] = useState("");
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); // null = form closed, {} = a new room, a room = edit it
 
   // The Ամբիոն filter only offers ամբիոններ of the chosen ինստիտուտ.
-  const departmentChoices = data.departments.filter((d) => !instituteId || d.instituteId === instituteId);
+  const departmentChoices = data.departments.filter(
+    (department) => !instituteId || department.instituteId === instituteId,
+  );
 
-  const ownerMatches = (r) => {
-    if (instituteId === UNIVERSITY && r.instituteId) return false;
-    if (instituteId && instituteId !== UNIVERSITY && r.instituteId !== instituteId) return false;
-    if (departmentId === SHARED) return r.instituteId && !r.departmentId;
-    if (departmentId === UNIVERSITY) return !r.instituteId;
-    return !departmentId || r.departmentId === departmentId;
+  const ownerMatches = (room) => {
+    if (instituteId === UNIVERSITY && room.instituteId) return false;
+    if (instituteId && instituteId !== UNIVERSITY && room.instituteId !== instituteId) return false;
+    if (departmentId === SHARED) return room.instituteId && !room.departmentId;
+    if (departmentId === UNIVERSITY) return !room.instituteId;
+    return !departmentId || room.departmentId === departmentId;
   };
 
-  const rooms = data.rooms.filter((r) => ownerMatches(r) && roomMatchesFilters(r, search, minSeats, maxSeats));
+  const rooms = data.rooms.filter((room) => ownerMatches(room) && roomMatchesFilters(room, search, minSeats, maxSeats));
 
   const chooseInstitute = (id) => {
     setInstituteId(id);
@@ -60,24 +62,24 @@ export default function RoomsPage() {
   const fields = isAcademicOffice
     ? [
         { name: "name", label: "Լսարան", required: true },
-        { name: "capacity", label: "Տեղերի քանակ", type: "number", required: true },
+        { name: "seats", label: "Տեղերի քանակ", type: "number", required: true },
         {
           name: "instituteId",
           label: `Ինստիտուտ (դատարկ՝ ${UNIVERSITY_ROOM.toLowerCase()})`,
           type: "select",
-          full: true,
-          options: data.institutes.map((i) => ({ value: i.id, label: i.name })),
+          fullWidth: true,
+          options: data.institutes.map((institute) => ({ value: institute.id, label: institute.name })),
         },
-        { name: "projector", label: "Պրոյեկտոր", type: "yesno" },
-        { name: "computer", label: "Համակարգիչ", type: "yesno" },
+        { name: "hasProjector", label: "Պրոյեկտոր", type: "yesno" },
+        { name: "hasComputer", label: "Համակարգիչ", type: "yesno" },
       ]
     : [
         {
           name: "departmentId",
           label: `Ամբիոն (դատարկ՝ ${SHARED_ROOM.toLowerCase()})`,
           type: "select",
-          full: true,
-          options: data.departments.map((d) => ({ value: d.id, label: d.name })),
+          fullWidth: true,
+          options: data.departments.map((department) => ({ value: department.id, label: department.name })),
         },
       ];
 
@@ -98,24 +100,24 @@ export default function RoomsPage() {
     if (confirm(`Ջնջե՞լ ${room.name} լսարանը։`)) removeItem("rooms", room.id);
   };
 
-  const actions = (r) => {
+  const rowButtons = (room) => {
     if (isAcademicOffice) {
       return (
         <div className="row-actions">
-          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(r)}>
+          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(room)}>
             <EditIcon />
           </button>
-          <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(r)}>
+          <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(room)}>
             <TrashIcon />
           </button>
         </div>
       );
     }
     // University-wide rooms belong to no ինստիտուտ, so a դեկանատ can't give them to an ամբիոն.
-    if (!canLink || r.instituteId !== myInstitute) return null;
+    if (!canChooseDepartment || room.instituteId !== userInstituteId) return null;
     return (
       <div className="row-actions">
-        <button type="button" className="icon-btn" title="Կապել ամբիոնի հետ" onClick={() => setEditing(r)}>
+        <button type="button" className="icon-btn" title="Կապել ամբիոնի հետ" onClick={() => setEditing(room)}>
           <EditIcon />
         </button>
       </div>
@@ -124,7 +126,7 @@ export default function RoomsPage() {
 
   const columns = [
     ...roomTableColumns(data, { showInstitute: isAcademicOffice }),
-    { key: "actions", label: "", className: "table__actions", render: actions },
+    { key: "actions", label: "", className: "table__actions", render: rowButtons },
   ];
 
   return (
@@ -136,7 +138,7 @@ export default function RoomsPage() {
             ? "Լսարանը պատկանում է ինստիտուտի (նրա ամբիոնը նշում է դեկանատը) կամ ամբողջ համալսարանին"
             : "Ձեր ինստիտուտի և համալսարանային լսարանները։ Ինստիտուտի լսարանը կարող եք կապել ամբիոնի հետ"
         }
-        actions={
+        buttons={
           isAcademicOffice && (
             <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
               <PlusIcon /> Ավելացնել լսարան
@@ -153,10 +155,10 @@ export default function RoomsPage() {
               label="Ինստիտուտ"
               value={instituteId}
               onChange={chooseInstitute}
-              allLabel="Բոլորը"
+              allOptionLabel="Բոլորը"
               options={[
                 { value: UNIVERSITY, label: UNIVERSITY_ROOM },
-                ...data.institutes.map((i) => ({ value: i.id, label: i.name })),
+                ...data.institutes.map((institute) => ({ value: institute.id, label: institute.name })),
               ]}
             />
           )}
@@ -165,11 +167,11 @@ export default function RoomsPage() {
               label="Ամբիոն"
               value={departmentId}
               onChange={setDepartmentId}
-              allLabel="Բոլորը"
+              allOptionLabel="Բոլորը"
               options={[
                 { value: SHARED, label: SHARED_ROOM },
                 ...(isAcademicOffice ? [] : [{ value: UNIVERSITY, label: UNIVERSITY_ROOM }]),
-                ...departmentChoices.map((d) => ({ value: d.id, label: d.name })),
+                ...departmentChoices.map((department) => ({ value: department.id, label: department.name })),
               ]}
             />
           )}
@@ -184,7 +186,7 @@ export default function RoomsPage() {
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={rooms} empty="Լսարաններ չեն գտնվել" />
+        <DataTable columns={columns} rows={rooms} emptyText="Լսարաններ չեն գտնվել" />
       </section>
 
       {editing && (

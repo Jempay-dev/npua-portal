@@ -1,10 +1,13 @@
+// Every page address of the site and who may open it.
+// Login pages use the login layout; all other pages use the portal layout (top bar + sidebar).
+// Someone who opens an address they may not use is sent to their home page.
+
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useCurrentUser } from "./CurrentUser.jsx";
 
 import LoginLayout from "./components/login/LoginLayout.jsx";
-import PortalLayout, { Guard } from "./components/layout/PortalLayout.jsx";
+import PortalLayout from "./components/layout/PortalLayout.jsx";
 
-// Login screens
 import SignInPage from "./pages/login/SignInPage.jsx";
 import ActivateAccountPage from "./pages/login/ActivateAccountPage.jsx";
 import CreatePasswordPage from "./pages/login/CreatePasswordPage.jsx";
@@ -12,52 +15,40 @@ import ForgotPasswordPage from "./pages/login/ForgotPasswordPage.jsx";
 import ResetLinkSentPage from "./pages/login/ResetLinkSentPage.jsx";
 import ResetPasswordPage from "./pages/login/ResetPasswordPage.jsx";
 
-// Ուսումնական մաս
 import AcademicOfficeHomePage from "./pages/home/AcademicOfficeHomePage.jsx";
+import DeansOfficeHomePage from "./pages/home/DeansOfficeHomePage.jsx";
+import TeacherHomePage from "./pages/home/TeacherHomePage.jsx";
+import StudentHomePage from "./pages/home/StudentHomePage.jsx";
+
 import InstitutesPage from "./pages/institutes/InstitutesPage.jsx";
 import InstituteDetailsPage from "./pages/institutes/InstituteDetailsPage.jsx";
-
-// Դեկանատ (most of these pages are also the Ուսումնական մաս's view-only pages)
-import DeansOfficeHomePage from "./pages/home/DeansOfficeHomePage.jsx";
+import DepartmentsPage from "./pages/departments/DepartmentsPage.jsx";
+import DepartmentDetailsPage from "./pages/departments/DepartmentDetailsPage.jsx";
+import HeadOfDepartmentPage from "./pages/departments/HeadOfDepartmentPage.jsx";
+import SpecialtiesPage from "./pages/specialties/SpecialtiesPage.jsx";
 import StudentsPage from "./pages/students/StudentsPage.jsx";
 import GroupsPage from "./pages/groups/GroupsPage.jsx";
 import SubjectsPage from "./pages/subjects/SubjectsPage.jsx";
-import DepartmentDetailsPage from "./pages/departments/DepartmentDetailsPage.jsx";
-import DepartmentsPage from "./pages/departments/DepartmentsPage.jsx";
-import SpecialtiesPage from "./pages/specialties/SpecialtiesPage.jsx";
 import RoomsPage from "./pages/rooms/RoomsPage.jsx";
+import DepartmentRoomsPage from "./pages/rooms/DepartmentRoomsPage.jsx";
+import UsersPage from "./pages/users/UsersPage.jsx";
 import WorkloadPage from "./pages/workload/WorkloadPage.jsx";
 import GradeSheetsPage from "./pages/grade-sheets/GradeSheetsPage.jsx";
+import GradeSheetPage from "./pages/grade-sheets/GradeSheetPage.jsx";
 import ProgressPage from "./pages/progress/ProgressPage.jsx";
 import TranscriptPage from "./pages/progress/TranscriptPage.jsx";
 import ExamScheduleEditorPage from "./pages/exam-schedule/ExamScheduleEditorPage.jsx";
-import UsersPage from "./pages/users/UsersPage.jsx";
-
-// Ամբիոն
-import TeacherHomePage from "./pages/home/TeacherHomePage.jsx";
-import HeadOfDepartmentPage from "./pages/departments/HeadOfDepartmentPage.jsx";
-import DepartmentRoomsPage from "./pages/rooms/DepartmentRoomsPage.jsx";
-
-// Ուսանող
-import StudentHomePage from "./pages/home/StudentHomePage.jsx";
-
-// Shared
-import GradeSheetPage from "./pages/grade-sheets/GradeSheetPage.jsx";
 import ExamScheduleViewPage from "./pages/exam-schedule/ExamScheduleViewPage.jsx";
 
 export default function App() {
-  const { isAcademicOffice, isDeansOffice, isStudent, student, ledDepartment, can } = useCurrentUser();
+  const { isAcademicOffice, isDeansOffice, isStudent, student, ledDepartment, hasPermission } = useCurrentUser();
 
-  // Wrap a page so only these users can open it.
-  // dean: only the դեկանատ (optionally with a permission). office: the դեկանատ or the Ուսումնական մաս
-  // (the Ուսումնական մաս has no edit permissions there, so the page is view only). rector: only the Ուսումնական մաս.
-  const dean = (page, permission) => <Guard allowed={isDeansOffice && (!permission || can(permission))}>{page}</Guard>;
-  const office = (page, permission) => (
-    <Guard allowed={isAcademicOffice || (isDeansOffice && (!permission || can(permission)))}>{page}</Guard>
-  );
-  const rector = (page) => <Guard allowed={isAcademicOffice}>{page}</Guard>;
+  // The Ուսումնական մաս opens the դեկանատ's pages too, but only to look (it has no edit permissions there).
+  const isOffice = isAcademicOffice || isDeansOffice;
+  const isHeadOfDepartment = Boolean(ledDepartment);
+  const onlyIf = (allowed, page) => (allowed ? page : <Navigate to="/" replace />);
 
-  const home = isAcademicOffice ? (
+  const homePage = isAcademicOffice ? (
     <AcademicOfficeHomePage />
   ) : isDeansOffice ? (
     <DeansOfficeHomePage />
@@ -79,66 +70,40 @@ export default function App() {
       </Route>
 
       <Route element={<PortalLayout />}>
-        <Route path="/" element={home} />
+        <Route path="/" element={homePage} />
+
+        {/* Ուսումնական մաս only */}
+        <Route path="/institutes" element={onlyIf(isAcademicOffice, <InstitutesPage />)} />
+        <Route path="/institutes/:id" element={onlyIf(isAcademicOffice, <InstituteDetailsPage />)} />
+        <Route path="/schedule" element={onlyIf(isAcademicOffice, <ExamScheduleEditorPage />)} />
+
+        {/* Դեկանատ, and the Ուսումնական մաս to look */}
+        <Route path="/departments" element={onlyIf(isOffice, <DepartmentsPage />)} />
+        <Route path="/departments/:id" element={onlyIf(isOffice, <DepartmentDetailsPage />)} />
+        <Route path="/specialties" element={onlyIf(isOffice, <SpecialtiesPage />)} />
+        <Route path="/students" element={onlyIf(isOffice, <StudentsPage />)} />
+        <Route path="/students/:id/transcript" element={onlyIf(isOffice, <TranscriptPage />)} />
+        <Route path="/groups" element={onlyIf(isOffice, <GroupsPage />)} />
+        <Route path="/subjects" element={onlyIf(isOffice, <SubjectsPage />)} />
+        <Route path="/rooms" element={onlyIf(isOffice, <RoomsPage />)} />
         <Route
-          path="/sheets/:id"
-          element={
-            <Guard allowed={!isStudent && !isAcademicOffice}>
-              <GradeSheetPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="/exams"
-          element={
-            <Guard allowed={!isAcademicOffice}>
-              <ExamScheduleViewPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="/my-progress"
-          element={
-            <Guard allowed={isStudent}>
-              <TranscriptPage studentId={student?.id} />
-            </Guard>
-          }
+          path="/users"
+          element={onlyIf(isAcademicOffice || (isDeansOffice && hasPermission("manageAccounts")), <UsersPage />)}
         />
 
-        <Route path="/institutes" element={rector(<InstitutesPage />)} />
-        <Route path="/institutes/:id" element={rector(<InstituteDetailsPage />)} />
-        <Route path="/schedule" element={rector(<ExamScheduleEditorPage />)} />
+        {/* Դեկանատ only */}
+        <Route path="/workload" element={onlyIf(isDeansOffice, <WorkloadPage />)} />
+        <Route path="/sheets" element={onlyIf(isDeansOffice, <GradeSheetsPage />)} />
+        <Route path="/progress" element={onlyIf(isDeansOffice, <ProgressPage />)} />
 
-        <Route path="/students" element={office(<StudentsPage />)} />
-        <Route path="/students/:id/transcript" element={office(<TranscriptPage />)} />
-        <Route path="/groups" element={office(<GroupsPage />)} />
-        <Route path="/subjects" element={office(<SubjectsPage />)} />
-        <Route path="/departments" element={office(<DepartmentsPage />)} />
-        <Route path="/departments/:id" element={office(<DepartmentDetailsPage />)} />
-        <Route path="/specialties" element={office(<SpecialtiesPage />)} />
-        <Route path="/rooms" element={office(<RoomsPage />)} />
-        <Route path="/users" element={office(<UsersPage />, "manageAccounts")} />
+        {/* Ամբիոնի վարիչ only */}
+        <Route path="/department" element={onlyIf(isHeadOfDepartment, <HeadOfDepartmentPage />)} />
+        <Route path="/department-rooms" element={onlyIf(isHeadOfDepartment, <DepartmentRoomsPage />)} />
 
-        <Route path="/workload" element={dean(<WorkloadPage />)} />
-        <Route path="/sheets" element={dean(<GradeSheetsPage />)} />
-        <Route path="/progress" element={dean(<ProgressPage />)} />
-
-        <Route
-          path="/department"
-          element={
-            <Guard allowed={Boolean(ledDepartment)}>
-              <HeadOfDepartmentPage />
-            </Guard>
-          }
-        />
-        <Route
-          path="/department-rooms"
-          element={
-            <Guard allowed={Boolean(ledDepartment)}>
-              <DepartmentRoomsPage />
-            </Guard>
-          }
-        />
+        {/* Pages for several kinds of users */}
+        <Route path="/sheets/:id" element={onlyIf(!isStudent && !isAcademicOffice, <GradeSheetPage />)} />
+        <Route path="/exams" element={onlyIf(!isAcademicOffice, <ExamScheduleViewPage />)} />
+        <Route path="/my-progress" element={onlyIf(isStudent, <TranscriptPage studentId={student?.id} />)} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

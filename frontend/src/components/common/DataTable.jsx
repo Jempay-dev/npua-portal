@@ -1,18 +1,23 @@
+// A simple table, built from a list of columns.
+//
+//   columns: [{ key, label, render(row), className }]
+//     key: a unique name; without `render` the cell shows row[key]
+//     render(row): what the cell shows (text or JSX)
+//   rows: the items, each with an `id`
+//   emptyText: shown when there are no rows
+//   onRowClick(row): makes every row clickable
+
 import ScrollableTable from "./ScrollableTable.jsx";
 
-/**
- * Simple table.
- * columns: [{ key, label, render?(row), className? }]
- */
-export default function DataTable({ columns, rows, empty = "Տվյալներ չկան", onRowClick }) {
+export default function DataTable({ columns, rows, emptyText = "Տվյալներ չկան", onRowClick }) {
   return (
     <ScrollableTable>
       <table className="table">
         <thead>
           <tr>
-            {columns.map((c) => (
-              <th key={c.key} className={c.className}>
-                {c.label}
+            {columns.map((column) => (
+              <th key={column.key} className={column.className}>
+                {column.label}
               </th>
             ))}
           </tr>
@@ -21,7 +26,7 @@ export default function DataTable({ columns, rows, empty = "Տվյալներ չ�
           {rows.length === 0 && (
             <tr>
               <td colSpan={columns.length} className="table__empty">
-                {empty}
+                {emptyText}
               </td>
             </tr>
           )}
@@ -31,9 +36,9 @@ export default function DataTable({ columns, rows, empty = "Տվյալներ չ�
               className={onRowClick ? "table__row--clickable" : undefined}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
             >
-              {columns.map((c) => (
-                <td key={c.key} className={c.className}>
-                  {c.render ? c.render(row) : row[c.key]}
+              {columns.map((column) => (
+                <td key={column.key} className={column.className}>
+                  {column.render ? column.render(row) : row[column.key]}
                 </td>
               ))}
             </tr>

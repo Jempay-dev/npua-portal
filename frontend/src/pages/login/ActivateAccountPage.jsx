@@ -1,3 +1,6 @@
+// Ակտիվացրեք ձեր հաշիվը, step 1: the email and the 6-digit code the person got from the office.
+// Step 2, choosing a password, is CreatePasswordPage.
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TextField from "../../components/login/TextField.jsx";
@@ -11,19 +14,19 @@ export default function ActivateAccountPage() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState(Array(6).fill(""));
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const sendForm = async (event) => {
+    event.preventDefault();
     setError("");
     if (!email.trim()) return setError("Մուտքագրեք ձեր համալսարանական էլ. հասցեն։");
-    setLoading(true);
+    setIsLoading(true);
     try {
       const result = await checkActivationCode({ email, code: code.join("") });
       navigate("/activate/password", { state: { email: result.email } });
-    } catch (err) {
-      setError(err.message);
-      setLoading(false);
+    } catch (failure) {
+      setError(failure.message);
+      setIsLoading(false);
     }
   };
 
@@ -36,7 +39,7 @@ export default function ActivateAccountPage() {
         </p>
       </header>
 
-      <form className="auth__form" onSubmit={handleSubmit} noValidate>
+      <form className="auth__form" onSubmit={sendForm} noValidate>
         <TextField
           label="Համալսարանական էլ. հասցե"
           icon={MailIcon}
@@ -44,7 +47,7 @@ export default function ActivateAccountPage() {
           placeholder="name@polytech.am"
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
         />
         <CodeInput label="Մեկանգամյա ակտիվացման կոդ" value={code} onChange={setCode} />
 
@@ -54,8 +57,8 @@ export default function ActivateAccountPage() {
           </p>
         )}
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Ստուգվում է…" : "Ստուգել կոդը"}
+        <button type="submit" className="btn-primary" disabled={isLoading}>
+          {isLoading ? "Ստուգվում է…" : "Ստուգել կոդը"}
         </button>
       </form>
 

@@ -1,57 +1,69 @@
+// Իմ գնահատականները: a student's grades for one semester (the home page of a student).
+// Midterms show as soon as the teacher enters them; the final exam, the total and the grade
+// appear only after the դեկանատ approves the grade sheet.
+
 import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import Badge from "../../components/common/Badge.jsx";
 import { FilterBar, SemesterFilter } from "../../components/common/Filters.jsx";
-import { useCurrentUser } from "../../CurrentUser.jsx";
-import { useDatabase } from "../../data/database.js";
+import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { studentSemesterGrades } from "../../data/lookups.js";
 import { CURRENT_TERM, CURRENT_YEAR, ASSESSMENT_TYPES } from "../../data/constants.js";
-import { formatNumber } from "../../rules/grading.js";
+import { formatNumber } from "../../helpers/format.js";
 import { semesterKey } from "../../helpers/semesters.js";
 
-// "Իմ գնահատականները" — a student's grades for one semester.
-// Midterms show as soon as the teacher enters them;
-// the final, total and grade appear only after the դեկանատ approves the sheet.
-
-const dash = (v) => v ?? "—";
+const dashIfEmpty = (value) => value ?? "—";
 
 export default function StudentHomePage() {
-  const data = useDatabase();
+  const data = useVisibleData();
   const { student } = useCurrentUser();
   const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
 
   const rows = studentSemesterGrades(data, student.id, semester);
+  const isExam = (row) => row.subject.assessment === "exam";
 
   const columns = [
-    { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
-    { key: "credits", label: "Կրեդիտ", className: "num", render: (r) => r.subject.credits },
-    { key: "type", label: "Տեսակ", render: (r) => ASSESSMENT_TYPES[r.subject.type] },
-    { key: "m1", label: "Մ1 (20)", className: "num", render: (r) => (r.subject.type === "exam" ? dash(r.m1) : "") },
-    { key: "m2", label: "Մ2 (20)", className: "num", render: (r) => (r.subject.type === "exam" ? dash(r.m2) : "") },
+    { key: "subject", label: "Առարկա", render: (row) => row.subject.name },
+    { key: "credits", label: "Կրեդիտ", className: "num", render: (row) => row.subject.credits },
+    { key: "assessment", label: "Տեսակ", render: (row) => ASSESSMENT_TYPES[row.subject.assessment] },
     {
-      key: "final",
+      key: "midterm1",
+      label: "Մ1 (20)",
+      className: "num",
+      render: (row) => (isExam(row) ? dashIfEmpty(row.midterm1) : ""),
+    },
+    {
+      key: "midterm2",
+      label: "Մ2 (20)",
+      className: "num",
+      render: (row) => (isExam(row) ? dashIfEmpty(row.midterm2) : ""),
+    },
+    {
+      key: "finalExam",
       label: "Եզրափ. (60)",
       className: "num",
-      render: (r) => (r.subject.type === "exam" ? dash(r.final) : ""),
+      render: (row) => (isExam(row) ? dashIfEmpty(row.finalExam) : ""),
     },
     {
       key: "total",
       label: "Ընդհանուր",
       className: "num strong",
-      render: (r) => (r.result?.type === "exam" ? r.result.total : ""),
+      render: (row) => (row.result?.assessment === "exam" ? row.result.total : ""),
     },
     {
       key: "grade",
       label: "Գնահատական",
-      render: (r) =>
-        !r.approved ? (
+      render: (row) =>
+        !row.isApproved ? (
           <Badge>Սպասվում է</Badge>
-        ) : r.result.type === "credit" ? (
-          <Badge tone={r.result.passed ? "success" : "danger"}>{r.result.passed ? "Ստուգված" : "Չստուգված"}</Badge>
+        ) : row.result.assessment === "passFail" ? (
+          <Badge tone={row.result.hasPassed ? "success" : "danger"}>
+            {row.result.hasPassed ? "Ստուգված" : "Չստուգված"}
+          </Badge>
         ) : (
-          <Badge tone={r.result.passed ? "success" : "danger"}>
-            {r.result.letter} · {formatNumber(r.result.points)}
+          <Badge tone={row.result.hasPassed ? "success" : "danger"}>
+            {row.result.letter} · {formatNumber(row.result.points)}
           </Badge>
         ),
     },
@@ -71,7 +83,7 @@ export default function StudentHomePage() {
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={rows} empty="Այս կիսամյակում առարկաներ չկան" />
+        <DataTable columns={columns} rows={rows} emptyText="Այս կիսամյակում առարկաներ չկան" />
       </section>
     </>
   );

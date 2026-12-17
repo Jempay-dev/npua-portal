@@ -1,17 +1,20 @@
+// Who is signed in, what kind of user they are, and which data they may see.
+// "Հիշել ինձ" keeps the session after the browser is closed (localStorage); otherwise it ends with the tab.
+//
+// Kinds of users (user.type):
+//   "academicOffice" — the Ուսումնական մաս, above every ինստիտուտ
+//   "deansOffice"    — a Դեկանատ account of one ինստիտուտ
+//   "teacher"        — a teacher of an ամբիոն (the վարիչ is a teacher who leads it)
+//   "student"        — a student
+
 import { createContext, useContext, useMemo, useState } from "react";
 import { useDatabase } from "./data/database.js";
 import { findById, instituteIdOfUser, departmentLedBy, dataOfInstitute } from "./data/lookups.js";
 
-// Remembers who is signed in.
-// "Remember me" → localStorage (survives closing the browser), otherwise sessionStorage.
-//
-// User types: "rector" (Ուսումնական մաս, the whole university), "dean" (Դեկանատ of one ինստիտուտ),
-// "department" (ամբիոն teacher / վարիչ), "student".
-
 const SESSION_KEY = "npua-session";
 const CurrentUserContext = createContext(null);
 
-function readSession() {
+function readSavedSession() {
   try {
     return localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY);
   } catch {
@@ -21,12 +24,12 @@ function readSession() {
 
 export function CurrentUserProvider({ children }) {
   const data = useDatabase();
-  const [userId, setUserId] = useState(readSession);
-  const user = data.users.find((u) => u.id === userId && u.active) ?? null;
+  const [userId, setUserId] = useState(readSavedSession);
+  const user = data.users.find((candidate) => candidate.id === userId && candidate.isActive) ?? null;
 
-  const login = (signedInUser, remember) => {
+  const login = (signedInUser, rememberMe) => {
     try {
-      (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, signedInUser.id);
+      (rememberMe ? localStorage : sessionStorage).setItem(SESSION_KEY, signedInUser.id);
     } catch {
       // storage blocked: the session just won't survive a refresh
     }
@@ -43,30 +46,31 @@ export function CurrentUserProvider({ children }) {
     setUserId(null);
   };
 
-  const value = {
+  const currentUser = {
     user,
-    isAcademicOffice: user?.type === "rector",
-    isDeansOffice: user?.type === "dean",
-    instituteId: instituteIdOfUser(data, user), // null for the Ուսումնական մաս
+    isAcademicOffice: user?.type === "academicOffice",
+    isDeansOffice: user?.type === "deansOffice",
     isStudent: user?.type === "student",
-    student: user?.type === "student" ? findById(data.students, user.studentId) : null, // the student record
-    ledDepartment: departmentLedBy(data, user), // the ամբիոն this user leads, or null
-    can: (permission) => Boolean(user?.permissions.includes(permission)),
+    student: user?.type === "student" ? findById(data.students, user.studentId) : null, // the student's own record
+    userInstituteId: instituteIdOfUser(data, user), // null for the Ուսումնական մաս
+    ledDepartment: departmentLedBy(data, user), // the ամբիոն this user leads as վարիչ, or null
+    hasPermission: (permission) => Boolean(user?.permissions.includes(permission)),
     login,
     logout,
   };
 
-  return <CurrentUserContext.Provider value={value}>{children}</CurrentUserContext.Provider>;
+  return <CurrentUserContext.Provider value={currentUser}>{children}</CurrentUserContext.Provider>;
 }
 
+/** The signed-in user and what they may do (see the list in CurrentUserProvider). */
 export const useCurrentUser = () => useContext(CurrentUserContext);
 
 /**
- * The data this user may see: their own ինստիտուտ only, or everything for the Ուսումնական մաս.
- * Pages read with this instead of useDatabase(); writing still goes through data/store.js.
+ * The data this user may see: only their own ինստիտուտ, or everything for the Ուսումնական մաս.
+ * Pages read with this instead of useDatabase(); changes still go through data/database.js.
  */
 export function useVisibleData() {
   const data = useDatabase();
-  const { instituteId } = useCurrentUser();
-  return useMemo(() => (instituteId ? dataOfInstitute(data, instituteId) : data), [data, instituteId]);
+  const { userInstituteId } = useCurrentUser();
+  return useMemo(() => (userInstituteId ? dataOfInstitute(data, userInstituteId) : data), [data, userInstituteId]);
 }

@@ -1,3 +1,8 @@
+// Բեռնվածություն: which teacher teaches which subject to which group, in one semester.
+// Each line is a "teaching assignment"; adding one also creates its empty grade sheet.
+// The ամբիոնի վարիչ then picks the responsible teachers (see HeadOfDepartmentPage).
+// Only the դեկանատ's own ինստիտուտ. Filters: Ամբիոն → Մասնագիտություն → Խումբ, then the semester.
+
 import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
@@ -13,112 +18,128 @@ import { CURRENT_TERM, CURRENT_YEAR, ASSESSMENT_TYPES } from "../../data/constan
 import { groupSemesterNumber, semesterKey } from "../../helpers/semesters.js";
 import { fullName } from "../../helpers/format.js";
 
-// Բեռնվածություն: which teacher teaches which subject to which group.
-// The ամբիոնի վարիչ later picks the responsible teacher (see HeadOfDepartmentPage).
-// Only the դեկանատ's own ինստիտուտ. Filters: Ամբիոն → Մասնագիտություն → Խումբ, then the semester.
-
 export default function WorkloadPage() {
   const data = useVisibleData();
-  const place = useStructureFilter(data);
-  const { can } = useCurrentUser();
-  const canEdit = can("manageAccounts");
+  const structureFilter = useStructureFilter(data);
+  const { hasPermission } = useCurrentUser();
+  const canEdit = hasPermission("manageAccounts");
 
   const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
   const [groupId, setGroupId] = useState("");
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); // null = form closed, {} = a new one, a teaching assignment = edit it
 
-  const groupChoices = data.groups.filter((g) => place.specialtyMatches(g.specialtyId));
-  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
+  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
+  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
 
-  const rows = data.assignments
+  const rows = data.teachingAssignments
     .filter(
-      (a) =>
-        a.semester === semester &&
-        groupChoices.some((g) => g.id === a.groupId) &&
-        (!shownGroupId || a.groupId === shownGroupId),
+      (assignment) =>
+        assignment.semester === semester &&
+        groupChoices.some((group) => group.id === assignment.groupId) &&
+        (!selectedGroupId || assignment.groupId === selectedGroupId),
     )
-    .map((a) => ({
-      ...a,
-      group: findById(data.groups, a.groupId),
-      subject: subjectWithPlan(data, a),
-      sheet: gradeSheetOf(data, a.id),
+    .map((assignment) => ({
+      ...assignment,
+      group: findById(data.groups, assignment.groupId),
+      subject: subjectWithPlan(data, assignment),
+      gradeSheet: gradeSheetOf(data, assignment.id),
     }))
-    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.name.localeCompare(b.subject.name, "hy"));
+    .sort(
+      (first, second) =>
+        first.group.code.localeCompare(second.group.code) ||
+        first.subject.name.localeCompare(second.subject.name, "hy"),
+    );
 
-  const groupOptions = data.groups.map((g) => ({ value: g.id, label: g.code }));
+  const groupOptions = data.groups.map((group) => ({ value: group.id, label: group.code }));
   const teacherOptions = data.users
-    .filter((u) => u.type === "department")
-    .map((t) => ({ value: t.id, label: `${fullName(t)} (${findById(data.departments, t.departmentId)?.name})` }));
+    .filter((account) => account.type === "teacher")
+    .map((teacher) => ({
+      value: teacher.id,
+      label: `${fullName(teacher)} (${findById(data.departments, teacher.departmentId)?.name})`,
+    }));
 
-  // Only subjects of the group's specialty plan for its current semester of study.
-  const subjectOptionsFor = (id) => {
-    const group = findById(data.groups, id);
-    return data.curriculum
-      .filter((c) => c.specialtyId === group.specialtyId && c.semesterNo === groupSemesterNumber(group, semester))
-      .map((c) => ({ value: c.subjectId, label: findById(data.subjects, c.subjectId).name }));
+  // Only subjects of the group's study plan for its semester of study in the chosen semester.
+  const subjectOptionsFor = (chosenGroupId) => {
+    const group = findById(data.groups, chosenGroupId);
+    return data.studyPlan
+      .filter(
+        (planRow) =>
+          planRow.specialtyId === group.specialtyId && planRow.semesterNumber === groupSemesterNumber(group, semester),
+      )
+      .map((planRow) => ({ value: planRow.subjectId, label: findById(data.subjects, planRow.subjectId).name }));
   };
 
   const save = (values) => {
     const teachers = { lecturerId: values.lecturerId, labTeacherId: values.labTeacherId || null };
 
     if (editing.id) {
-      updateItem("assignments", editing.id, teachers);
+      updateItem("teachingAssignments", editing.id, teachers);
     } else {
-      // A new assignment also gets an empty grade sheet.
+      // A new teaching assignment also gets an empty grade sheet.
       const current = readDatabase();
-      const assignment = {
+      const teachingAssignment = {
         id: newId("a"),
         semester,
         groupId: values.groupId,
         subjectId: values.subjectId,
-        responsibleIds: [values.lecturerId],
-        commission: false,
+        responsibleTeacherIds: [values.lecturerId],
+        byCommission: false,
         ...teachers,
       };
-      const sheet = { id: newId("sh"), assignmentId: assignment.id, status: "draft", signature: null, rows: {} };
+      const gradeSheet = {
+        id: newId("sh"),
+        teachingAssignmentId: teachingAssignment.id,
+        status: "draft",
+        signature: null,
+        gradesByStudent: {},
+      };
       updateDatabase({
-        assignments: [...current.assignments, assignment],
-        sheets: [...current.sheets, sheet],
+        teachingAssignments: [...current.teachingAssignments, teachingAssignment],
+        gradeSheets: [...current.gradeSheets, gradeSheet],
       });
     }
     setEditing(null);
   };
 
   const remove = (row) => {
-    if (row.sheet && row.sheet.status !== "draft") {
+    if (row.gradeSheet && row.gradeSheet.status !== "draft") {
       return alert("Տեղեկագիրն արդեն ուղարկված է, այս կապը չի կարող ջնջվել։");
     }
     if (!confirm(`Ջնջե՞լ ${row.group.code} · ${row.subject.name} կապը։`)) return;
     const current = readDatabase();
     updateDatabase({
-      assignments: current.assignments.filter((a) => a.id !== row.id),
-      sheets: current.sheets.filter((s) => s.assignmentId !== row.id),
+      teachingAssignments: current.teachingAssignments.filter((assignment) => assignment.id !== row.id),
+      gradeSheets: current.gradeSheets.filter((gradeSheet) => gradeSheet.teachingAssignmentId !== row.id),
     });
   };
 
   const columns = [
-    { key: "group", label: "Խումբ", render: (r) => r.group.code },
-    { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
-    { key: "type", label: "Տեսակ", render: (r) => ASSESSMENT_TYPES[r.subject.type] },
-    { key: "lecturer", label: "Դասախոսություն", render: (r) => fullName(findById(data.users, r.lecturerId)) },
+    { key: "group", label: "Խումբ", render: (row) => row.group.code },
+    { key: "subject", label: "Առարկա", render: (row) => row.subject.name },
+    { key: "assessment", label: "Տեսակ", render: (row) => ASSESSMENT_TYPES[row.subject.assessment] },
+    { key: "lecturer", label: "Դասախոսություն", render: (row) => fullName(findById(data.users, row.lecturerId)) },
     {
-      key: "lab",
+      key: "labTeacher",
       label: "Լաբ. / գործնական",
-      render: (r) => (r.labTeacherId ? fullName(findById(data.users, r.labTeacherId)) : "—"),
+      render: (row) => (row.labTeacherId ? fullName(findById(data.users, row.labTeacherId)) : "—"),
     },
-    { key: "responsible", label: "Պատասխանատու", render: (r) => responsibleTeachersText(data, r) },
-    { key: "status", label: "Տեղեկագիր", render: (r) => r.sheet && <GradeSheetStatusBadge status={r.sheet.status} /> },
+    { key: "responsible", label: "Պատասխանատու", render: (row) => responsibleTeachersText(data, row) },
+    {
+      key: "status",
+      label: "Տեղեկագիր",
+      render: (row) => row.gradeSheet && <GradeSheetStatusBadge status={row.gradeSheet.status} />,
+    },
     {
       key: "actions",
       label: "",
       className: "table__actions",
-      render: (r) =>
+      render: (row) =>
         canEdit && (
           <div className="row-actions">
-            <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(r)}>
+            <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(row)}>
               <EditIcon />
             </button>
-            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(r)}>
+            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(row)}>
               <TrashIcon />
             </button>
           </div>
@@ -131,7 +152,7 @@ export default function WorkloadPage() {
       <PageTitle
         title="Բեռնվածություն"
         subtitle="Դասախոս ↔ առարկա ↔ խումբ կապեր"
-        actions={
+        buttons={
           canEdit && (
             <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
               <PlusIcon /> Նոր կապ
@@ -142,24 +163,24 @@ export default function WorkloadPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <StructureFilters place={place} />
+          <StructureFilters filter={structureFilter} />
           <DropdownFilter
             label="Խումբ"
-            value={shownGroupId}
+            value={selectedGroupId}
             onChange={setGroupId}
-            allLabel="Բոլոր խմբերը"
-            options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
+            allOptionLabel="Բոլոր խմբերը"
+            options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
           />
           <SemesterFilter value={semester} onChange={setSemester} />
         </div>
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={rows} empty="Այս կիսամյակի համար կապեր չկան" />
+        <DataTable columns={columns} rows={rows} emptyText="Այս կիսամյակի համար կապեր չկան" />
       </section>
 
       {editing && (
-        <WorkloadForm
+        <TeachingAssignmentForm
           editing={editing}
           groupOptions={groupOptions}
           teacherOptions={teacherOptions}
@@ -172,9 +193,9 @@ export default function WorkloadPage() {
   );
 }
 
-// For a new assignment the form has two steps: first the group,
-// then the subject list (filtered for that group) and the teachers.
-function WorkloadForm({ editing, groupOptions, teacherOptions, subjectOptionsFor, onSubmit, onClose }) {
+// For a new teaching assignment the form has two steps: first the group,
+// then the subject (only that group's subjects) and the teachers.
+function TeachingAssignmentForm({ editing, groupOptions, teacherOptions, subjectOptionsFor, onSubmit, onClose }) {
   const [groupId, setGroupId] = useState(editing.groupId ?? "");
   const isNew = !editing.id;
 
@@ -184,9 +205,9 @@ function WorkloadForm({ editing, groupOptions, teacherOptions, subjectOptionsFor
         title="Նոր կապ — ընտրեք խումբը"
         submitLabel="Շարունակել"
         fields={[
-          { name: "groupId", label: "Խումբ", type: "select", required: true, full: true, options: groupOptions },
+          { name: "groupId", label: "Խումբ", type: "select", required: true, fullWidth: true, options: groupOptions },
         ]}
-        onSubmit={(v) => setGroupId(v.groupId)}
+        onSubmit={(values) => setGroupId(values.groupId)}
         onClose={onClose}
       />
     );
@@ -200,7 +221,7 @@ function WorkloadForm({ editing, groupOptions, teacherOptions, subjectOptionsFor
             label: "Առարկա",
             type: "select",
             required: true,
-            full: true,
+            fullWidth: true,
             options: subjectOptionsFor(groupId),
           },
         ]
@@ -210,14 +231,14 @@ function WorkloadForm({ editing, groupOptions, teacherOptions, subjectOptionsFor
       label: "Դասախոսություն",
       type: "select",
       required: true,
-      full: true,
+      fullWidth: true,
       options: teacherOptions,
     },
     {
       name: "labTeacherId",
       label: "Լաբ. / գործնական (ըստ ցանկության)",
       type: "select",
-      full: true,
+      fullWidth: true,
       options: teacherOptions,
     },
   ];

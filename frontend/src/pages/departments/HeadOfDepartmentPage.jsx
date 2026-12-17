@@ -1,3 +1,7 @@
+// Ամբիոն — the ամբիոնի վարիչ's page: every subject of the ամբիոն in one semester, who is responsible for
+// each grade sheet / exam, and which sheets wait for the վարիչ's check. The վարիչ chooses the responsible
+// teachers here (one or several, or the whole ամբիոն as a Հանձնաժողով).
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
@@ -6,8 +10,8 @@ import FormDialog from "../../components/common/FormDialog.jsx";
 import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
 import { FilterBar, DropdownFilter, SemesterFilter } from "../../components/common/Filters.jsx";
 import { ArrowRightIcon, EditIcon } from "../../components/common/Icons.jsx";
-import { useCurrentUser } from "../../CurrentUser.jsx";
-import { updateItem, useDatabase } from "../../data/database.js";
+import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
+import { updateItem } from "../../data/database.js";
 import {
   findById,
   subjectWithPlan,
@@ -19,80 +23,92 @@ import { COMMISSION_LABEL, CURRENT_TERM, CURRENT_YEAR, GRADE_SHEET_STATUSES } fr
 import { semesterKey } from "../../helpers/semesters.js";
 import { fullName, toSelectOptions } from "../../helpers/format.js";
 
-// Page for the ամբիոնի վարիչ: every subject of the ամբիոն, who is responsible
-// for each grade sheet / exam, and which sheets wait for the վարիչ's check.
-
 export default function HeadOfDepartmentPage() {
-  const data = useDatabase();
+  const data = useVisibleData();
   const { ledDepartment } = useCurrentUser();
   const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
   const [status, setStatus] = useState("");
-  const [editing, setEditing] = useState(null); // the assignment whose responsible teachers are being changed
+  const [editing, setEditing] = useState(null); // the subject whose responsible teachers are being changed
 
-  const teachers = teachersOfDepartment(data, ledDepartment.id).filter((t) => t.active);
+  const teachers = teachersOfDepartment(data, ledDepartment.id).filter((teacher) => teacher.isActive);
 
-  const rows = data.assignments
-    .filter((a) => a.semester === semester && findById(data.subjects, a.subjectId).departmentId === ledDepartment.id)
-    .map((a) => ({
-      ...a,
-      group: findById(data.groups, a.groupId),
-      subject: subjectWithPlan(data, a),
-      sheet: gradeSheetOf(data, a.id),
+  const rows = data.teachingAssignments
+    .filter(
+      (assignment) =>
+        assignment.semester === semester &&
+        findById(data.subjects, assignment.subjectId).departmentId === ledDepartment.id,
+    )
+    .map((assignment) => ({
+      ...assignment,
+      group: findById(data.groups, assignment.groupId),
+      subject: subjectWithPlan(data, assignment),
+      gradeSheet: gradeSheetOf(data, assignment.id),
     }))
-    .filter((r) => !status || r.sheet?.status === status)
-    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.name.localeCompare(b.subject.name, "hy"));
+    .filter((row) => !status || row.gradeSheet?.status === status)
+    .sort(
+      (first, second) =>
+        first.group.code.localeCompare(second.group.code) ||
+        first.subject.name.localeCompare(second.subject.name, "hy"),
+    );
 
-  const waiting = rows.filter((r) => r.sheet?.status === "head_review").length;
+  const waitingCount = rows.filter((row) => row.gradeSheet?.status === "headReview").length;
 
   const fields = [
-    { name: "commission", label: `${COMMISSION_LABEL} (ամբողջ ամբիոնը)`, type: "yesno", full: true },
+    { name: "byCommission", label: `${COMMISSION_LABEL} (ամբողջ ամբիոնը)`, type: "yesno", fullWidth: true },
     {
-      name: "responsibleIds",
+      name: "responsibleTeacherIds",
       label: "Պատասխանատու դասախոսներ",
       type: "checkboxes",
       required: true,
-      full: true,
-      options: teachers.map((t) => ({ value: t.id, label: fullName(t) })),
-      hidden: (v) => v.commission,
+      fullWidth: true,
+      options: teachers.map((teacher) => ({ value: teacher.id, label: fullName(teacher) })),
+      hiddenWhen: (values) => values.byCommission,
     },
   ];
 
   const save = (values) => {
-    updateItem("assignments", editing.id, { commission: values.commission, responsibleIds: values.responsibleIds });
+    updateItem("teachingAssignments", editing.id, {
+      byCommission: values.byCommission,
+      responsibleTeacherIds: values.responsibleTeacherIds,
+    });
     setEditing(null);
   };
 
   const columns = [
-    { key: "group", label: "Խումբ", render: (r) => r.group.code },
-    { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
-    { key: "lecturer", label: "Դասախոսություն", render: (r) => fullName(findById(data.users, r.lecturerId)) },
+    { key: "group", label: "Խումբ", render: (row) => row.group.code },
+    { key: "subject", label: "Առարկա", render: (row) => row.subject.name },
+    { key: "lecturer", label: "Դասախոսություն", render: (row) => fullName(findById(data.users, row.lecturerId)) },
     {
-      key: "lab",
+      key: "labTeacher",
       label: "Լաբ. / գործնական",
-      render: (r) => (r.labTeacherId ? fullName(findById(data.users, r.labTeacherId)) : "—"),
+      render: (row) => (row.labTeacherId ? fullName(findById(data.users, row.labTeacherId)) : "—"),
     },
     {
       key: "responsible",
       label: "Պատասխանատու",
-      render: (r) => (
+      render: (row) => (
         <div className="responsible-cell">
-          <span>{responsibleTeachersText(data, r)}</span>
-          {r.sheet?.status !== "approved" && (
-            <button type="button" className="icon-btn" title="Փոխել պատասխանատուներին" onClick={() => setEditing(r)}>
+          <span>{responsibleTeachersText(data, row)}</span>
+          {row.gradeSheet?.status !== "approved" && (
+            <button type="button" className="icon-btn" title="Փոխել պատասխանատուներին" onClick={() => setEditing(row)}>
               <EditIcon size={16} />
             </button>
           )}
         </div>
       ),
     },
-    { key: "status", label: "Տեղեկագիր", render: (r) => r.sheet && <GradeSheetStatusBadge status={r.sheet.status} /> },
+    {
+      key: "status",
+      label: "Տեղեկագիր",
+      render: (row) => row.gradeSheet && <GradeSheetStatusBadge status={row.gradeSheet.status} />,
+    },
     {
       key: "open",
       label: "",
       className: "table__actions",
-      render: (r) =>
-        r.sheet && (
-          <Link to={`/sheets/${r.sheet.id}`} className="btn btn--ghost btn--sm">
+      render: (row) =>
+        row.gradeSheet && (
+          <Link to={`/sheets/${row.gradeSheet.id}`} className="btn btn--ghost btn--sm">
             Բացել <ArrowRightIcon size={16} />
           </Link>
         ),
@@ -103,7 +119,9 @@ export default function HeadOfDepartmentPage() {
     <>
       <PageTitle
         title={ledDepartment.name}
-        subtitle={waiting ? `${waiting} տեղեկագիր սպասում է ձեր ստուգմանը` : "Ստուգման սպասող տեղեկագրեր չկան"}
+        subtitle={
+          waitingCount ? `${waitingCount} տեղեկագիր սպասում է ձեր ստուգմանը` : "Ստուգման սպասող տեղեկագրեր չկան"
+        }
       />
 
       <FilterBar>
@@ -113,14 +131,14 @@ export default function HeadOfDepartmentPage() {
             label="Տեղեկագրի կարգավիճակ"
             value={status}
             onChange={setStatus}
-            allLabel="Բոլորը"
+            allOptionLabel="Բոլորը"
             options={toSelectOptions(GRADE_SHEET_STATUSES)}
           />
         </div>
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={rows} empty="Այս կիսամյակում առարկաներ չկան" />
+        <DataTable columns={columns} rows={rows} emptyText="Այս կիսամյակում առարկաներ չկան" />
       </section>
 
       {editing && (

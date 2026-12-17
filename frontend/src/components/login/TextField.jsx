@@ -1,17 +1,16 @@
+// A text box of the login pages: a label, an optional icon on the left, a show/hide button for passwords,
+// and an optional "verified" look (read-only, with a green check).
+
 import { useId, useState } from "react";
 import { CheckIcon, EyeIcon, EyeOffIcon } from "./LoginIcons.jsx";
 
-/**
- * Input with a label, optional left icon, password show/hide toggle,
- * and an optional "verified" (read-only, green check) state.
- */
 export default function TextField({ label, icon: Icon, type = "text", verified = false, error, ...inputProps }) {
-  const id = useId();
-  const [visible, setVisible] = useState(false);
+  const inputId = useId();
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const isPassword = type === "password";
-  const inputType = isPassword && visible ? "text" : type;
+  const inputType = isPassword && isPasswordVisible ? "text" : type;
 
-  const classes = [
+  const controlClasses = [
     "field__control",
     Icon && "field__control--icon",
     verified && "field__control--verified",
@@ -22,13 +21,13 @@ export default function TextField({ label, icon: Icon, type = "text", verified =
 
   return (
     <div className="field">
-      <label className="field__label" htmlFor={id}>
+      <label className="field__label" htmlFor={inputId}>
         {label}
       </label>
-      <div className={classes}>
+      <div className={controlClasses}>
         {Icon && <Icon className="field__icon" />}
         <input
-          id={id}
+          id={inputId}
           type={inputType}
           className="field__input"
           readOnly={verified}
@@ -39,10 +38,10 @@ export default function TextField({ label, icon: Icon, type = "text", verified =
           <button
             type="button"
             className="field__toggle"
-            onClick={() => setVisible((v) => !v)}
-            aria-label={visible ? "Թաքցնել գաղտնաբառը" : "Ցույց տալ գաղտնաբառը"}
+            onClick={() => setIsPasswordVisible((shown) => !shown)}
+            aria-label={isPasswordVisible ? "Թաքցնել գաղտնաբառը" : "Ցույց տալ գաղտնաբառը"}
           >
-            {visible ? <EyeOffIcon /> : <EyeIcon />}
+            {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
           </button>
         )}
         {verified && (

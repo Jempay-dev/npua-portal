@@ -9,28 +9,29 @@ import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import Badge from "../../components/common/Badge.jsx";
-import ActivationCodeDialog, { newActivationCode } from "../../components/common/ActivationCodeDialog.jsx";
+import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
 import { ArrowLeftIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
 import { addItem, readDatabase, newId, removeItem, updateItem, useDatabase } from "../../data/database.js";
 import { findById, dataOfInstitute, specialtiesOfDepartment, teachersOfDepartment } from "../../data/lookups.js";
 import { PERMISSIONS } from "../../data/constants.js";
+import { newActivationCode } from "../../rules/accounts.js";
 import { fullName, toSelectOptions } from "../../helpers/format.js";
 
-const DEAN_POSITIONS = ["Դեկան", "Փոխդեկան", "Մասնագետ"];
-const DEFAULT_DEAN_PERMISSIONS = ["approveSheet", "editData", "manageAccounts"];
+const DEANS_OFFICE_POSITIONS = ["Դեկան", "Փոխդեկան", "Մասնագետ"];
+const DEFAULT_DEANS_OFFICE_PERMISSIONS = ["approveGradeSheet", "editStudyData", "manageAccounts"];
 
 export default function InstituteDetailsPage() {
   const params = useParams();
   const navigate = useNavigate();
   const data = useDatabase();
-  const [editing, setEditing] = useState(null);
-  const [codeFor, setCodeFor] = useState(null); // account whose activation code is shown
+  const [editing, setEditing] = useState(null); // the account in the form ({} = a new one)
+  const [accountWithNewCode, setAccountWithNewCode] = useState(null); // whose activation code is shown
 
   const institute = findById(data.institutes, params.id);
   if (!institute) return <Navigate to="/institutes" replace />;
 
-  const own = dataOfInstitute(data, institute.id);
-  const deans = own.users.filter((u) => u.type === "dean");
+  const instituteData = dataOfInstitute(data, institute.id);
+  const deansOfficeAccounts = instituteData.users.filter((account) => account.type === "deansOffice");
 
   const fields = [
     { name: "lastName", label: "Ազգանուն", required: true },
@@ -41,63 +42,63 @@ export default function InstituteDetailsPage() {
       label: "Պաշտոն",
       type: "select",
       required: true,
-      options: DEAN_POSITIONS.map((p) => ({ value: p, label: p })),
+      options: DEANS_OFFICE_POSITIONS.map((position) => ({ value: position, label: position })),
     },
-    { name: "email", label: "Էլ. հասցե", type: "email", required: true, full: true },
+    { name: "email", label: "Էլ. հասցե", type: "email", required: true, fullWidth: true },
     {
       name: "permissions",
       label: "Թույլտվություններ",
       type: "checkboxes",
-      full: true,
+      fullWidth: true,
       options: toSelectOptions(PERMISSIONS),
     },
   ];
 
   const save = (values) => {
     const email = values.email.trim().toLowerCase();
-    if (readDatabase().users.some((u) => u.email === email && u.id !== editing.id)) {
+    if (readDatabase().users.some((account) => account.email === email && account.id !== editing.id)) {
       return alert("Այս էլ. հասցեով օգտատեր արդեն կա։");
     }
     const changes = { ...values, email };
     if (editing.id) {
       updateItem("users", editing.id, changes);
     } else {
-      const user = {
+      const account = {
         id: newId("u"),
-        type: "dean",
+        type: "deansOffice",
         instituteId: institute.id,
         departmentId: null,
         ...changes,
         password: null,
-        active: false,
+        isActive: false,
         activationCode: newActivationCode(),
       };
-      addItem("users", user);
-      setCodeFor(user);
+      addItem("users", account);
+      setAccountWithNewCode(account);
     }
     setEditing(null);
   };
 
-  const newCode = (user) => {
+  const giveNewCode = (account) => {
     const activationCode = newActivationCode();
-    updateItem("users", user.id, { activationCode, active: false, password: null });
-    setCodeFor({ ...user, activationCode });
+    updateItem("users", account.id, { activationCode, isActive: false, password: null });
+    setAccountWithNewCode({ ...account, activationCode });
   };
 
-  // Can't sign in any more; "Նոր կոդ" turns it back on.
-  const deactivate = (user) => {
-    if (confirm(`Ապաակտիվացնե՞լ հաշիվը՝ ${fullName(user)}։ Նա այլևս չի կարողանա մուտք գործել։`)) {
-      updateItem("users", user.id, { active: false, password: null, activationCode: null });
+  // The person can't sign in any more; "Նոր կոդ" turns the account back on.
+  const deactivate = (account) => {
+    if (confirm(`Ապաակտիվացնե՞լ հաշիվը՝ ${fullName(account)}։ Նա այլևս չի կարողանա մուտք գործել։`)) {
+      updateItem("users", account.id, { isActive: false, password: null, activationCode: null });
     }
   };
 
-  const remove = (user) => {
-    if (confirm(`Ջնջե՞լ հաշիվը՝ ${fullName(user)}։`)) removeItem("users", user.id);
+  const remove = (account) => {
+    if (confirm(`Ջնջե՞լ հաշիվը՝ ${fullName(account)}։`)) removeItem("users", account.id);
   };
 
-  const status = (u) => {
-    if (u.active) return <Badge tone="success">Ակտիվ</Badge>;
-    if (u.activationCode) return <Badge tone="warning">Սպասում է ակտիվացման</Badge>;
+  const statusBadge = (account) => {
+    if (account.isActive) return <Badge tone="success">Ակտիվ</Badge>;
+    if (account.activationCode) return <Badge tone="warning">Սպասում է ակտիվացման</Badge>;
     return <Badge tone="neutral">Ապաակտիվացված</Badge>;
   };
 
@@ -109,59 +110,64 @@ export default function InstituteDetailsPage() {
 
       <PageTitle
         title={institute.name}
-        subtitle={`${own.departments.length} ամբիոն · ${own.groups.length} խումբ · ${own.students.length} ուսանող`}
+        subtitle={`${instituteData.departments.length} ամբիոն · ${instituteData.groups.length} խումբ · ${instituteData.students.length} ուսանող`}
       />
 
       <section className="card">
         <div className="schedule-settings__head">
-          <h2 className="card__title">Դեկանատ ({deans.length})</h2>
+          <h2 className="card__title">Դեկանատ ({deansOfficeAccounts.length})</h2>
           <button
             type="button"
             className="btn btn--primary btn--sm"
-            onClick={() => setEditing({ position: "Դեկան", permissions: DEFAULT_DEAN_PERMISSIONS })}
+            onClick={() => setEditing({ position: "Դեկան", permissions: DEFAULT_DEANS_OFFICE_PERMISSIONS })}
           >
             <PlusIcon /> Ավելացնել հաշիվ
           </button>
         </div>
         <DataTable
-          rows={deans}
-          empty="Դեկանատի հաշիվ դեռ չկա։ Ստեղծեք առաջինը․ մնացած բոլոր հաշիվները կստեղծի դեկանատը։"
+          rows={deansOfficeAccounts}
+          emptyText="Դեկանատի հաշիվ դեռ չկա։ Ստեղծեք առաջինը․ մնացած բոլոր հաշիվները կստեղծի դեկանատը։"
           columns={[
-            { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (u) => fullName(u) },
+            { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (account) => fullName(account) },
             { key: "email", label: "Էլ. հասցե" },
             { key: "position", label: "Պաշտոն" },
             {
               key: "permissions",
               label: "Թույլտվություններ",
-              render: (u) => (
+              render: (account) => (
                 <div className="chips">
-                  {u.permissions.map((p) => (
-                    <span key={p} className="chip chip--sm">
-                      {PERMISSIONS[p]}
+                  {account.permissions.map((permission) => (
+                    <span key={permission} className="chip chip--sm">
+                      {PERMISSIONS[permission]}
                     </span>
                   ))}
                 </div>
               ),
             },
-            { key: "status", label: "Կարգավիճակ", render: status },
+            { key: "status", label: "Կարգավիճակ", render: statusBadge },
             {
               key: "actions",
               label: "",
               className: "table__actions",
-              render: (u) => (
+              render: (account) => (
                 <div className="row-actions">
-                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => newCode(u)}>
+                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
                     Նոր կոդ
                   </button>
-                  {u.active && (
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => deactivate(u)}>
+                  {account.isActive && (
+                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => deactivate(account)}>
                       Ապաակտիվացնել
                     </button>
                   )}
-                  <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(u)}>
+                  <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(account)}>
                     <EditIcon />
                   </button>
-                  <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(u)}>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--danger"
+                    title="Ջնջել"
+                    onClick={() => remove(account)}
+                  >
                     <TrashIcon />
                   </button>
                 </div>
@@ -172,19 +178,20 @@ export default function InstituteDetailsPage() {
       </section>
 
       <section className="card">
-        <h2 className="card__title">Ամբիոններ ({own.departments.length})</h2>
-        {own.departments.length === 0 ? (
+        <h2 className="card__title">Ամբիոններ ({instituteData.departments.length})</h2>
+        {instituteData.departments.length === 0 ? (
           <p className="empty">Ամբիոններ չկան։ Դրանք ստեղծում է ինստիտուտի դեկանատը։</p>
         ) : (
           <ul className="people">
-            {own.departments.map((d) => (
-              <li key={d.id} className="specialty-item">
-                <Link to={`/departments/${d.id}`} className="people__name">
-                  {d.name}
+            {instituteData.departments.map((department) => (
+              <li key={department.id} className="specialty-item">
+                <Link to={`/departments/${department.id}`} className="people__name">
+                  {department.name}
                 </Link>
                 <p className="people__meta">
-                  Վարիչ՝ {fullName(findById(data.users, d.headId))} · {teachersOfDepartment(data, d.id).length} դասախոս
-                  · {specialtiesOfDepartment(data, d.id).length} մասնագիտություն
+                  Վարիչ՝ {fullName(findById(data.users, department.headId))} ·{" "}
+                  {teachersOfDepartment(data, department.id).length} դասախոս ·{" "}
+                  {specialtiesOfDepartment(data, department.id).length} մասնագիտություն
                 </p>
               </li>
             ))}
@@ -203,7 +210,9 @@ export default function InstituteDetailsPage() {
         />
       )}
 
-      {codeFor && <ActivationCodeDialog user={codeFor} onClose={() => setCodeFor(null)} />}
+      {accountWithNewCode && (
+        <ActivationCodeDialog user={accountWithNewCode} onClose={() => setAccountWithNewCode(null)} />
+      )}
     </>
   );
 }

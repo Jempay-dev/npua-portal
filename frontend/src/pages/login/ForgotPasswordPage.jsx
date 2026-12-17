@@ -1,3 +1,6 @@
+// Մոռացե՞լ եք գաղտնաբառը: asks for the email to send a reset link to
+// (nothing is really sent yet: there is no server).
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import TextField from "../../components/login/TextField.jsx";
@@ -9,19 +12,19 @@ export default function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const sendForm = async (event) => {
+    event.preventDefault();
     if (!email.trim()) return setError("Մուտքագրեք ձեր համալսարանական էլ. հասցեն։");
     setError("");
-    setLoading(true);
+    setIsLoading(true);
     try {
       await requestPasswordReset({ email });
       navigate("/forgot-password/sent");
-    } catch (err) {
-      setError(err.message);
-      setLoading(false);
+    } catch (failure) {
+      setError(failure.message);
+      setIsLoading(false);
     }
   };
 
@@ -34,7 +37,7 @@ export default function ForgotPasswordPage() {
         </p>
       </header>
 
-      <form className="auth__form auth__form--spaced" onSubmit={handleSubmit} noValidate>
+      <form className="auth__form auth__form--spaced" onSubmit={sendForm} noValidate>
         <div>
           <TextField
             label="Համալսարանական էլ. հասցե"
@@ -43,7 +46,7 @@ export default function ForgotPasswordPage() {
             placeholder="name@polytech.am"
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
             error={error}
           />
           {!error && (
@@ -53,8 +56,8 @@ export default function ForgotPasswordPage() {
           )}
         </div>
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Ուղարկվում է…" : "Ուղարկել հղումը"}
+        <button type="submit" className="btn-primary" disabled={isLoading}>
+          {isLoading ? "Ուղարկվում է…" : "Ուղարկել հղումը"}
         </button>
       </form>
 

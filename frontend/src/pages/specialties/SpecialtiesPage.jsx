@@ -1,7 +1,7 @@
 // Մասնագիտություններ: every specialty with its ամբիոն, groups and number of students.
 // The դեկանատ adds / edits / deletes its own ինստիտուտ's specialties; the Ուսումնական մաս sees all, view only.
 // Deleting a specialty that still has groups first moves those groups to another specialty
-// of the same ինստիտուտ (they then follow that specialty's plan).
+// of the same ինստիտուտ (they then follow that specialty's study plan).
 
 import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
@@ -19,51 +19,57 @@ import { textMatches, toSelectOptions } from "../../helpers/format.js";
 
 export default function SpecialtiesPage() {
   const data = useVisibleData();
-  const { can, isAcademicOffice } = useCurrentUser();
-  const canEdit = can("editData");
+  const { hasPermission, isAcademicOffice } = useCurrentUser();
+  const canEdit = hasPermission("editStudyData");
 
-  const place = useStructureFilter(data);
+  const structureFilter = useStructureFilter(data);
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("");
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); // null = form closed, {} = a new specialty, a specialty = edit it
   const [deleting, setDeleting] = useState(null); // a specialty with groups, waiting for "move to"
 
-  const groupsOf = (specialty) => data.groups.filter((g) => g.specialtyId === specialty.id);
-  const studentCount = (specialty) =>
-    groupsOf(specialty).reduce((sum, g) => sum + studentsOfGroup(data, g.id).length, 0);
+  const groupsOf = (specialty) => data.groups.filter((group) => group.specialtyId === specialty.id);
+  const studentCountOf = (specialty) =>
+    groupsOf(specialty).reduce((sum, group) => sum + studentsOfGroup(data, group.id).length, 0);
 
   const rows = data.specialties.filter(
-    (s) => place.departmentMatches(s.departmentId) && (!level || s.level === level) && textMatches(s.name, search),
+    (specialty) =>
+      structureFilter.departmentMatches(specialty.departmentId) &&
+      (!level || specialty.level === level) &&
+      textMatches(specialty.name, search),
   );
 
   const fields = [
-    { name: "name", label: "Անվանում", required: true, full: true },
+    { name: "name", label: "Անվանում", required: true, fullWidth: true },
     { name: "level", label: "Աստիճան", type: "select", required: true, options: toSelectOptions(DEGREE_LEVELS) },
-    { name: "qualification", label: "Որակավորում", required: true, full: true },
+    { name: "qualification", label: "Որակավորում", required: true, fullWidth: true },
     {
       name: "departmentId",
       label: "Ամբիոն",
       type: "select",
       required: true,
-      full: true,
-      options: data.departments.map((d) => ({ value: d.id, label: d.name })),
+      fullWidth: true,
+      options: data.departments.map((department) => ({ value: department.id, label: department.name })),
     },
   ];
 
   const save = (values) => {
-    // No codes: a specialty is told apart by its name and level (same name may exist as bachelor and master).
+    // No codes: a specialty is told apart by its name and level (the same name may exist as bachelor and master).
     const name = values.name.trim();
-    if (readDatabase().specialties.some((s) => s.name === name && s.level === values.level && s.id !== editing.id)) {
-      return alert("Այս անվանումով և աստիճանով մասնագիտություն արդեն կա։");
-    }
+    const isTaken = readDatabase().specialties.some(
+      (other) => other.name === name && other.level === values.level && other.id !== editing.id,
+    );
+    if (isTaken) return alert("Այս անվանումով և աստիճանով մասնագիտություն արդեն կա։");
     const specialty = { ...values, name };
     const current = readDatabase();
 
     if (editing.id) {
       // Groups copy their specialty's level, so keep them in step.
       updateDatabase({
-        specialties: current.specialties.map((s) => (s.id === editing.id ? { ...s, ...specialty } : s)),
-        groups: current.groups.map((g) => (g.specialtyId === editing.id ? { ...g, level: specialty.level } : g)),
+        specialties: current.specialties.map((other) => (other.id === editing.id ? { ...other, ...specialty } : other)),
+        groups: current.groups.map((group) =>
+          group.specialtyId === editing.id ? { ...group, level: specialty.level } : group,
+        ),
       });
     } else {
       addItem("specialties", { id: newId("sp"), ...specialty });
@@ -71,12 +77,12 @@ export default function SpecialtiesPage() {
     setEditing(null);
   };
 
-  // An empty specialty is deleted together with its plan (curriculum).
-  const deleteSpecialty = (current, id, groups) =>
+  // A specialty is deleted together with its study plan.
+  const deleteSpecialty = (current, specialtyId, groups) =>
     updateDatabase({
       groups,
-      specialties: current.specialties.filter((s) => s.id !== id),
-      curriculum: current.curriculum.filter((c) => c.specialtyId !== id),
+      specialties: current.specialties.filter((other) => other.id !== specialtyId),
+      studyPlan: current.studyPlan.filter((row) => row.specialtyId !== specialtyId),
     });
 
   const remove = (specialty) => {
@@ -89,8 +95,8 @@ export default function SpecialtiesPage() {
   const moveAndDelete = (targetId) => {
     const current = readDatabase();
     const target = findById(current.specialties, targetId);
-    const groups = current.groups.map((g) =>
-      g.specialtyId === deleting.id ? { ...g, specialtyId: target.id, level: target.level } : g,
+    const groups = current.groups.map((group) =>
+      group.specialtyId === deleting.id ? { ...group, specialtyId: target.id, level: target.level } : group,
     );
     deleteSpecialty(current, deleting.id, groups);
     setDeleting(null);
@@ -98,33 +104,37 @@ export default function SpecialtiesPage() {
 
   const columns = [
     { key: "name", label: "Մասնագիտություն", className: "strong" },
-    { key: "level", label: "Աստիճան", render: (s) => DEGREE_LEVELS[s.level].label },
+    { key: "level", label: "Աստիճան", render: (specialty) => DEGREE_LEVELS[specialty.level].label },
     { key: "qualification", label: "Որակավորում" },
     isAcademicOffice && {
       key: "institute",
       label: "Ինստիտուտ",
-      render: (s) => instituteShortNameOf(data, findById(data.departments, s.departmentId)),
+      render: (specialty) => instituteShortNameOf(data, findById(data.departments, specialty.departmentId)),
     },
-    { key: "department", label: "Ամբիոն", render: (s) => findById(data.departments, s.departmentId)?.name ?? "—" },
+    {
+      key: "department",
+      label: "Ամբիոն",
+      render: (specialty) => findById(data.departments, specialty.departmentId)?.name ?? "—",
+    },
     {
       key: "groups",
       label: "Խմբեր",
-      render: (s) =>
-        groupsOf(s)
-          .map((g) => g.code)
+      render: (specialty) =>
+        groupsOf(specialty)
+          .map((group) => group.code)
           .join(", ") || "—",
     },
-    { key: "students", label: "Ուսանողներ", className: "num", render: studentCount },
+    { key: "students", label: "Ուսանողներ", className: "num", render: studentCountOf },
     canEdit && {
       key: "actions",
       label: "",
       className: "table__actions",
-      render: (s) => (
+      render: (specialty) => (
         <div className="row-actions">
-          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(s)}>
+          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(specialty)}>
             <EditIcon />
           </button>
-          <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(s)}>
+          <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(specialty)}>
             <TrashIcon />
           </button>
         </div>
@@ -135,7 +145,7 @@ export default function SpecialtiesPage() {
   const clearFilters = () => {
     setSearch("");
     setLevel("");
-    place.clear();
+    structureFilter.clear();
   };
 
   return (
@@ -143,7 +153,7 @@ export default function SpecialtiesPage() {
       <PageTitle
         title="Մասնագիտություններ"
         subtitle={`${rows.length} մասնագիտություն`}
-        actions={
+        buttons={
           canEdit && (
             <button type="button" className="btn btn--primary" onClick={() => setEditing({ level: "bachelor" })}>
               <PlusIcon /> Ավելացնել մասնագիտություն
@@ -155,7 +165,7 @@ export default function SpecialtiesPage() {
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման" />
         <div className="filter-row">
-          <StructureFilters place={place} withSpecialty={false} />
+          <StructureFilters filter={structureFilter} showSpecialty={false} />
         </div>
         <div className="filter-row filter-row--end">
           <ToggleButtons
@@ -164,7 +174,7 @@ export default function SpecialtiesPage() {
             onChange={setLevel}
             options={[
               { value: "", label: "Բոլորը" },
-              ...Object.entries(DEGREE_LEVELS).map(([value, l]) => ({ value, label: l.label })),
+              ...Object.entries(DEGREE_LEVELS).map(([value, degree]) => ({ value, label: degree.label })),
             ]}
           />
           <button type="button" className="link-btn" onClick={clearFilters}>
@@ -174,7 +184,7 @@ export default function SpecialtiesPage() {
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={rows} empty="Մասնագիտություններ չեն գտնվել" />
+        <DataTable columns={columns} rows={rows} emptyText="Մասնագիտություններ չեն գտնվել" />
       </section>
 
       {editing && (
@@ -190,12 +200,15 @@ export default function SpecialtiesPage() {
       {deleting && (
         <MoveAndDeleteDialog
           title="Ջնջել մասնագիտությունը"
-          name={deleting.name}
-          contents={[`${groupsOf(deleting).length} խումբ (${studentCount(deleting)} ուսանող)`]}
+          itemName={deleting.name}
+          contents={[`${groupsOf(deleting).length} խումբ (${studentCountOf(deleting)} ուսանող)`]}
           targetLabel="Տեղափոխել խմբերը մասնագիտություն"
           targets={data.specialties
-            .filter((s) => s.id !== deleting.id)
-            .map((s) => ({ value: s.id, label: `${s.name} (${DEGREE_LEVELS[s.level].label})` }))}
+            .filter((specialty) => specialty.id !== deleting.id)
+            .map((specialty) => ({
+              value: specialty.id,
+              label: `${specialty.name} (${DEGREE_LEVELS[specialty.level].label})`,
+            }))}
           onConfirm={moveAndDelete}
           onClose={() => setDeleting(null)}
         />

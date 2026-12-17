@@ -1,21 +1,23 @@
+// The bar at the top of every portal page.
+// Left: the ինստիտուտ's name (the university's for the Ուսումնական մաս) and, under it, where the user
+// belongs: Ուսումնական մաս / Դեկանատ / their ամբիոն / their group.
+// Right: the dark mode switch, the user's initials, name and role, and the sign-out button.
+
 import { useNavigate } from "react-router-dom";
 import { useCurrentUser } from "../../CurrentUser.jsx";
 import { useDatabase } from "../../data/database.js";
 import { findById } from "../../data/lookups.js";
+import { UNIVERSITY_NAME } from "../../data/constants.js";
 import { LogoutIcon } from "../common/Icons.jsx";
 import DarkModeSwitch from "./DarkModeSwitch.jsx";
-import { UNIVERSITY_NAME } from "../../data/constants.js";
-
-// Top bar. Left: the ինստիտուտ's name (the university's for the Ուսումնական մաս) and, under it,
-// where the user belongs: Ուսումնական մաս / Դեկանատ / their ամբիոն / their group.
 
 export default function TopBar() {
   const navigate = useNavigate();
   const data = useDatabase();
-  const { user, isAcademicOffice, isDeansOffice, instituteId, student, ledDepartment, logout } = useCurrentUser();
+  const { user, isAcademicOffice, isDeansOffice, userInstituteId, student, ledDepartment, logout } = useCurrentUser();
 
-  const title = isAcademicOffice ? UNIVERSITY_NAME : findById(data.institutes, instituteId)?.name;
-  const place = isAcademicOffice
+  const title = isAcademicOffice ? UNIVERSITY_NAME : findById(data.institutes, userInstituteId)?.name;
+  const whereUserBelongs = isAcademicOffice
     ? "Ուսումնական մաս"
     : isDeansOffice
       ? "Դեկանատ"
@@ -25,7 +27,7 @@ export default function TopBar() {
   const role = ledDepartment ? "Ամբիոնի վարիչ" : user.position;
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 
-  const handleLogout = () => {
+  const signOut = () => {
     logout();
     navigate("/login", { replace: true });
   };
@@ -38,7 +40,7 @@ export default function TopBar() {
           <p className="topbar__title" title={title}>
             {title}
           </p>
-          <p className="topbar__subtitle">{place}</p>
+          <p className="topbar__subtitle">{whereUserBelongs}</p>
         </div>
       </div>
 
@@ -53,7 +55,7 @@ export default function TopBar() {
           </p>
           <p className="topbar__role">{role}</p>
         </div>
-        <button type="button" className="icon-btn" onClick={handleLogout} aria-label="Ելք" title="Ելք">
+        <button type="button" className="icon-btn" onClick={signOut} aria-label="Ելք" title="Ելք">
           <LogoutIcon />
         </button>
       </div>

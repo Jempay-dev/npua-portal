@@ -1,7 +1,7 @@
+// The frame of every login page: the university picture on the left, a white card with the form on the right.
+
 import { Outlet } from "react-router-dom";
 
-// Two-column layout shared by all auth screens:
-// left = university brand panel, right = white card with the form.
 export default function LoginLayout() {
   return (
     <div className="auth">

@@ -1,23 +1,22 @@
+// Ակադեմիական տեղեկանք — one student's approved grades, laid out as an A4 page.
+// "Ներբեռնել PDF" opens the browser's print dialog → choose "Save as PDF".
+//
+// Used twice:
+//   /students/:id/transcript  → the դեկանատ opens a student of its ինստիտուտ, the Ուսումնական մաս any student
+//   /my-progress              → a student sees their own (studentId is given by App.jsx)
+
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, DownloadIcon } from "../../components/common/Icons.jsx";
 import { useVisibleData } from "../../CurrentUser.jsx";
 import { findById, specialtyOfGroup, studentTranscript } from "../../data/lookups.js";
-import { formatNumber } from "../../rules/grading.js";
 import { semesterLabel } from "../../helpers/semesters.js";
-import { fullName } from "../../helpers/format.js";
-
-// Ակադեմիական տեղեկանք — one student's approved grades, laid out as an A4 page.
-// "Download PDF" opens the browser print dialog → choose "Save as PDF".
-//
-// Used twice:
-//   /students/:id/transcript  → the դեկանատ opens a student of its ինստիտուտ, the Ուսումնական մաս any student
-//   /my-progress              → a student sees their own (studentId given as a prop)
+import { formatNumber, fullName } from "../../helpers/format.js";
 
 export default function TranscriptPage({ studentId }) {
   const params = useParams();
   const navigate = useNavigate();
   const data = useVisibleData();
-  const ownPage = Boolean(studentId);
+  const isOwnTranscript = Boolean(studentId);
   const student = findById(data.students, studentId ?? params.id);
   if (!student) return <Navigate to="/" replace />;
 
@@ -28,7 +27,7 @@ export default function TranscriptPage({ studentId }) {
   return (
     <>
       <div className="transcript-toolbar no-print">
-        {ownPage ? (
+        {isOwnTranscript ? (
           <h1 className="page-header__title">Առաջադիմություն</h1>
         ) : (
           <button type="button" className="link-btn back-btn" onClick={() => navigate(-1)}>
@@ -86,9 +85,9 @@ export default function TranscriptPage({ studentId }) {
                   <tr key={subject.id}>
                     <td>{subject.name}</td>
                     <td className="num">{subject.credits}</td>
-                    <td className="num">{result.type === "credit" ? result.label : (result.total ?? "—")}</td>
+                    <td className="num">{result.assessment === "passFail" ? result.label : (result.total ?? "—")}</td>
                     <td className="num">
-                      {result.type === "exam" && result.complete
+                      {result.assessment === "exam" && result.isComplete
                         ? `${formatNumber(result.points)} (${result.letter})`
                         : "—"}
                     </td>
@@ -100,7 +99,7 @@ export default function TranscriptPage({ studentId }) {
             <SummaryRow title="Կիսամյակային արդյունքներ" summary={summary} />
             <SummaryRow title="Կուտակային արդյունքներ" summary={cumulative} />
             <p className="paper__category">
-              Կիսամյակային առաջադիմություն՝ <strong>{summary.category}</strong>
+              Կիսամյակային առաջադիմություն՝ <strong>{summary.progressCategory}</strong>
             </p>
           </section>
         ))}
@@ -109,6 +108,7 @@ export default function TranscriptPage({ studentId }) {
   );
 }
 
+/** The credits, scores and ՄՈԳ of one semester, or of all semesters so far (cumulative). */
 function SummaryRow({ title, summary }) {
   return (
     <table className="paper-table paper-table--summary">

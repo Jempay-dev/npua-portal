@@ -1,3 +1,7 @@
+// Առաջադիմություն of one group in one semester (of the դեկանատ's ինստիտուտ): every student's results,
+// their semester ՄՈԳ and առաջադիմություն category, and a summary table of the categories.
+// Only approved grade sheets count. Filters: Ամբիոն → Մասնագիտություն → Խումբ, then the semester.
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import ScrollableTable from "../../components/common/ScrollableTable.jsx";
@@ -7,28 +11,27 @@ import StructureFilters, { useStructureFilter } from "../../components/common/St
 import { useVisibleData } from "../../CurrentUser.jsx";
 import { groupProgress } from "../../data/lookups.js";
 import { FUNDING_TYPES } from "../../data/constants.js";
-import { PROGRESS_CATEGORIES, formatNumber } from "../../rules/grading.js";
-import { fullName } from "../../helpers/format.js";
+import { PROGRESS_CATEGORIES } from "../../rules/grading.js";
+import { formatNumber, fullName } from "../../helpers/format.js";
 
 // The last fully finished semester — the current one has no approved grades yet.
 const DEFAULT_SEMESTER = "2025-2026/2";
 
-// Առաջադիմություն of one group (of the դեկանատ's ինստիտուտ).
-// Filters: Ամբիոն → Մասնագիտություն → Խումբ, then the semester.
-
 export default function ProgressPage() {
   const data = useVisibleData();
-  const place = useStructureFilter(data);
+  const structureFilter = useStructureFilter(data);
   const [semester, setSemester] = useState(DEFAULT_SEMESTER);
   const [groupId, setGroupId] = useState("");
 
   // Only groups that fit the filters and studied in the chosen semester.
   const groups = data.groups.filter(
-    (g) =>
-      place.specialtyMatches(g.specialtyId) &&
-      data.assignments.some((a) => a.groupId === g.id && a.semester === semester),
+    (group) =>
+      structureFilter.specialtyMatches(group.specialtyId) &&
+      data.teachingAssignments.some(
+        (assignment) => assignment.groupId === group.id && assignment.semester === semester,
+      ),
   );
-  const group = groups.find((g) => g.id === groupId) ?? groups[0];
+  const group = groups.find((candidate) => candidate.id === groupId) ?? groups[0];
   const progress = group ? groupProgress(data, group.id, semester) : null;
 
   return (
@@ -37,12 +40,12 @@ export default function ProgressPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <StructureFilters place={place} />
+          <StructureFilters filter={structureFilter} />
           <DropdownFilter
             label="Խումբ"
             value={group?.id ?? ""}
             onChange={setGroupId}
-            options={groups.map((g) => ({ value: g.id, label: g.code }))}
+            options={groups.map((candidate) => ({ value: candidate.id, label: candidate.code }))}
           />
           <SemesterFilter value={semester} onChange={setSemester} />
         </div>
@@ -53,13 +56,14 @@ export default function ProgressPage() {
       ) : (
         <>
           <ProgressTable progress={progress} />
-          <SummaryTable rows={progress.rows} />
+          <CategoryCountTable rows={progress.rows} />
         </>
       )}
     </>
   );
 }
 
+/** One row per student: the result of every subject, the semester ՄՈԳ and the առաջադիմություն category. */
 function ProgressTable({ progress }) {
   const { subjects, rows } = progress;
 
@@ -71,9 +75,9 @@ function ProgressTable({ progress }) {
             <tr>
               <th className="num">Հ/Հ</th>
               <th>Ազգանուն Անուն Հայրանուն</th>
-              {subjects.map((s) => (
-                <th key={s.id} className="progress-table__subject">
-                  {s.name}
+              {subjects.map((subject) => (
+                <th key={subject.id} className="progress-table__subject">
+                  {subject.name}
                 </th>
               ))}
               <th className="num">Կիս. ՄՈԳ</th>
@@ -82,21 +86,21 @@ function ProgressTable({ progress }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ student, results, summary }, i) => (
+            {rows.map(({ student, results, summary }, index) => (
               <tr key={student.id}>
-                <td className="num">{i + 1}</td>
+                <td className="num">{index + 1}</td>
                 <td className="nowrap">
                   {fullName(student)} ({FUNDING_TYPES[student.funding].short})
                 </td>
                 {results.map(({ subject, result }) => (
-                  <td key={subject.id} className={`num ${result && !result.passed ? "cell--failed" : ""}`}>
+                  <td key={subject.id} className={`num ${result && !result.hasPassed ? "cell--failed" : ""}`}>
                     {result ? result.label : "—"}
                   </td>
                 ))}
                 <td className="num nowrap">
                   {summary ? `${formatNumber(summary.gpa)} (${formatNumber(summary.averageScore)})` : "—"}
                 </td>
-                <td>{summary?.category ?? "—"}</td>
+                <td>{summary?.progressCategory ?? "—"}</td>
                 <td className="table__actions">
                   <Link to={`/students/${student.id}/transcript`} className="btn btn--ghost btn--sm">
                     Տեղեկանք
@@ -111,17 +115,20 @@ function ProgressTable({ progress }) {
   );
 }
 
-/** Counts per category, split by Պ (state funded), Վ (paid), Ը (total). */
-function SummaryTable({ rows }) {
+/** How many students are in each category, split into Պ (state funded), Վ (paid) and Ը (all). */
+function CategoryCountTable({ rows }) {
   const columns = [
-    { label: "Ուսանող", filter: () => true }, // everyone in the group
-    ...PROGRESS_CATEGORIES.map((c) => ({ label: c, filter: (r) => r.summary?.category === c })),
-    { label: "Պարտք ունեն", filter: (r) => Boolean(r.summary?.hasDebt) },
+    { label: "Ուսանող", isCounted: () => true }, // everyone in the group
+    ...PROGRESS_CATEGORIES.map((category) => ({
+      label: category,
+      isCounted: (row) => row.summary?.progressCategory === category,
+    })),
+    { label: "Պարտք ունեն", isCounted: (row) => Boolean(row.summary?.hasAcademicDebt) },
   ];
 
-  // funding: "state" | "paid" | undefined (= both)
+  // funding: "state" | "paid" | nothing (= both)
   const count = (column, funding) =>
-    rows.filter((r) => column.filter(r) && (!funding || r.student.funding === funding)).length;
+    rows.filter((row) => column.isCounted(row) && (!funding || row.student.funding === funding)).length;
 
   return (
     <section className="card card--flush">
@@ -129,17 +136,17 @@ function SummaryTable({ rows }) {
         <table className="table summary-table">
           <thead>
             <tr>
-              {columns.map((c) => (
-                <th key={c.label} colSpan={3} className="center">
-                  {c.label}
+              {columns.map((column) => (
+                <th key={column.label} colSpan={3} className="center">
+                  {column.label}
                 </th>
               ))}
             </tr>
             <tr>
-              {columns.flatMap((c) =>
-                ["Պ", "Վ", "Ը"].map((x) => (
-                  <th key={c.label + x} className="center">
-                    {x}
+              {columns.flatMap((column) =>
+                ["Պ", "Վ", "Ը"].map((part) => (
+                  <th key={column.label + part} className="center">
+                    {part}
                   </th>
                 )),
               )}
@@ -147,15 +154,15 @@ function SummaryTable({ rows }) {
           </thead>
           <tbody>
             <tr>
-              {columns.flatMap((c) => [
-                <td key={c.label + "Պ"} className="center">
-                  {count(c, "state")}
+              {columns.flatMap((column) => [
+                <td key={column.label + "Պ"} className="center">
+                  {count(column, "state")}
                 </td>,
-                <td key={c.label + "Վ"} className="center">
-                  {count(c, "paid")}
+                <td key={column.label + "Վ"} className="center">
+                  {count(column, "paid")}
                 </td>,
-                <td key={c.label + "Ը"} className="center strong">
-                  {count(c)}
+                <td key={column.label + "Ը"} className="center strong">
+                  {count(column)}
                 </td>,
               ])}
             </tr>

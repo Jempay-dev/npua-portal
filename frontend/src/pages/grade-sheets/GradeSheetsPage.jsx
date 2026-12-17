@@ -1,3 +1,7 @@
+// Տեղեկագրեր of the դեկանատ's ինստիտուտ; a row opens the grade sheet.
+// Filters: Ամբիոն → Մասնագիտություն (of the group) → Խումբ, then the semester and the step (status).
+// The "Դասավանդող ամբիոն" column is the ամբիոն that teaches the subject and sends the sheet.
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
@@ -11,33 +15,33 @@ import { CURRENT_TERM, CURRENT_YEAR, GRADE_SHEET_STATUSES } from "../../data/con
 import { semesterKey } from "../../helpers/semesters.js";
 import { toSelectOptions } from "../../helpers/format.js";
 
-// Տեղեկագրեր of the դեկանատ's ինստիտուտ.
-// Filters: Ամբիոն → Մասնագիտություն (of the group) → Խումբ, then semester and status.
-// The "Դասավանդող ամբիոն" column is the ամբիոն that teaches the subject and sends the sheet.
-
 export default function GradeSheetsPage() {
   const navigate = useNavigate();
   const data = useVisibleData();
-  const place = useStructureFilter(data);
+  const structureFilter = useStructureFilter(data);
 
   const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
   const [status, setStatus] = useState("");
   const [groupId, setGroupId] = useState("");
 
-  const groupChoices = data.groups.filter((g) => place.specialtyMatches(g.specialtyId));
-  const shownGroupId = groupChoices.some((g) => g.id === groupId) ? groupId : "";
+  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
+  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
 
-  const rows = data.sheets
-    .map((s) => gradeSheetDetails(data, s))
+  const rows = data.gradeSheets
+    .map((gradeSheet) => gradeSheetDetails(data, gradeSheet))
     .filter(
-      (d) =>
-        d.assignment.semester === semester &&
-        (!status || d.sheet.status === status) &&
-        place.specialtyMatches(d.group.specialtyId) &&
-        (!shownGroupId || d.group.id === shownGroupId),
+      (details) =>
+        details.teachingAssignment.semester === semester &&
+        (!status || details.gradeSheet.status === status) &&
+        structureFilter.specialtyMatches(details.group.specialtyId) &&
+        (!selectedGroupId || details.group.id === selectedGroupId),
     )
-    .map((d) => ({ id: d.sheet.id, ...d }))
-    .sort((a, b) => a.group.code.localeCompare(b.group.code) || a.subject.name.localeCompare(b.subject.name, "hy"));
+    .map((details) => ({ id: details.gradeSheet.id, ...details }))
+    .sort(
+      (first, second) =>
+        first.group.code.localeCompare(second.group.code) ||
+        first.subject.name.localeCompare(second.subject.name, "hy"),
+    );
 
   return (
     <>
@@ -45,20 +49,20 @@ export default function GradeSheetsPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <StructureFilters place={place} />
+          <StructureFilters filter={structureFilter} />
           <DropdownFilter
             label="Խումբ"
-            value={shownGroupId}
+            value={selectedGroupId}
             onChange={setGroupId}
-            allLabel="Բոլոր խմբերը"
-            options={groupChoices.map((g) => ({ value: g.id, label: g.code }))}
+            allOptionLabel="Բոլոր խմբերը"
+            options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
           />
           <SemesterFilter value={semester} onChange={setSemester} />
           <DropdownFilter
             label="Կարգավիճակ"
             value={status}
             onChange={setStatus}
-            allLabel="Բոլորը"
+            allOptionLabel="Բոլորը"
             options={toSelectOptions(GRADE_SHEET_STATUSES)}
           />
         </div>
@@ -67,14 +71,18 @@ export default function GradeSheetsPage() {
       <section className="card card--flush">
         <DataTable
           rows={rows}
-          empty="Տեղեկագրեր չեն գտնվել"
-          onRowClick={(r) => navigate(`/sheets/${r.id}`)}
+          emptyText="Տեղեկագրեր չեն գտնվել"
+          onRowClick={(row) => navigate(`/sheets/${row.id}`)}
           columns={[
-            { key: "group", label: "Խումբ", render: (r) => r.group.code },
-            { key: "subject", label: "Առարկա", render: (r) => r.subject.name },
-            { key: "department", label: "Դասավանդող ամբիոն", render: (r) => r.department.name },
-            { key: "responsible", label: "Պատասխանատու", render: (r) => r.responsibleTeachersText },
-            { key: "status", label: "Կարգավիճակ", render: (r) => <GradeSheetStatusBadge status={r.sheet.status} /> },
+            { key: "group", label: "Խումբ", render: (row) => row.group.code },
+            { key: "subject", label: "Առարկա", render: (row) => row.subject.name },
+            { key: "department", label: "Դասավանդող ամբիոն", render: (row) => row.department.name },
+            { key: "responsible", label: "Պատասխանատու", render: (row) => row.responsibleTeachersText },
+            {
+              key: "status",
+              label: "Կարգավիճակ",
+              render: (row) => <GradeSheetStatusBadge status={row.gradeSheet.status} />,
+            },
           ]}
         />
       </section>

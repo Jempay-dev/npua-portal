@@ -1,3 +1,5 @@
+// Account activation, step 2: choosing a password (after the code was checked on ActivateAccountPage).
+
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import TextField from "../../components/login/TextField.jsx";
@@ -11,25 +13,25 @@ export default function CreatePasswordPage() {
   const email = state?.email;
 
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [repeatedPassword, setRepeatedPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   // This step only makes sense after the code was verified.
   if (!email) return <Navigate to="/activate" replace />;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const problem = newPasswordProblem(password, confirm);
+  const sendForm = async (event) => {
+    event.preventDefault();
+    const problem = newPasswordProblem(password, repeatedPassword);
     if (problem) return setError(problem);
     setError("");
-    setLoading(true);
+    setIsLoading(true);
     try {
       await activateAccount({ email, password });
       navigate("/login", { replace: true });
-    } catch (err) {
-      setError(err.message);
-      setLoading(false);
+    } catch (failure) {
+      setError(failure.message);
+      setIsLoading(false);
     }
   };
 
@@ -42,7 +44,7 @@ export default function CreatePasswordPage() {
         </p>
       </header>
 
-      <form className="auth__form auth__form--tight" onSubmit={handleSubmit} noValidate>
+      <form className="auth__form auth__form--tight" onSubmit={sendForm} noValidate>
         <TextField label="Համալսարանական էլ. հասցե" type="email" value={email} verified />
         <TextField
           label="Նոր գաղտնաբառ"
@@ -51,7 +53,7 @@ export default function CreatePasswordPage() {
           placeholder="Ստեղծեք գաղտնաբառ"
           autoComplete="new-password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(event) => setPassword(event.target.value)}
         />
         <TextField
           label="Հաստատեք գաղտնաբառը"
@@ -59,15 +61,15 @@ export default function CreatePasswordPage() {
           type="password"
           placeholder="Կրկին մուտքագրեք գաղտնաբառը"
           autoComplete="new-password"
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
+          value={repeatedPassword}
+          onChange={(event) => setRepeatedPassword(event.target.value)}
         />
         <p className={error ? "form-error" : "hint"} role={error ? "alert" : undefined}>
           {error || PASSWORD_HINT}
         </p>
 
-        <button type="submit" className="btn-primary" disabled={loading}>
-          {loading ? "Ակտիվացվում է…" : "Ակտիվացնել հաշիվը"}
+        <button type="submit" className="btn-primary" disabled={isLoading}>
+          {isLoading ? "Ակտիվացվում է…" : "Ակտիվացնել հաշիվը"}
         </button>
       </form>
 

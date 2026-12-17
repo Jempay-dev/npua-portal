@@ -1,22 +1,26 @@
-// Small display helpers.
+// Small helpers that turn data into text for the screen: names, dates, numbers, dropdown choices, search.
 
+/** "Ազգանուն Անուն Հայրանուն" of a person, or "—". */
 export const fullName = (person) =>
   person ? [person.lastName, person.firstName, person.middleName].filter(Boolean).join(" ") : "—";
 
-export const shortName = (person) => (person ? `${person.lastName} ${person.firstName?.[0] ?? ""}.` : "—");
-
 /** "2026-01-15" → "15.01.2026" */
-export function formatDate(iso) {
-  if (!iso) return "—";
-  const [y, m, d] = iso.split("-");
-  return `${d}.${m}.${y}`;
+export function formatDate(date) {
+  if (!date) return "—";
+  const [year, month, day] = date.split("-");
+  return `${day}.${month}.${year}`;
 }
 
-/** { key: "Label" } or { key: { label } } → [{ value, label }] for <select>s. */
-export const toSelectOptions = (obj) => Object.entries(obj).map(([value, v]) => ({ value, label: v.label ?? v }));
+/** 3.456 → "3.46" (two digits after the point by default); "—" when there is no number. */
+export const formatNumber = (number, digits = 2) =>
+  typeof number === "number" && !Number.isNaN(number) ? number.toFixed(digits) : "—";
 
-/** Case-insensitive "contains" check for search boxes. */
-export const textMatches = (text, query) =>
+/** { key: "Text" } or { key: { label: "Text" } } → [{ value, label }], the choices of a dropdown. */
+export const toSelectOptions = (list) =>
+  Object.entries(list).map(([value, text]) => ({ value, label: text.label ?? text }));
+
+/** Search boxes: does the text contain what was typed? (small and capital letters are the same) */
+export const textMatches = (text, searchedText) =>
   String(text ?? "")
     .toLowerCase()
-    .includes(query.trim().toLowerCase());
+    .includes(searchedText.trim().toLowerCase());

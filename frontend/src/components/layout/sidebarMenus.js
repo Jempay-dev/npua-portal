@@ -1,4 +1,6 @@
-// Sidebar menu. Which items a user sees depends on their type and permissions.
+// The sidebar menus, one per kind of user, in the order they are shown.
+// { section } is a small grey heading; { path, label, icon } is a link.
+// permission: shown only to accounts with that permission. onlyForHead: shown only to an ամբիոնի վարիչ.
 
 import {
   BookIcon,
@@ -18,53 +20,54 @@ import {
 
 // Ուսումնական մաս: makes ինստիտուտներ, rooms and the Քննատախտակ; everything else is view only.
 const ACADEMIC_OFFICE_MENU = [
-  { to: "/", label: "Գլխավոր", icon: HomeIcon },
+  { path: "/", label: "Գլխավոր", icon: HomeIcon },
   { section: "Կառուցվածք" },
-  { to: "/institutes", label: "Ինստիտուտներ", icon: UniversityIcon },
-  { to: "/departments", label: "Ամբիոններ", icon: BuildingIcon },
-  { to: "/specialties", label: "Մասնագիտություններ", icon: ListIcon },
+  { path: "/institutes", label: "Ինստիտուտներ", icon: UniversityIcon },
+  { path: "/departments", label: "Ամբիոններ", icon: BuildingIcon },
+  { path: "/specialties", label: "Մասնագիտություններ", icon: ListIcon },
   { section: "Տվյալներ" },
-  { to: "/students", label: "Ուսանողներ", icon: StudentIcon },
-  { to: "/groups", label: "Խմբեր", icon: GroupIcon },
-  { to: "/subjects", label: "Առարկաներ", icon: BookIcon },
-  { to: "/rooms", label: "Դասասենյակներ", icon: DoorIcon },
-  { to: "/users", label: "Օգտատերեր", icon: UserCogIcon },
+  { path: "/students", label: "Ուսանողներ", icon: StudentIcon },
+  { path: "/groups", label: "Խմբեր", icon: GroupIcon },
+  { path: "/subjects", label: "Առարկաներ", icon: BookIcon },
+  { path: "/rooms", label: "Դասասենյակներ", icon: DoorIcon },
+  { path: "/users", label: "Օգտատերեր", icon: UserCogIcon },
   { section: "Քննություններ" },
-  { to: "/schedule", label: "Քննատախտակ", icon: CalendarIcon },
+  { path: "/schedule", label: "Քննատախտակ", icon: CalendarIcon },
 ];
 
 const DEANS_OFFICE_MENU = [
-  { to: "/", label: "Գլխավոր", icon: HomeIcon },
+  { path: "/", label: "Գլխավոր", icon: HomeIcon },
   { section: "Տվյալներ" },
-  { to: "/departments", label: "Ամբիոններ", icon: BuildingIcon },
-  { to: "/specialties", label: "Մասնագիտություններ", icon: ListIcon },
-  { to: "/students", label: "Ուսանողներ", icon: StudentIcon },
-  { to: "/groups", label: "Խմբեր", icon: GroupIcon },
-  { to: "/subjects", label: "Առարկաներ", icon: BookIcon },
-  { to: "/rooms", label: "Դասասենյակներ", icon: DoorIcon },
-  { to: "/workload", label: "Բեռնվածություն", icon: LinkIcon },
+  { path: "/departments", label: "Ամբիոններ", icon: BuildingIcon },
+  { path: "/specialties", label: "Մասնագիտություններ", icon: ListIcon },
+  { path: "/students", label: "Ուսանողներ", icon: StudentIcon },
+  { path: "/groups", label: "Խմբեր", icon: GroupIcon },
+  { path: "/subjects", label: "Առարկաներ", icon: BookIcon },
+  { path: "/rooms", label: "Դասասենյակներ", icon: DoorIcon },
+  { path: "/workload", label: "Բեռնվածություն", icon: LinkIcon },
   { section: "Քննություններ" },
-  { to: "/sheets", label: "Տեղեկագրեր", icon: SheetIcon },
-  { to: "/progress", label: "Առաջադիմություն", icon: ChartIcon },
-  { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
+  { path: "/sheets", label: "Տեղեկագրեր", icon: SheetIcon },
+  { path: "/progress", label: "Առաջադիմություն", icon: ChartIcon },
+  { path: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
   { section: "Կառավարում", permission: "manageAccounts" },
-  { to: "/users", label: "Օգտատերեր", icon: UserCogIcon, permission: "manageAccounts" },
+  { path: "/users", label: "Օգտատերեր", icon: UserCogIcon, permission: "manageAccounts" },
 ];
 
 const TEACHER_MENU = [
-  { to: "/department", label: "Ամբիոն", icon: BuildingIcon, headOnly: true },
-  { to: "/", label: "Իմ առարկաները", icon: BookIcon },
-  { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
-  { to: "/department-rooms", label: "Դասասենյակներ", icon: DoorIcon, headOnly: true },
+  { path: "/department", label: "Ամբիոն", icon: BuildingIcon, onlyForHead: true },
+  { path: "/", label: "Իմ առարկաները", icon: BookIcon },
+  { path: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
+  { path: "/department-rooms", label: "Դասասենյակներ", icon: DoorIcon, onlyForHead: true },
 ];
 
 const STUDENT_MENU = [
-  { to: "/", label: "Իմ գնահատականները", icon: SheetIcon },
-  { to: "/my-progress", label: "Առաջադիմություն", icon: ChartIcon },
-  { to: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
+  { path: "/", label: "Իմ գնահատականները", icon: SheetIcon },
+  { path: "/my-progress", label: "Առաջադիմություն", icon: ChartIcon },
+  { path: "/exams", label: "Քննատախտակ", icon: CalendarIcon },
 ];
 
-export function sidebarMenuFor({ isAcademicOffice, isDeansOffice, isStudent, ledDepartment, can }) {
+/** The menu of the signed-in user: only the items their kind of user, permissions and role allow. */
+export function sidebarMenuFor({ isAcademicOffice, isDeansOffice, isStudent, ledDepartment, hasPermission }) {
   const menu = isAcademicOffice
     ? ACADEMIC_OFFICE_MENU
     : isDeansOffice
@@ -73,8 +76,8 @@ export function sidebarMenuFor({ isAcademicOffice, isDeansOffice, isStudent, led
         ? STUDENT_MENU
         : TEACHER_MENU;
   return menu.filter((item) => {
-    if (item.permission && !can(item.permission)) return false;
-    if (item.headOnly && !ledDepartment) return false;
+    if (item.permission && !hasPermission(item.permission)) return false;
+    if (item.onlyForHead && !ledDepartment) return false;
     return true;
   });
 }

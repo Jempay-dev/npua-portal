@@ -13,60 +13,65 @@ import { addItem, readDatabase, newId, updateDatabase, updateItem, useDatabase }
 import { dataOfInstitute } from "../../data/lookups.js";
 import { fullName } from "../../helpers/format.js";
 
+// Card header colors, taken in turn.
 const INSTITUTE_COLORS = ["blue", "green", "teal", "purple"];
 
-const deansOf = (data, instituteId) => data.users.filter((u) => u.type === "dean" && u.instituteId === instituteId);
+const deansOfficeAccountsOf = (data, instituteId) =>
+  data.users.filter((account) => account.type === "deansOffice" && account.instituteId === instituteId);
 
 export default function InstitutesPage() {
   const navigate = useNavigate();
   const data = useDatabase();
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(null); // null = form closed, {} = a new ինստիտուտ, an ինստիտուտ = edit it
 
   const save = (values) => {
     const institute = { shortName: values.shortName.trim(), name: values.name.trim() };
-    const others = data.institutes.filter((i) => i.id !== editing.id);
-    if (others.some((i) => i.name === institute.name)) return alert("Այս անվանումով ինստիտուտ արդեն կա։");
-    if (others.some((i) => i.shortName === institute.shortName))
+    const others = data.institutes.filter((other) => other.id !== editing.id);
+    if (others.some((other) => other.name === institute.name)) return alert("Այս անվանումով ինստիտուտ արդեն կա։");
+    if (others.some((other) => other.shortName === institute.shortName)) {
       return alert("Այս կարճ անվանումով ինստիտուտ արդեն կա։");
+    }
     if (editing.id) updateItem("institutes", editing.id, institute);
     else addItem("institutes", { id: newId("i"), ...institute });
     setEditing(null);
   };
 
   const remove = (institute) => {
-    const departments = data.departments.filter((d) => d.instituteId === institute.id).length;
-    const rooms = data.rooms.filter((r) => r.instituteId === institute.id).length;
-    if (departments || rooms) {
+    const departmentCount = data.departments.filter((department) => department.instituteId === institute.id).length;
+    const roomCount = data.rooms.filter((room) => room.instituteId === institute.id).length;
+    if (departmentCount || roomCount) {
       return alert(
-        `Ինստիտուտը դատարկ չէ (${departments} ամբիոն, ${rooms} լսարան)։ ` +
+        `Ինստիտուտը դատարկ չէ (${departmentCount} ամբիոն, ${roomCount} լսարան)։ ` +
           "Ամբիոնները ջնջում է դեկանատը, լսարանները՝ Դասասենյակներ էջում։",
       );
     }
-    const deans = deansOf(data, institute.id).length;
-    const question = deans
-      ? `Ջնջե՞լ «${institute.name}» ինստիտուտը և նրա դեկանատի ${deans} հաշիվը։`
+    const accountCount = deansOfficeAccountsOf(data, institute.id).length;
+    const question = accountCount
+      ? `Ջնջե՞լ «${institute.name}» ինստիտուտը և նրա դեկանատի ${accountCount} հաշիվը։`
       : `Ջնջե՞լ «${institute.name}» ինստիտուտը։`;
     if (!confirm(question)) return;
     const current = readDatabase();
     updateDatabase({
-      institutes: current.institutes.filter((i) => i.id !== institute.id),
-      users: current.users.filter((u) => !(u.type === "dean" && u.instituteId === institute.id)),
+      institutes: current.institutes.filter((other) => other.id !== institute.id),
+      users: current.users.filter(
+        (account) => !(account.type === "deansOffice" && account.instituteId === institute.id),
+      ),
     });
   };
 
   const fields = [
-    { name: "name", label: "Անվանում", required: true, full: true },
+    { name: "name", label: "Անվանում", required: true, fullWidth: true },
     { name: "shortName", label: "Կարճ անվանում (օր.՝ ՏՀՏԷ)", required: true },
   ];
 
-  const open = (institute) => navigate(`/institutes/${institute.id}`);
+  const openInstitute = (institute) => navigate(`/institutes/${institute.id}`);
 
   return (
     <>
       <PageTitle
         title="Ինստիտուտներ"
         subtitle={`${data.institutes.length} ինստիտուտ`}
-        actions={
+        buttons={
           <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
             <PlusIcon /> Ավելացնել ինստիտուտ
           </button>
@@ -75,16 +80,16 @@ export default function InstitutesPage() {
 
       <div className="group-grid">
         {data.institutes.map((institute, index) => {
-          const own = dataOfInstitute(data, institute.id);
-          const deans = deansOf(data, institute.id);
+          const instituteData = dataOfInstitute(data, institute.id);
+          const deansOfficeAccounts = deansOfficeAccountsOf(data, institute.id);
           return (
             <article
               key={institute.id}
               className="group-card"
               role="link"
               tabIndex={0}
-              onClick={() => open(institute)}
-              onKeyDown={(e) => e.key === "Enter" && open(institute)}
+              onClick={() => openInstitute(institute)}
+              onKeyDown={(event) => event.key === "Enter" && openInstitute(institute)}
             >
               <header
                 className={`group-card__head group-card__head--${INSTITUTE_COLORS[index % INSTITUTE_COLORS.length]}`}
@@ -94,23 +99,26 @@ export default function InstitutesPage() {
               </header>
               <div className="group-card__body">
                 <p className="group-card__department">
-                  Դեկանատ՝ {deans.length ? deans.map((d) => fullName(d)).join(", ") : "նշանակված չէ"}
+                  Դեկանատ՝{" "}
+                  {deansOfficeAccounts.length
+                    ? deansOfficeAccounts.map((account) => fullName(account)).join(", ")
+                    : "նշանակված չէ"}
                 </p>
                 <div className="chips">
-                  <span className="chip">{own.departments.length} ամբիոն</span>
-                  <span className="chip">{own.specialties.length} մասնագիտություն</span>
-                  <span className="chip">{own.groups.length} խումբ</span>
+                  <span className="chip">{instituteData.departments.length} ամբիոն</span>
+                  <span className="chip">{instituteData.specialties.length} մասնագիտություն</span>
+                  <span className="chip">{instituteData.groups.length} խումբ</span>
                 </div>
               </div>
               <footer className="group-card__foot">
                 <span>
-                  <GroupIcon size={16} /> {own.students.length} ուսանող
+                  <GroupIcon size={16} /> {instituteData.students.length} ուսանող
                 </span>
                 {/* Buttons inside the card must not also open the ինստիտուտ page. */}
                 <span
                   className="row-actions"
-                  onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
+                  onClick={(event) => event.stopPropagation()}
+                  onKeyDown={(event) => event.stopPropagation()}
                 >
                   <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(institute)}>
                     <EditIcon size={16} />

@@ -1,36 +1,44 @@
+// A dialog window with a form, built from a list of fields. Every "add" and "edit" on the site uses it.
+//
+// fields: [{ name, label, type, options, required, fullWidth, hiddenWhen }]
+//   type: "text" (the default) | "email" | "number" | "date" | "select" | "checkboxes" | "yesno"
+//         ("yesno" is an Այո / Ոչ choice that gives true / false)
+//   options: the choices of "select" and "checkboxes": [{ value, label }]
+//   required: the form can't be saved while this field is empty
+//   fullWidth: the field takes the whole row instead of half of it
+//   hiddenWhen(values): return true to hide the field (e.g. depending on another field's value)
+// onSubmit(values) gets every field's value; number fields come as numbers.
+
 import { useState } from "react";
 import Dialog from "./Dialog.jsx";
 
-/**
- * A modal with a form built from a list of fields.
- *
- * fields: [{ name, label, type, options, required, full }]
- *   type: "text" | "email" | "number" | "date" | "select" | "checkboxes" | "yesno"
- *   ("yesno" is an Այո / Ոչ choice that gives true / false)
- *   options (select / checkboxes): [{ value, label }]
- *   full: take the whole row instead of half
- *   hidden(values): return true to hide the field
- */
+const EMPTY_VALUE = { checkboxes: [], yesno: false }; // every other type starts as ""
+
 export default function FormDialog({ title, fields, initialValues = {}, submitLabel = "Պահպանել", onSubmit, onClose }) {
-  const [values, updateDatabase] = useState(() => {
-    const start = {};
-    const empty = { checkboxes: [], yesno: false };
-    for (const f of fields) start[f.name] = initialValues[f.name] ?? empty[f.type] ?? "";
-    return start;
+  const [values, setValues] = useState(() => {
+    const startValues = {};
+    for (const field of fields) {
+      startValues[field.name] = initialValues[field.name] ?? EMPTY_VALUE[field.type] ?? "";
+    }
+    return startValues;
   });
   const [error, setError] = useState("");
 
-  const set = (name, value) => updateDatabase((v) => ({ ...v, [name]: value }));
-  const visibleFields = fields.filter((f) => !f.hidden?.(values));
+  const setValue = (name, value) => setValues((current) => ({ ...current, [name]: value }));
+  const visibleFields = fields.filter((field) => !field.hiddenWhen?.(values));
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const missing = visibleFields.find((f) => f.required && String(values[f.name]).trim() === "");
-    if (missing) return setError(`Լրացրեք «${missing.label}» դաշտը։`);
+  const save = (event) => {
+    event.preventDefault();
+    const emptyRequiredField = visibleFields.find(
+      (field) => field.required && String(values[field.name]).trim() === "",
+    );
+    if (emptyRequiredField) return setError(`Լրացրեք «${emptyRequiredField.label}» դաշտը։`);
 
-    // Convert number fields from text to numbers.
+    // Number fields hold text while typing; turn them into numbers.
     const result = { ...values };
-    for (const f of fields) if (f.type === "number" && result[f.name] !== "") result[f.name] = Number(result[f.name]);
+    for (const field of fields) {
+      if (field.type === "number" && result[field.name] !== "") result[field.name] = Number(result[field.name]);
+    }
     onSubmit(result);
   };
 
@@ -49,14 +57,14 @@ export default function FormDialog({ title, fields, initialValues = {}, submitLa
         </>
       }
     >
-      <form id="form-modal" className="form-grid" onSubmit={handleSubmit} noValidate>
-        {visibleFields.map((f) => (
-          <div key={f.name} className={`form-field ${f.full ? "form-field--full" : ""}`}>
+      <form id="form-modal" className="form-grid" onSubmit={save} noValidate>
+        {visibleFields.map((field) => (
+          <div key={field.name} className={`form-field ${field.fullWidth ? "form-field--full" : ""}`}>
             <span className="form-label">
-              {f.label}
-              {f.required && <span className="form-required"> *</span>}
+              {field.label}
+              {field.required && <span className="form-required"> *</span>}
             </span>
-            <FieldInput field={f} value={values[f.name]} onChange={(v) => set(f.name, v)} />
+            <FieldInput field={field} value={values[field.name]} onChange={(value) => setValue(field.name, value)} />
           </div>
         ))}
         {error && <p className="form-error form-field--full">{error}</p>}
@@ -65,13 +73,14 @@ export default function FormDialog({ title, fields, initialValues = {}, submitLa
   );
 }
 
+/** The input of one field, chosen by its type. */
 function FieldInput({ field, value, onChange }) {
   if (field.type === "yesno") {
     return (
       <select
         className="input"
         value={value ? "yes" : "no"}
-        onChange={(e) => onChange(e.target.value === "yes")}
+        onChange={(event) => onChange(event.target.value === "yes")}
         aria-label={field.label}
       >
         <option value="yes">Այո</option>
@@ -82,11 +91,16 @@ function FieldInput({ field, value, onChange }) {
 
   if (field.type === "select") {
     return (
-      <select className="input" value={value} onChange={(e) => onChange(e.target.value)} aria-label={field.label}>
+      <select
+        className="input"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={field.label}
+      >
         <option value="">— Ընտրել —</option>
-        {field.options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
+        {field.options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
@@ -94,13 +108,14 @@ function FieldInput({ field, value, onChange }) {
   }
 
   if (field.type === "checkboxes") {
-    const toggle = (v) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+    const toggleChoice = (choice) =>
+      onChange(value.includes(choice) ? value.filter((chosen) => chosen !== choice) : [...value, choice]);
     return (
       <div className="checkbox-list">
-        {field.options.map((o) => (
-          <label key={o.value} className="checkbox-item">
-            <input type="checkbox" checked={value.includes(o.value)} onChange={() => toggle(o.value)} />
-            {o.label}
+        {field.options.map((option) => (
+          <label key={option.value} className="checkbox-item">
+            <input type="checkbox" checked={value.includes(option.value)} onChange={() => toggleChoice(option.value)} />
+            {option.label}
           </label>
         ))}
       </div>
@@ -112,7 +127,7 @@ function FieldInput({ field, value, onChange }) {
       className="input"
       type={field.type ?? "text"}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(event) => onChange(event.target.value)}
       aria-label={field.label}
       step={field.type === "number" ? "any" : undefined}
     />

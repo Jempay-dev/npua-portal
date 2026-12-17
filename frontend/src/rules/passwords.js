@@ -1,7 +1,11 @@
+// The rule for new passwords (account activation and password reset):
+// at least 8 characters, and typed the same way twice.
+
 export const PASSWORD_HINT = "Օգտագործեք առնվազն 8 նիշ։";
 
-export function newPasswordProblem(password, confirm) {
+/** What is wrong with a new password, or "" when it is fine. */
+export function newPasswordProblem(password, repeatedPassword) {
   if (password.length < 8) return PASSWORD_HINT;
-  if (password !== confirm) return "Գաղտնաբառերը չեն համընկնում։";
+  if (password !== repeatedPassword) return "Գաղտնաբառերը չեն համընկնում։";
   return "";
 }

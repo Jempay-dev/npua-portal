@@ -1,8 +1,12 @@
+// Օգտատերեր: staff accounts only (Դեկանատ and Ամբիոն). Student accounts are made on the Ուսանողներ page.
+// The դեկանատ manages its own ինստիտուտ's accounts. The Ուսումնական մաս sees every staff account, view only
+// (it creates the first դեկանատ account of an ինստիտուտ on the ինստիտուտ's page).
+
 import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
-import ActivationCodeDialog, { newActivationCode } from "../../components/common/ActivationCodeDialog.jsx";
+import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
 import Badge from "../../components/common/Badge.jsx";
 import { FilterBar, SearchBox, DropdownFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
@@ -11,35 +15,32 @@ import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, readDatabase, newId, removeItem, updateItem } from "../../data/database.js";
 import { findById, instituteShortNameOf } from "../../data/lookups.js";
 import { PERMISSIONS, POSITIONS, STAFF_ACCOUNT_TYPES } from "../../data/constants.js";
+import { newActivationCode } from "../../rules/accounts.js";
 import { fullName, textMatches, toSelectOptions } from "../../helpers/format.js";
-
-// Staff accounts only. Student accounts are created on the Ուսանողներ page.
-// The դեկանատ manages its own ինստիտուտ's accounts. The Ուսումնական մաս sees every staff account, view only
-// (it creates the first դեկանատ account of an ինստիտուտ on the Ինստիտուտներ page).
 
 export default function UsersPage() {
   const data = useVisibleData();
-  const { user: me, can, isAcademicOffice } = useCurrentUser();
-  const canEdit = can("manageAccounts");
+  const { user, hasPermission, isAcademicOffice } = useCurrentUser();
+  const canEdit = hasPermission("manageAccounts");
 
   const [search, setSearch] = useState("");
-  const [type, setType] = useState("");
-  const place = useStructureFilter(data);
-  const [editing, setEditing] = useState(null);
-  const [codeFor, setCodeFor] = useState(null); // user whose activation code is shown
+  const [accountType, setAccountType] = useState("");
+  const structureFilter = useStructureFilter(data);
+  const [editing, setEditing] = useState(null); // null = form closed, {…} = a new account, an account = edit it
+  const [accountWithNewCode, setAccountWithNewCode] = useState(null); // whose activation code is shown
 
-  const users = data.users.filter(
-    (u) =>
-      (u.type === "dean" || u.type === "department") &&
+  const accounts = data.users.filter(
+    (account) =>
+      (account.type === "deansOffice" || account.type === "teacher") &&
       // A դեկանատ account has an ինստիտուտ but no ամբիոն.
-      (u.type === "dean"
-        ? !place.departmentId && place.instituteMatches(u.instituteId)
-        : place.departmentMatches(u.departmentId)) &&
-      (textMatches(fullName(u), search) || textMatches(u.email, search)) &&
-      (!type || u.type === type),
+      (account.type === "deansOffice"
+        ? !structureFilter.departmentId && structureFilter.instituteMatches(account.instituteId)
+        : structureFilter.departmentMatches(account.departmentId)) &&
+      (textMatches(fullName(account), search) || textMatches(account.email, search)) &&
+      (!accountType || account.type === accountType),
   );
 
-  const departmentOptions = data.departments.map((d) => ({ value: d.id, label: d.name }));
+  const departmentOptions = data.departments.map((department) => ({ value: department.id, label: department.name }));
 
   const fields = [
     { name: "lastName", label: "Ազգանուն", required: true },
@@ -51,22 +52,22 @@ export default function UsersPage() {
       name: "position",
       label: "Պաշտոն",
       type: "select",
-      options: [...POSITIONS, "Դեկան"].map((p) => ({ value: p, label: p })),
+      options: [...POSITIONS, "Դեկան"].map((position) => ({ value: position, label: position })),
     },
     {
       name: "departmentId",
       label: "Ամբիոն",
       type: "select",
       required: true,
-      full: true,
+      fullWidth: true,
       options: departmentOptions,
-      hidden: (v) => v.type !== "department",
+      hiddenWhen: (values) => values.type !== "teacher",
     },
     {
       name: "permissions",
       label: "Թույլտվություններ",
       type: "checkboxes",
-      full: true,
+      fullWidth: true,
       options: toSelectOptions(PERMISSIONS),
     },
   ];
@@ -74,60 +75,72 @@ export default function UsersPage() {
   const save = (values) => {
     const email = values.email.trim().toLowerCase();
     // Emails are unique in the whole university, not only in this ինստիտուտ.
-    if (readDatabase().users.some((u) => u.email === email && u.id !== editing.id)) {
+    if (readDatabase().users.some((account) => account.email === email && account.id !== editing.id)) {
       return alert("Այս էլ. հասցեով օգտատեր արդեն կա։");
     }
     const changes = {
       ...values,
       email,
-      departmentId: values.type === "department" ? values.departmentId : null,
-      instituteId: values.type === "dean" ? me.instituteId : null, // a դեկանատ account belongs to my ինստիտուտ
+      departmentId: values.type === "teacher" ? values.departmentId : null,
+      instituteId: values.type === "deansOffice" ? user.instituteId : null, // a դեկանատ account of my ինստիտուտ
     };
 
     if (editing.id) {
       updateItem("users", editing.id, changes);
     } else {
-      // New accounts start inactive; the person activates with the one-time code.
-      const user = { id: newId("u"), ...changes, password: null, active: false, activationCode: newActivationCode() };
-      addItem("users", user);
-      setCodeFor(user);
+      // New accounts start inactive; the person activates the account with the one-time code.
+      const account = {
+        id: newId("u"),
+        ...changes,
+        password: null,
+        isActive: false,
+        activationCode: newActivationCode(),
+      };
+      addItem("users", account);
+      setAccountWithNewCode(account);
     }
     setEditing(null);
   };
 
-  const newCode = (user) => {
+  const giveNewCode = (account) => {
     const activationCode = newActivationCode();
-    updateItem("users", user.id, { activationCode, active: false, password: null });
-    setCodeFor({ ...user, activationCode });
+    updateItem("users", account.id, { activationCode, isActive: false, password: null });
+    setAccountWithNewCode({ ...account, activationCode });
   };
 
-  const remove = (user) => {
-    if (data.departments.some((d) => d.headId === user.id)) return alert("Սա ամբիոնի վարիչ է։ Նախ նշանակեք այլ վարիչ։");
-    if (confirm(`Ջնջե՞լ ${fullName(user)} օգտատիրոջը։`)) removeItem("users", user.id);
+  const remove = (account) => {
+    if (data.departments.some((department) => department.headId === account.id)) {
+      return alert("Սա ամբիոնի վարիչ է։ Նախ նշանակեք այլ վարիչ։");
+    }
+    if (confirm(`Ջնջե՞լ ${fullName(account)} օգտատիրոջը։`)) removeItem("users", account.id);
   };
 
   const columns = [
-    { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (u) => fullName(u) },
+    { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (account) => fullName(account) },
     { key: "email", label: "Էլ. հասցե" },
-    { key: "type", label: "Տեսակ", render: (u) => STAFF_ACCOUNT_TYPES[u.type] },
+    { key: "type", label: "Տեսակ", render: (account) => STAFF_ACCOUNT_TYPES[account.type] },
     isAcademicOffice && {
       key: "institute",
       label: "Ինստիտուտ",
-      render: (u) =>
-        u.type === "dean"
-          ? findById(data.institutes, u.instituteId)?.shortName
-          : instituteShortNameOf(data, findById(data.departments, u.departmentId)),
+      render: (account) =>
+        account.type === "deansOffice"
+          ? findById(data.institutes, account.instituteId)?.shortName
+          : instituteShortNameOf(data, findById(data.departments, account.departmentId)),
     },
-    { key: "department", label: "Ամբիոն", render: (u) => findById(data.departments, u.departmentId)?.name ?? "—" },
+    {
+      key: "department",
+      label: "Ամբիոն",
+      render: (account) => findById(data.departments, account.departmentId)?.name ?? "—",
+    },
     { key: "position", label: "Պաշտոն" },
     {
       key: "permissions",
       label: "Թույլտվություններ",
-      render: (u) => (
+      render: (account) => (
         <div className="chips">
-          {u.permissions.map((p) => (
-            <span key={p} className="chip chip--sm">
-              {PERMISSIONS[p]}
+          {account.permissions.map((permission) => (
+            <span key={permission} className="chip chip--sm">
+              {PERMISSIONS[permission]}
             </span>
           ))}
         </div>
@@ -136,23 +149,23 @@ export default function UsersPage() {
     {
       key: "status",
       label: "Կարգավիճակ",
-      render: (u) =>
-        u.active ? <Badge tone="success">Ակտիվ</Badge> : <Badge tone="warning">Սպասում է ակտիվացման</Badge>,
+      render: (account) =>
+        account.isActive ? <Badge tone="success">Ակտիվ</Badge> : <Badge tone="warning">Սպասում է ակտիվացման</Badge>,
     },
     canEdit && {
       key: "actions",
       label: "",
       className: "table__actions",
-      render: (u) => (
+      render: (account) => (
         <div className="row-actions">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => newCode(u)}>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
             Նոր կոդ
           </button>
-          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(u)}>
+          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(account)}>
             <EditIcon />
           </button>
-          {u.id !== me.id && (
-            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(u)}>
+          {account.id !== user.id && (
+            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(account)}>
               <TrashIcon />
             </button>
           )}
@@ -165,13 +178,13 @@ export default function UsersPage() {
     <>
       <PageTitle
         title="Օգտատերեր"
-        subtitle={`${users.length} հաշիվ`}
-        actions={
+        subtitle={`${accounts.length} հաշիվ`}
+        buttons={
           canEdit && (
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => setEditing({ type: "department", permissions: ["enterGrades", "submitSheet"] })}
+              onClick={() => setEditing({ type: "teacher", permissions: ["enterGrades", "sendGradeSheet"] })}
             >
               <PlusIcon /> Նոր հաշիվ
             </button>
@@ -182,19 +195,19 @@ export default function UsersPage() {
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան կամ էլ. հասցեի" />
         <div className="filter-row">
-          <StructureFilters place={place} withSpecialty={false} />
+          <StructureFilters filter={structureFilter} showSpecialty={false} />
           <DropdownFilter
             label="Տեսակ"
-            value={type}
-            onChange={setType}
-            allLabel="Բոլորը"
+            value={accountType}
+            onChange={setAccountType}
+            allOptionLabel="Բոլորը"
             options={toSelectOptions(STAFF_ACCOUNT_TYPES)}
           />
         </div>
       </FilterBar>
 
       <section className="card card--flush">
-        <DataTable columns={columns} rows={users} empty="Օգտատերեր չեն գտնվել" />
+        <DataTable columns={columns} rows={accounts} emptyText="Օգտատերեր չեն գտնվել" />
       </section>
 
       {editing && (
@@ -208,7 +221,9 @@ export default function UsersPage() {
         />
       )}
 
-      {codeFor && <ActivationCodeDialog user={codeFor} onClose={() => setCodeFor(null)} />}
+      {accountWithNewCode && (
+        <ActivationCodeDialog user={accountWithNewCode} onClose={() => setAccountWithNewCode(null)} />
+      )}
     </>
   );
 }
