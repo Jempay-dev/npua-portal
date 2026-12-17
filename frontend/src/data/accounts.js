@@ -1,7 +1,23 @@
-// Changing accounts in the database (the rules about accounts are in rules/accounts.js).
+// Making and changing accounts in the database (the rules about accounts are in rules/accounts.js).
 
-import { updateItem } from "./database.js";
+import { addItem, newId, updateItem } from "./database.js";
 import { newActivationCode } from "../rules/accounts.js";
+
+/**
+ * Adds a new account: it starts inactive, with a one-time activation code.
+ * idPrefix: "u" for staff accounts, "us" for students. Returns the new account (to show its code).
+ */
+export function addAccount(fields, idPrefix = "u") {
+  const account = {
+    id: newId(idPrefix),
+    ...fields,
+    password: null,
+    isActive: false,
+    activationCode: newActivationCode(),
+  };
+  addItem("users", account);
+  return account;
+}
 
 /**
  * Gives an account a new one-time activation code: the account is switched off and its password removed

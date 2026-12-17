@@ -715,7 +715,8 @@ export function createDemoData() {
     users,
     subjects,
     studyPlan,
-    groups: groups.map(({ studentCount, ...group }) => group), // studentCount was only needed above
+    // studentCount and level were only needed above (a group's level comes from its specialty, see levelOfGroup)
+    groups: groups.map(({ studentCount, level, ...group }) => group),
     students,
     rooms: ROOMS,
     teachingAssignments,

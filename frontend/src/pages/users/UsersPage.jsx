@@ -10,13 +10,15 @@ import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.j
 import { AccountStatusBadge } from "../../components/common/Badge.jsx";
 import { FilterBar, SearchBox, DropdownFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
-import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import PermissionChips from "../../components/common/PermissionChips.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
-import { addItem, readDatabase, newId, removeItem, updateItem } from "../../data/database.js";
+import { readDatabase, removeItem, updateItem } from "../../data/database.js";
 import { findById, instituteShortNameOf } from "../../data/lookups.js";
 import { PERMISSIONS, POSITIONS, STAFF_ACCOUNT_TYPES } from "../../data/constants.js";
-import { newActivationCode, newCodeQuestion } from "../../rules/accounts.js";
-import { giveNewActivationCode } from "../../data/accounts.js";
+import { newCodeQuestion } from "../../rules/accounts.js";
+import { addAccount, giveNewActivationCode } from "../../data/accounts.js";
 import { fullName, textMatches, toSelectOptions } from "../../helpers/format.js";
 
 export default function UsersPage() {
@@ -89,16 +91,7 @@ export default function UsersPage() {
     if (editing.id) {
       updateItem("users", editing.id, changes);
     } else {
-      // New accounts start inactive; the person activates the account with the one-time code.
-      const account = {
-        id: newId("u"),
-        ...changes,
-        password: null,
-        isActive: false,
-        activationCode: newActivationCode(),
-      };
-      addItem("users", account);
-      setAccountWithNewCode(account);
+      setAccountWithNewCode(addAccount(changes));
     }
     setEditing(null);
   };
@@ -149,15 +142,7 @@ export default function UsersPage() {
     {
       key: "permissions",
       label: "Թույլտվություններ",
-      render: (account) => (
-        <div className="chips">
-          {account.permissions.map((permission) => (
-            <span key={permission} className="chip chip--sm">
-              {PERMISSIONS[permission]}
-            </span>
-          ))}
-        </div>
-      ),
+      render: (account) => <PermissionChips permissions={account.permissions} />,
     },
     {
       key: "status",
@@ -173,14 +158,8 @@ export default function UsersPage() {
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
             Նոր կոդ
           </button>
-          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(account)}>
-            <EditIcon />
-          </button>
-          {account.id !== user.id && (
-            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(account)}>
-              <TrashIcon />
-            </button>
-          )}
+          <EditButton onClick={() => setEditing(account)} />
+          {account.id !== user.id && <DeleteButton onClick={() => remove(account)} />}
         </div>
       ),
     },

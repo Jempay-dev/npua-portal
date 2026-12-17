@@ -2,6 +2,7 @@
 
 import { Link } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
+import StatCards from "./StatCards.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
 import { ArrowRightIcon } from "../../components/common/Icons.jsx";
@@ -30,14 +31,7 @@ export default function DeansOfficeHomePage() {
     <>
       <PageTitle title={`Բարև, ${user.firstName}`} subtitle="Դեկանատի ընդհանուր պատկերը" />
 
-      <div className="stats">
-        {totals.map((total) => (
-          <Link key={total.label} to={total.path} className="stat-card">
-            <span className="stat-card__value">{total.value}</span>
-            <span className="stat-card__label">{total.label}</span>
-          </Link>
-        ))}
-      </div>
+      <StatCards cards={totals} />
 
       <section className="card">
         <h2 className="card__title">Հաստատման սպասող տեղեկագրեր ({waitingSheets.length})</h2>

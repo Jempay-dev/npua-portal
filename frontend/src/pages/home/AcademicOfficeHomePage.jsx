@@ -1,8 +1,9 @@
 // Գլխավոր of the Ուսումնական մաս: totals for the whole university and one row per ինստիտուտ.
 // The counts per ինստիտուտ use dataOfInstitute — the same rule that limits what its դեկանատ sees.
 
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
+import StatCards from "./StatCards.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import Badge from "../../components/common/Badge.jsx";
 import { useCurrentUser } from "../../CurrentUser.jsx";
@@ -51,14 +52,7 @@ export default function AcademicOfficeHomePage() {
         }
       />
 
-      <div className="stats">
-        {totals.map((total) => (
-          <Link key={total.label} to={total.path} className="stat-card">
-            <span className="stat-card__value">{total.value}</span>
-            <span className="stat-card__label">{total.label}</span>
-          </Link>
-        ))}
-      </div>
+      <StatCards cards={totals} />
 
       <section className="card">
         <h2 className="card__title">Ինստիտուտներ</h2>

@@ -9,16 +9,16 @@ import Badge from "../../components/common/Badge.jsx";
 import { FilterBar, SemesterFilter } from "../../components/common/Filters.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { studentSemesterGrades } from "../../data/lookups.js";
-import { CURRENT_TERM, CURRENT_YEAR, ASSESSMENT_TYPES } from "../../data/constants.js";
+import { ASSESSMENT_TYPES } from "../../data/constants.js";
 import { formatNumber } from "../../helpers/format.js";
-import { semesterKey } from "../../helpers/semesters.js";
+import { CURRENT_SEMESTER } from "../../helpers/semesters.js";
 
 const dashIfEmpty = (value) => value ?? "—";
 
 export default function StudentHomePage() {
   const data = useVisibleData();
   const { student } = useCurrentUser();
-  const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
+  const [semester, setSemester] = useState(CURRENT_SEMESTER);
 
   const rows = studentSemesterGrades(data, student.id, semester);
   const isExam = (row) => row.subject.assessment === "exam";

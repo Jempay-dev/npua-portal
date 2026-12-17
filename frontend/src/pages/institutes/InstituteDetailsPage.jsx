@@ -11,12 +11,14 @@ import FormDialog from "../../components/common/FormDialog.jsx";
 import { AccountStatusBadge } from "../../components/common/Badge.jsx";
 import BackButton from "../../components/common/BackButton.jsx";
 import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
-import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
-import { addItem, readDatabase, newId, removeItem, updateItem, useDatabase } from "../../data/database.js";
+import PermissionChips from "../../components/common/PermissionChips.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { PlusIcon } from "../../components/common/Icons.jsx";
+import { readDatabase, removeItem, updateItem, useDatabase } from "../../data/database.js";
 import { findById, dataOfInstitute, specialtiesOfDepartment, teachersOfDepartment } from "../../data/lookups.js";
 import { PERMISSIONS } from "../../data/constants.js";
-import { newActivationCode, newCodeQuestion } from "../../rules/accounts.js";
-import { giveNewActivationCode } from "../../data/accounts.js";
+import { newCodeQuestion } from "../../rules/accounts.js";
+import { addAccount, giveNewActivationCode } from "../../data/accounts.js";
 import { fullName, toSelectOptions } from "../../helpers/format.js";
 
 const DEANS_OFFICE_POSITIONS = ["Դեկան", "Փոխդեկան", "Մասնագետ"];
@@ -64,18 +66,9 @@ export default function InstituteDetailsPage() {
     if (editing.id) {
       updateItem("users", editing.id, changes);
     } else {
-      const account = {
-        id: newId("u"),
-        type: "deansOffice",
-        instituteId: institute.id,
-        departmentId: null,
-        ...changes,
-        password: null,
-        isActive: false,
-        activationCode: newActivationCode(),
-      };
-      addItem("users", account);
-      setAccountWithNewCode(account);
+      setAccountWithNewCode(
+        addAccount({ type: "deansOffice", instituteId: institute.id, departmentId: null, ...changes }),
+      );
     }
     setEditing(null);
   };
@@ -126,15 +119,7 @@ export default function InstituteDetailsPage() {
             {
               key: "permissions",
               label: "Թույլտվություններ",
-              render: (account) => (
-                <div className="chips">
-                  {account.permissions.map((permission) => (
-                    <span key={permission} className="chip chip--sm">
-                      {PERMISSIONS[permission]}
-                    </span>
-                  ))}
-                </div>
-              ),
+              render: (account) => <PermissionChips permissions={account.permissions} />,
             },
             { key: "status", label: "Կարգավիճակ", render: (account) => <AccountStatusBadge account={account} /> },
             {
@@ -151,17 +136,8 @@ export default function InstituteDetailsPage() {
                       Ապաակտիվացնել
                     </button>
                   )}
-                  <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(account)}>
-                    <EditIcon />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn--danger"
-                    title="Ջնջել"
-                    onClick={() => remove(account)}
-                  >
-                    <TrashIcon />
-                  </button>
+                  <EditButton onClick={() => setEditing(account)} />
+                  <DeleteButton onClick={() => remove(account)} />
                 </div>
               ),
             },

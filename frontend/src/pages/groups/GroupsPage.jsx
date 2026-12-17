@@ -1,27 +1,28 @@
 // Խմբեր: one colored card per group; the whole card opens the group's students.
 // The դեկանատ adds / edits its ինստիտուտ's groups; the Ուսումնական մաս sees all of them, view only.
+// A group's Աստիճան comes from its specialty, and its Կուրս from its admission year.
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
-import { FilterBar, SearchBox, ToggleButtons } from "../../components/common/Filters.jsx";
+import LinkCard, { CardButtons } from "../../components/common/LinkCard.jsx";
+import { EditButton } from "../../components/common/IconButtons.jsx";
+import { FilterBar, SearchBox, DegreeLevelFilter, StudyYearFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
-import { CalendarIcon, EditIcon, GroupIcon, PlusIcon } from "../../components/common/Icons.jsx";
+import { CalendarIcon, GroupIcon, PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, newId, readDatabase, updateItem } from "../../data/database.js";
 import {
-  findById,
   departmentOfGroup,
   instituteShortNameOf,
+  levelOfGroup,
   specialtyOfGroup,
   studentsOfGroup,
 } from "../../data/lookups.js";
-import { CURRENT_TERM, CURRENT_YEAR, DEGREE_LEVELS } from "../../data/constants.js";
-import { studyYearLabel, groupStudyYear, semesterKey } from "../../helpers/semesters.js";
+import { CURRENT_YEAR, DEGREE_LEVELS } from "../../data/constants.js";
+import { CURRENT_SEMESTER, groupStudyYear, studyYearLabel } from "../../helpers/semesters.js";
 import { textMatches } from "../../helpers/format.js";
-
-const CURRENT_SEMESTER = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 
 // Card header colors: one per specialty, taken in turn.
 const SPECIALTY_COLORS = ["blue", "green", "purple", "teal"];
@@ -42,7 +43,7 @@ export default function GroupsPage() {
     (group) =>
       textMatches(group.code, search) &&
       structureFilter.specialtyMatches(group.specialtyId) &&
-      (!level || group.level === level) &&
+      (!level || levelOfGroup(data, group) === level) &&
       (!studyYear || groupStudyYear(group, CURRENT_YEAR) === Number(studyYear)),
   );
 
@@ -64,13 +65,11 @@ export default function GroupsPage() {
     if (readDatabase().groups.some((other) => other.code === code && other.id !== editing.id)) {
       return alert("Այս կոդով խումբ արդեն կա։");
     }
-    const group = { ...values, code, level: findById(data.specialties, values.specialtyId).level };
+    const group = { ...values, code };
     if (editing.id) updateItem("groups", editing.id, group);
     else addItem("groups", { id: newId("g"), ...group });
     setEditing(null);
   };
-
-  const openStudentsOf = (group) => navigate(`/students?group=${group.id}`);
 
   const clearFilters = () => {
     setSearch("");
@@ -103,27 +102,8 @@ export default function GroupsPage() {
           <StructureFilters filter={structureFilter} />
         </div>
         <div className="filter-row filter-row--end">
-          <ToggleButtons
-            label="Աստիճան"
-            value={level}
-            onChange={setLevel}
-            options={[
-              { value: "", label: "Բոլորը" },
-              ...Object.entries(DEGREE_LEVELS).map(([value, degree]) => ({ value, label: degree.label })),
-            ]}
-          />
-          <ToggleButtons
-            label="Կուրս"
-            value={studyYear}
-            onChange={setStudyYear}
-            options={[
-              { value: "", label: "Բոլորը" },
-              ...[1, 2, 3, 4].map((year) => ({
-                value: String(year),
-                label: studyYearLabel(year).replace(" կուրս", ""),
-              })),
-            ]}
-          />
+          <DegreeLevelFilter value={level} onChange={setLevel} />
+          <StudyYearFilter value={studyYear} onChange={setStudyYear} />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
@@ -133,58 +113,44 @@ export default function GroupsPage() {
       <div className="group-grid">
         {groups.map((group) => {
           const specialty = specialtyOfGroup(data, group);
+          const department = departmentOfGroup(data, group);
           const color = SPECIALTY_COLORS[data.specialties.indexOf(specialty) % SPECIALTY_COLORS.length] ?? "blue";
           const subjectCount = data.teachingAssignments.filter(
             (assignment) => assignment.groupId === group.id && assignment.semester === CURRENT_SEMESTER,
           ).length;
           return (
-            // The whole card opens the group's students.
-            <article
+            <LinkCard
               key={group.id}
-              className="group-card"
-              role="link"
-              tabIndex={0}
-              onClick={() => openStudentsOf(group)}
-              onKeyDown={(event) => event.key === "Enter" && openStudentsOf(group)}
+              color={color}
+              title={group.code}
+              subtitle={specialty?.name}
+              onOpen={() => navigate(`/students?group=${group.id}`)}
+              footer={
+                <>
+                  <span>
+                    <GroupIcon size={16} /> {studentsOfGroup(data, group.id).length} ուսանող
+                  </span>
+                  <span>
+                    <CalendarIcon size={16} /> {subjectCount} առարկա
+                  </span>
+                  {canEdit && (
+                    <CardButtons>
+                      <EditButton iconSize={16} onClick={() => setEditing(group)} />
+                    </CardButtons>
+                  )}
+                </>
+              }
             >
-              <header className={`group-card__head group-card__head--${color}`}>
-                <h2 className="group-card__code">{group.code}</h2>
-                <p className="group-card__specialty">{specialty?.name}</p>
-              </header>
-              <div className="group-card__body">
-                <p className="group-card__department">
-                  {isAcademicOffice && `${instituteShortNameOf(data, departmentOfGroup(data, group))} · `}
-                  {departmentOfGroup(data, group)?.name}
-                </p>
-                <div className="chips">
-                  <span className="chip">{studyYearLabel(groupStudyYear(group, CURRENT_YEAR))}</span>
-                  <span className="chip">{DEGREE_LEVELS[group.level].label}</span>
-                  <span className="chip">Ընդ. {group.admissionYear}</span>
-                </div>
+              <p className="group-card__department">
+                {isAcademicOffice && `${instituteShortNameOf(data, department)} · `}
+                {department?.name}
+              </p>
+              <div className="chips">
+                <span className="chip">{studyYearLabel(groupStudyYear(group, CURRENT_YEAR))}</span>
+                <span className="chip">{DEGREE_LEVELS[levelOfGroup(data, group)].label}</span>
+                <span className="chip">Ընդ. {group.admissionYear}</span>
               </div>
-              <footer className="group-card__foot">
-                <span>
-                  <GroupIcon size={16} /> {studentsOfGroup(data, group.id).length} ուսանող
-                </span>
-                <span>
-                  <CalendarIcon size={16} /> {subjectCount} առարկա
-                </span>
-                {canEdit && (
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    title="Խմբագրել"
-                    onClick={(event) => {
-                      event.stopPropagation(); // don't also open the students list
-                      setEditing(group);
-                    }}
-                    onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    <EditIcon size={16} />
-                  </button>
-                )}
-              </footer>
-            </article>
+            </LinkCard>
           );
         })}
       </div>

@@ -9,8 +9,8 @@ import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
 import { FilterBar, SemesterFilter } from "../../components/common/Filters.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { findById, subjectWithPlan, responsibleTeacherIds, gradeSheetOf } from "../../data/lookups.js";
-import { COMMISSION_LABEL, CURRENT_TERM, CURRENT_YEAR, ASSESSMENT_TYPES } from "../../data/constants.js";
-import { semesterKey } from "../../helpers/semesters.js";
+import { COMMISSION_LABEL, ASSESSMENT_TYPES } from "../../data/constants.js";
+import { CURRENT_SEMESTER } from "../../helpers/semesters.js";
 
 /** What a teacher does in one subject: is responsible for the grade sheet, gives the lectures, the labs. */
 function teacherRoles(data, teachingAssignment, userId) {
@@ -28,7 +28,7 @@ export default function TeacherHomePage() {
   const navigate = useNavigate();
   const data = useVisibleData();
   const { user } = useCurrentUser();
-  const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
+  const [semester, setSemester] = useState(CURRENT_SEMESTER);
 
   const rows = data.teachingAssignments
     .filter((assignment) => assignment.semester === semester)

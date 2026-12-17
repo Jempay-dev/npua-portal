@@ -10,16 +10,28 @@ import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import { AccountStatusBadge } from "../../components/common/Badge.jsx";
 import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
-import { FilterBar, SearchBox, ToggleButtons, DropdownFilter } from "../../components/common/Filters.jsx";
+import {
+  FilterBar,
+  SearchBox,
+  DropdownFilter,
+  DegreeLevelFilter,
+  StudyYearFilter,
+} from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
-import { ChartIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { ChartIcon, PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, readDatabase, newId, updateDatabase, updateItem } from "../../data/database.js";
-import { findById, departmentOfGroup, instituteShortNameOf, specialtyOfGroup } from "../../data/lookups.js";
-import { CURRENT_YEAR, FUNDING_TYPES, GENDERS, DEGREE_LEVELS } from "../../data/constants.js";
-import { newActivationCode } from "../../rules/accounts.js";
-import { giveNewActivationCode } from "../../data/accounts.js";
-import { studyYearLabel, groupStudyYear } from "../../helpers/semesters.js";
+import { addAccount, giveNewActivationCode } from "../../data/accounts.js";
+import {
+  findById,
+  departmentOfGroup,
+  instituteShortNameOf,
+  levelOfGroup,
+  specialtyOfGroup,
+} from "../../data/lookups.js";
+import { CURRENT_YEAR, FUNDING_TYPES, GENDERS } from "../../data/constants.js";
+import { groupStudyYear } from "../../helpers/semesters.js";
 import { formatDate, fullName, textMatches, toSelectOptions } from "../../helpers/format.js";
 
 export default function StudentsPage() {
@@ -30,30 +42,25 @@ export default function StudentsPage() {
   const [addressParameters] = useSearchParams();
 
   const [search, setSearch] = useState("");
-  const [groupId, setGroupId] = useState(addressParameters.get("group") ?? "");
   const [funding, setFunding] = useState("");
   const [admissionYear, setAdmissionYear] = useState("");
   const [level, setLevel] = useState("");
   const [studyYear, setStudyYear] = useState("");
-  const structureFilter = useStructureFilter(data);
+  // Only groups that fit the chosen ինստիտուտ / ամբիոն / մասնագիտություն / աստիճան / կուրս can be picked.
+  const structureFilter = useStructureFilter(data, {
+    initialGroupId: addressParameters.get("group") ?? "",
+    extraGroupTest: (group) =>
+      (!level || levelOfGroup(data, group) === level) &&
+      (!studyYear || groupStudyYear(group, CURRENT_YEAR) === Number(studyYear)),
+  });
   const [editing, setEditing] = useState(null); // null = form closed, {} = a new student, a student = edit them
   const [accountWithNewCode, setAccountWithNewCode] = useState(null); // whose activation code is shown
 
   const groupOf = (student) => findById(data.groups, student.groupId);
 
-  // Only groups that fit the chosen ինստիտուտ / ամբիոն / մասնագիտություն / աստիճան / կուրս can be picked.
-  const groupChoices = data.groups.filter(
-    (group) =>
-      structureFilter.specialtyMatches(group.specialtyId) &&
-      (!level || group.level === level) &&
-      (!studyYear || groupStudyYear(group, CURRENT_YEAR) === Number(studyYear)),
-  );
-  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
-
   const students = data.students.filter(
     (student) =>
-      groupChoices.some((group) => group.id === student.groupId) &&
-      (!selectedGroupId || student.groupId === selectedGroupId) &&
+      structureFilter.groupMatches(student.groupId) &&
       (!funding || student.funding === funding) &&
       (!admissionYear || student.admissionDate?.startsWith(admissionYear)) &&
       textMatches(fullName(student), search),
@@ -68,7 +75,6 @@ export default function StudentsPage() {
 
   const clearFilters = () => {
     setSearch("");
-    setGroupId("");
     setFunding("");
     setAdmissionYear("");
     setLevel("");
@@ -151,29 +157,28 @@ export default function StudentsPage() {
     if (readDatabase().users.some((account) => account.email === student.email)) {
       return alert("Այս էլ. հասցեով հաշիվ արդեն կա։");
     }
-    const account = {
-      id: newId("us"),
-      type: "student",
-      studentId: student.id,
-      lastName: student.lastName,
-      firstName: student.firstName,
-      middleName: student.middleName,
-      departmentId: null,
-      position: "Ուսանող",
-      email: student.email,
-      password: null,
-      isActive: false,
-      activationCode: newActivationCode(),
-      permissions: [],
-    };
-    addItem("users", account);
+    const account = addAccount(
+      {
+        type: "student",
+        studentId: student.id,
+        lastName: student.lastName,
+        firstName: student.firstName,
+        middleName: student.middleName,
+        departmentId: null,
+        position: "Ուսանող",
+        email: student.email,
+        permissions: [],
+      },
+      "us",
+    );
     setAccountWithNewCode(account);
   };
 
+  // The button is shown only for accounts that are not active, so nobody is signed out by it.
   const giveNewCode = (account) => setAccountWithNewCode(giveNewActivationCode(account));
 
   const columns = [
-    { key: "group", label: "Խումբ", render: (student) => findById(data.groups, student.groupId)?.code },
+    { key: "group", label: "Խումբ", render: (student) => groupOf(student)?.code },
     { key: "name", label: "Ազգանուն Անուն Հայրանուն", className: "nowrap", render: (student) => fullName(student) },
     { key: "gender", label: "Սեռ", render: (student) => GENDERS[student.gender] },
     { key: "birthDate", label: "Ծննդյան ամսաթիվ", render: (student) => formatDate(student.birthDate) },
@@ -238,12 +243,8 @@ export default function StudentsPage() {
           </Link>
           {canEdit && (
             <>
-              <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(student)}>
-                <EditIcon />
-              </button>
-              <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(student)}>
-                <TrashIcon />
-              </button>
+              <EditButton onClick={() => setEditing(student)} />
+              <DeleteButton onClick={() => remove(student)} />
             </>
           )}
         </div>
@@ -268,14 +269,7 @@ export default function StudentsPage() {
       <FilterBar>
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվան" />
         <div className="filter-row">
-          <StructureFilters filter={structureFilter} />
-          <DropdownFilter
-            label="Խումբ"
-            value={selectedGroupId}
-            onChange={setGroupId}
-            allOptionLabel="Բոլոր խմբերը"
-            options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
-          />
+          <StructureFilters filter={structureFilter} showGroup />
           <DropdownFilter
             label="Ընդունման տարի"
             value={admissionYear}
@@ -292,27 +286,8 @@ export default function StudentsPage() {
           />
         </div>
         <div className="filter-row filter-row--end">
-          <ToggleButtons
-            label="Աստիճան"
-            value={level}
-            onChange={setLevel}
-            options={[
-              { value: "", label: "Բոլորը" },
-              ...Object.entries(DEGREE_LEVELS).map(([value, degree]) => ({ value, label: degree.label })),
-            ]}
-          />
-          <ToggleButtons
-            label="Կուրս"
-            value={studyYear}
-            onChange={setStudyYear}
-            options={[
-              { value: "", label: "Բոլորը" },
-              ...[1, 2, 3, 4].map((year) => ({
-                value: String(year),
-                label: studyYearLabel(year).replace(" կուրս", ""),
-              })),
-            ]}
-          />
+          <DegreeLevelFilter value={level} onChange={setLevel} />
+          <StudyYearFilter value={studyYear} onChange={setStudyYear} />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>

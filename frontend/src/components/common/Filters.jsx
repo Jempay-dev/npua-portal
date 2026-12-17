@@ -1,8 +1,8 @@
 // The pieces of the filter box above a list: the box itself, a search box, dropdowns, number boxes,
-// the semester dropdown and a row of toggle buttons.
+// the semester dropdown, a row of toggle buttons, and the Աստիճան / Կուրս buttons used by several lists.
 
-import { ACADEMIC_YEARS } from "../../data/constants.js";
-import { semesterKey, semesterLabel } from "../../helpers/semesters.js";
+import { ACADEMIC_YEARS, DEGREE_LEVELS } from "../../data/constants.js";
+import { ordinal, semesterKey, semesterLabel } from "../../helpers/semesters.js";
 import { SearchIcon } from "./Icons.jsx";
 
 /** The white box that holds the search and filter controls above a list. */
@@ -88,4 +88,22 @@ export function ToggleButtons({ label, value, onChange, options }) {
       </div>
     </div>
   );
+}
+
+/** Աստիճան: Բոլորը | Բակալավր | Մագիստրոս ("" = all). */
+export function DegreeLevelFilter({ value, onChange }) {
+  const options = [
+    { value: "", label: "Բոլորը" },
+    ...Object.entries(DEGREE_LEVELS).map(([level, { label }]) => ({ value: level, label })),
+  ];
+  return <ToggleButtons label="Աստիճան" value={value} onChange={onChange} options={options} />;
+}
+
+/** Կուրս (year of study): Բոլորը | 1-ին | 2-րդ | 3-րդ | 4-րդ ("" = all; the values are "1"…"4"). */
+export function StudyYearFilter({ value, onChange }) {
+  const options = [
+    { value: "", label: "Բոլորը" },
+    ...[1, 2, 3, 4].map((studyYear) => ({ value: String(studyYear), label: ordinal(studyYear) })),
+  ];
+  return <ToggleButtons label="Կուրս" value={value} onChange={onChange} options={options} />;
 }

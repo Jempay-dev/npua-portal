@@ -10,7 +10,8 @@ import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import { SHARED_ROOM, UNIVERSITY_ROOM, roomTableColumns, roomMatchesFilters } from "./roomTable.jsx";
 import { FilterBar, NumberFilter, SearchBox, DropdownFilter } from "../../components/common/Filters.jsx";
-import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, newId, removeItem, updateItem } from "../../data/database.js";
 
@@ -104,12 +105,8 @@ export default function RoomsPage() {
     if (isAcademicOffice) {
       return (
         <div className="row-actions">
-          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(room)}>
-            <EditIcon />
-          </button>
-          <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(room)}>
-            <TrashIcon />
-          </button>
+          <EditButton onClick={() => setEditing(room)} />
+          <DeleteButton onClick={() => remove(room)} />
         </div>
       );
     }
@@ -117,9 +114,7 @@ export default function RoomsPage() {
     if (!canChooseDepartment || room.instituteId !== userInstituteId) return null;
     return (
       <div className="row-actions">
-        <button type="button" className="icon-btn" title="Կապել ամբիոնի հետ" onClick={() => setEditing(room)}>
-          <EditIcon />
-        </button>
+        <EditButton title="Կապել ամբիոնի հետ" onClick={() => setEditing(room)} />
       </div>
     );
   };

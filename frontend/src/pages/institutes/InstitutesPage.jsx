@@ -8,7 +8,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
-import { EditIcon, GroupIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import LinkCard, { CardButtons } from "../../components/common/LinkCard.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { GroupIcon, PlusIcon } from "../../components/common/Icons.jsx";
 import { addItem, readDatabase, newId, updateDatabase, updateItem, useDatabase } from "../../data/database.js";
 import { dataOfInstitute } from "../../data/lookups.js";
 import { fullName } from "../../helpers/format.js";
@@ -64,8 +66,6 @@ export default function InstitutesPage() {
     { name: "shortName", label: "Կարճ անվանում (օր.՝ ՏՀՏԷ)", required: true },
   ];
 
-  const openInstitute = (institute) => navigate(`/institutes/${institute.id}`);
-
   return (
     <>
       <PageTitle
@@ -83,57 +83,36 @@ export default function InstitutesPage() {
           const instituteData = dataOfInstitute(data, institute.id);
           const deansOfficeAccounts = deansOfficeAccountsOf(data, institute.id);
           return (
-            <article
+            <LinkCard
               key={institute.id}
-              className="group-card"
-              role="link"
-              tabIndex={0}
-              onClick={() => openInstitute(institute)}
-              onKeyDown={(event) => event.key === "Enter" && openInstitute(institute)}
+              color={INSTITUTE_COLORS[index % INSTITUTE_COLORS.length]}
+              title={institute.shortName}
+              subtitle={institute.name}
+              onOpen={() => navigate(`/institutes/${institute.id}`)}
+              footer={
+                <>
+                  <span>
+                    <GroupIcon size={16} /> {instituteData.students.length} ուսանող
+                  </span>
+                  <CardButtons>
+                    <EditButton iconSize={16} onClick={() => setEditing(institute)} />
+                    <DeleteButton iconSize={16} onClick={() => remove(institute)} />
+                  </CardButtons>
+                </>
+              }
             >
-              <header
-                className={`group-card__head group-card__head--${INSTITUTE_COLORS[index % INSTITUTE_COLORS.length]}`}
-              >
-                <h2 className="group-card__code">{institute.shortName}</h2>
-                <p className="group-card__specialty">{institute.name}</p>
-              </header>
-              <div className="group-card__body">
-                <p className="group-card__department">
-                  Դեկանատ՝{" "}
-                  {deansOfficeAccounts.length
-                    ? deansOfficeAccounts.map((account) => fullName(account)).join(", ")
-                    : "նշանակված չէ"}
-                </p>
-                <div className="chips">
-                  <span className="chip">{instituteData.departments.length} ամբիոն</span>
-                  <span className="chip">{instituteData.specialties.length} մասնագիտություն</span>
-                  <span className="chip">{instituteData.groups.length} խումբ</span>
-                </div>
+              <p className="group-card__department">
+                Դեկանատ՝{" "}
+                {deansOfficeAccounts.length
+                  ? deansOfficeAccounts.map((account) => fullName(account)).join(", ")
+                  : "նշանակված չէ"}
+              </p>
+              <div className="chips">
+                <span className="chip">{instituteData.departments.length} ամբիոն</span>
+                <span className="chip">{instituteData.specialties.length} մասնագիտություն</span>
+                <span className="chip">{instituteData.groups.length} խումբ</span>
               </div>
-              <footer className="group-card__foot">
-                <span>
-                  <GroupIcon size={16} /> {instituteData.students.length} ուսանող
-                </span>
-                {/* Buttons inside the card must not also open the ինստիտուտ page. */}
-                <span
-                  className="row-actions"
-                  onClick={(event) => event.stopPropagation()}
-                  onKeyDown={(event) => event.stopPropagation()}
-                >
-                  <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(institute)}>
-                    <EditIcon size={16} />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn icon-btn--danger"
-                    title="Ջնջել"
-                    onClick={() => remove(institute)}
-                  >
-                    <TrashIcon size={16} />
-                  </button>
-                </span>
-              </footer>
-            </article>
+            </LinkCard>
           );
         })}
       </div>

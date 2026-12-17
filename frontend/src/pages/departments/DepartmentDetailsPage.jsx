@@ -6,7 +6,7 @@ import PageTitle from "../../components/common/PageTitle.jsx";
 import Badge from "../../components/common/Badge.jsx";
 import BackButton from "../../components/common/BackButton.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
-import { findById, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/lookups.js";
+import { findById, specialtiesOfDepartment, studentsOfSpecialty, teachersOfDepartment } from "../../data/lookups.js";
 import { DEGREE_LEVELS } from "../../data/constants.js";
 import { fullName } from "../../helpers/format.js";
 
@@ -67,7 +67,7 @@ export default function DepartmentDetailsPage() {
             <ul className="people">
               {specialties.map((specialty) => {
                 const groups = data.groups.filter((group) => group.specialtyId === specialty.id);
-                const studentCount = groups.reduce((sum, group) => sum + studentsOfGroup(data, group.id).length, 0);
+                const studentCount = studentsOfSpecialty(data, specialty.id).length;
                 return (
                   <li key={specialty.id} className="specialty-item">
                     <p className="people__name">{specialty.name}</p>

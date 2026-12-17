@@ -1,22 +1,26 @@
-// The filter chain most lists start with: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն, then the page's own filters.
-// It follows the university's structure, hence the name.
+// The filter chain most lists start with: (Ինստիտուտ →) Ամբիոն → Մասնագիտություն (→ Խումբ), then the page's
+// own filters. It follows the university's structure, hence the name.
 // Ինստիտուտ is shown only to the Ուսումնական մաս (a դեկանատ already sees just its own ինստիտուտ).
-// Each dropdown only offers what fits the choice before it, and changing a choice clears the ones after it.
+// Each dropdown only offers what fits the choices before it, and changing a choice clears the ones after it.
+// A chosen group that no longer fits the choices above it counts as "all groups".
 //
 //   const structureFilter = useStructureFilter(data);
-//   const groups = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
-//   <StructureFilters filter={structureFilter} />
+//   const students = data.students.filter((student) => structureFilter.groupMatches(student.groupId));
+//   <StructureFilters filter={structureFilter} showGroup />
+//
+// Options of useStructureFilter: initialGroupId (start on one group), extraGroupTest(group) (e.g. the կուրս).
 
 import { useState } from "react";
 import { useCurrentUser } from "../../CurrentUser.jsx";
 import { findById } from "../../data/lookups.js";
 import { DropdownFilter } from "./Filters.jsx";
 
-export function useStructureFilter(data) {
+export function useStructureFilter(data, { initialGroupId = "", extraGroupTest = () => true } = {}) {
   const { isAcademicOffice } = useCurrentUser();
   const [instituteId, setInstituteId] = useState("");
   const [departmentId, setDepartmentId] = useState("");
   const [specialtyId, setSpecialtyId] = useState("");
+  const [groupId, setGroupId] = useState(initialGroupId);
 
   const departmentChoices = data.departments.filter(
     (department) => !instituteId || department.instituteId === instituteId,
@@ -33,14 +37,21 @@ export function useStructureFilter(data) {
   const specialtyMatches = (id) =>
     (!specialtyId || id === specialtyId) && departmentMatches(findById(data.specialties, id)?.departmentId);
 
+  const groupChoices = data.groups.filter((group) => specialtyMatches(group.specialtyId) && extraGroupTest(group));
+  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
+  const groupMatches = (id) =>
+    groupChoices.some((group) => group.id === id) && (!selectedGroupId || id === selectedGroupId);
+
   return {
     showInstitute: isAcademicOffice,
     instituteChoices: data.institutes,
     departmentChoices,
     specialtyChoices,
+    groupChoices,
     instituteId,
     departmentId,
     specialtyId,
+    groupId: selectedGroupId,
     chooseInstitute: (id) => {
       setInstituteId(id);
       setDepartmentId("");
@@ -51,13 +62,16 @@ export function useStructureFilter(data) {
       setSpecialtyId("");
     },
     chooseSpecialty: setSpecialtyId,
+    chooseGroup: setGroupId,
     instituteMatches,
     departmentMatches,
     specialtyMatches,
+    groupMatches,
     clear: () => {
       setInstituteId("");
       setDepartmentId("");
       setSpecialtyId("");
+      setGroupId("");
     },
   };
 }
@@ -66,12 +80,14 @@ export function useStructureFilter(data) {
  * The dropdowns of a useStructureFilter().
  * showSpecialty: false for lists that have no specialty (users, ամբիոններ).
  * allSpecialtiesLabel: null when one specialty must always be chosen (Առարկաներ).
+ * showGroup: adds the Խումբ dropdown at the end.
  */
 export default function StructureFilters({
   filter,
   showDepartment = true,
   showSpecialty = true,
   allSpecialtiesLabel = "Բոլոր մասնագիտությունները",
+  showGroup = false,
 }) {
   return (
     <>
@@ -100,6 +116,15 @@ export default function StructureFilters({
           onChange={filter.chooseSpecialty}
           allOptionLabel={allSpecialtiesLabel}
           options={filter.specialtyChoices.map((specialty) => ({ value: specialty.id, label: specialty.name }))}
+        />
+      )}
+      {showGroup && (
+        <DropdownFilter
+          label="Խումբ"
+          value={filter.groupId}
+          onChange={filter.chooseGroup}
+          allOptionLabel="Բոլոր խմբերը"
+          options={filter.groupChoices.map((group) => ({ value: group.id, label: group.code }))}
         />
       )}
     </>

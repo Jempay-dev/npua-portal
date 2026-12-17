@@ -10,22 +10,17 @@ import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
 import { FilterBar, DropdownFilter, SemesterFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
 import { useVisibleData } from "../../CurrentUser.jsx";
-import { gradeSheetDetails } from "../../data/lookups.js";
-import { CURRENT_TERM, CURRENT_YEAR, GRADE_SHEET_STATUSES } from "../../data/constants.js";
-import { semesterKey } from "../../helpers/semesters.js";
+import { compareByGroupThenSubject, gradeSheetDetails } from "../../data/lookups.js";
+import { GRADE_SHEET_STATUSES } from "../../data/constants.js";
+import { CURRENT_SEMESTER } from "../../helpers/semesters.js";
 import { toSelectOptions } from "../../helpers/format.js";
 
 export default function GradeSheetsPage() {
   const navigate = useNavigate();
   const data = useVisibleData();
   const structureFilter = useStructureFilter(data);
-
-  const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
+  const [semester, setSemester] = useState(CURRENT_SEMESTER);
   const [status, setStatus] = useState("");
-  const [groupId, setGroupId] = useState("");
-
-  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
-  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
 
   const rows = data.gradeSheets
     .map((gradeSheet) => gradeSheetDetails(data, gradeSheet))
@@ -33,15 +28,10 @@ export default function GradeSheetsPage() {
       (details) =>
         details.teachingAssignment.semester === semester &&
         (!status || details.gradeSheet.status === status) &&
-        structureFilter.specialtyMatches(details.group.specialtyId) &&
-        (!selectedGroupId || details.group.id === selectedGroupId),
+        structureFilter.groupMatches(details.group.id),
     )
     .map((details) => ({ id: details.gradeSheet.id, ...details }))
-    .sort(
-      (first, second) =>
-        first.group.code.localeCompare(second.group.code) ||
-        first.subject.name.localeCompare(second.subject.name, "hy"),
-    );
+    .sort(compareByGroupThenSubject);
 
   return (
     <>
@@ -49,14 +39,7 @@ export default function GradeSheetsPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <StructureFilters filter={structureFilter} />
-          <DropdownFilter
-            label="Խումբ"
-            value={selectedGroupId}
-            onChange={setGroupId}
-            allOptionLabel="Բոլոր խմբերը"
-            options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
-          />
+          <StructureFilters filter={structureFilter} showGroup />
           <SemesterFilter value={semester} onChange={setSemester} />
           <DropdownFilter
             label="Կարգավիճակ"

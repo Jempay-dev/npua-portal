@@ -8,7 +8,7 @@ import { useState } from "react";
 import ScrollableTable from "../../components/common/ScrollableTable.jsx";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import Badge from "../../components/common/Badge.jsx";
-import { FilterBar, DropdownFilter } from "../../components/common/Filters.jsx";
+import { FilterBar } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
 import { DownloadIcon, WandIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser } from "../../CurrentUser.jsx";
@@ -22,30 +22,22 @@ import {
 } from "../../data/lookups.js";
 import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
 import { examStartTimes, findScheduleProblems, makeExamSchedule, roomSuitsExam } from "../../rules/examSchedule.js";
-import { semesterKey, semesterLabel } from "../../helpers/semesters.js";
+import { CURRENT_SEMESTER, semesterLabel } from "../../helpers/semesters.js";
 import { formatDate, fullName } from "../../helpers/format.js";
 import { downloadExcel } from "../../helpers/excel.js";
-
-const CURRENT_SEMESTER = semesterKey(CURRENT_YEAR, CURRENT_TERM);
 
 export default function ExamScheduleEditorPage() {
   const data = useDatabase();
   const { user } = useCurrentUser();
   const { settings, exams, notPlaced = [], isPublished } = data.examSchedule;
   const [settingsForm, setSettingsForm] = useState(settings);
-  const [groupId, setGroupId] = useState("");
   const [error, setError] = useState("");
   const structureFilter = useStructureFilter(data);
 
   const startTimes = examStartTimes(settings.dayStartsAt, settings.dayEndsAt); // choices for changes by hand
   const problems = findScheduleProblems(exams, data.rooms, settings);
   const problemCount = Object.keys(problems).length;
-  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
-  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
-  const shownExams = exams.filter(
-    (exam) =>
-      groupChoices.some((group) => group.id === exam.groupId) && (!selectedGroupId || exam.groupId === selectedGroupId),
-  );
+  const shownExams = exams.filter((exam) => structureFilter.groupMatches(exam.groupId));
   const instituteOf = (exam) =>
     instituteShortNameOf(data, departmentOfGroup(data, findById(data.groups, exam.groupId)));
 
@@ -229,14 +221,7 @@ export default function ExamScheduleEditorPage() {
 
           <FilterBar>
             <div className="filter-row">
-              <StructureFilters filter={structureFilter} />
-              <DropdownFilter
-                label="Խումբ"
-                value={selectedGroupId}
-                onChange={setGroupId}
-                allOptionLabel="Բոլոր խմբերը"
-                options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
-              />
+              <StructureFilters filter={structureFilter} showGroup />
             </div>
           </FilterBar>
 

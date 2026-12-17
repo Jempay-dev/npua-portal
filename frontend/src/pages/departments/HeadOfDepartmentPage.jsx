@@ -9,24 +9,26 @@ import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
 import { FilterBar, DropdownFilter, SemesterFilter } from "../../components/common/Filters.jsx";
-import { ArrowRightIcon, EditIcon } from "../../components/common/Icons.jsx";
+import { EditButton } from "../../components/common/IconButtons.jsx";
+import { ArrowRightIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { updateItem } from "../../data/database.js";
 import {
+  compareByGroupThenSubject,
   findById,
   subjectWithPlan,
   responsibleTeachersText,
   gradeSheetOf,
   teachersOfDepartment,
 } from "../../data/lookups.js";
-import { COMMISSION_LABEL, CURRENT_TERM, CURRENT_YEAR, GRADE_SHEET_STATUSES } from "../../data/constants.js";
-import { semesterKey } from "../../helpers/semesters.js";
+import { COMMISSION_LABEL, GRADE_SHEET_STATUSES } from "../../data/constants.js";
+import { CURRENT_SEMESTER } from "../../helpers/semesters.js";
 import { fullName, toSelectOptions } from "../../helpers/format.js";
 
 export default function HeadOfDepartmentPage() {
   const data = useVisibleData();
   const { ledDepartment } = useCurrentUser();
-  const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
+  const [semester, setSemester] = useState(CURRENT_SEMESTER);
   const [status, setStatus] = useState("");
   const [editing, setEditing] = useState(null); // the subject whose responsible teachers are being changed
 
@@ -45,11 +47,7 @@ export default function HeadOfDepartmentPage() {
       gradeSheet: gradeSheetOf(data, assignment.id),
     }))
     .filter((row) => !status || row.gradeSheet?.status === status)
-    .sort(
-      (first, second) =>
-        first.group.code.localeCompare(second.group.code) ||
-        first.subject.name.localeCompare(second.subject.name, "hy"),
-    );
+    .sort(compareByGroupThenSubject);
 
   const waitingCount = rows.filter((row) => row.gradeSheet?.status === "headReview").length;
 
@@ -90,9 +88,7 @@ export default function HeadOfDepartmentPage() {
         <div className="responsible-cell">
           <span>{responsibleTeachersText(data, row)}</span>
           {row.gradeSheet?.status !== "approved" && (
-            <button type="button" className="icon-btn" title="Փոխել պատասխանատուներին" onClick={() => setEditing(row)}>
-              <EditIcon size={16} />
-            </button>
+            <EditButton title="Փոխել պատասխանատուներին" iconSize={16} onClick={() => setEditing(row)} />
           )}
         </div>
       ),

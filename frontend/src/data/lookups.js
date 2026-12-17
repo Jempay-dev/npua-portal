@@ -20,9 +20,22 @@ const compareByName = (first, second) =>
 
 const compareBySubjectName = (first, second) => first.name.localeCompare(second.name, "hy");
 
+/** For sorting rows that have a group and a subject: by group code, then by subject name. */
+export const compareByGroupThenSubject = (first, second) =>
+  first.group.code.localeCompare(second.group.code) || compareBySubjectName(first.subject, second.subject);
+
+/** The degree level (bachelor / master) of a group: the level of its specialty. */
+export const levelOfGroup = (data, group) => specialtyOfGroup(data, group)?.level;
+
 /** Students of a group in alphabetical order. */
 export const studentsOfGroup = (data, groupId) =>
   data.students.filter((student) => student.groupId === groupId).sort(compareByName);
+
+/** Students of every group of a specialty. */
+export function studentsOfSpecialty(data, specialtyId) {
+  const groupIds = new Set(data.groups.filter((group) => group.specialtyId === specialtyId).map((group) => group.id));
+  return data.students.filter((student) => groupIds.has(student.groupId));
+}
 
 export const teachersOfDepartment = (data, departmentId) =>
   data.users.filter((user) => user.type === "teacher" && user.departmentId === departmentId);

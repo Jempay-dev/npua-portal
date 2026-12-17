@@ -8,12 +8,13 @@ import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import MoveAndDeleteDialog from "../../components/common/MoveAndDeleteDialog.jsx";
-import { FilterBar, SearchBox, ToggleButtons } from "../../components/common/Filters.jsx";
+import { FilterBar, SearchBox, DegreeLevelFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
-import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
-import { addItem, readDatabase, newId, updateDatabase } from "../../data/database.js";
-import { findById, instituteShortNameOf, studentsOfGroup } from "../../data/lookups.js";
+import { addItem, readDatabase, newId, updateDatabase, updateItem } from "../../data/database.js";
+import { findById, instituteShortNameOf, studentsOfSpecialty } from "../../data/lookups.js";
 import { DEGREE_LEVELS } from "../../data/constants.js";
 import { textMatches, toSelectOptions } from "../../helpers/format.js";
 
@@ -29,8 +30,7 @@ export default function SpecialtiesPage() {
   const [deleting, setDeleting] = useState(null); // a specialty with groups, waiting for "move to"
 
   const groupsOf = (specialty) => data.groups.filter((group) => group.specialtyId === specialty.id);
-  const studentCountOf = (specialty) =>
-    groupsOf(specialty).reduce((sum, group) => sum + studentsOfGroup(data, group.id).length, 0);
+  const studentCountOf = (specialty) => studentsOfSpecialty(data, specialty.id).length;
 
   const rows = data.specialties.filter(
     (specialty) =>
@@ -61,19 +61,8 @@ export default function SpecialtiesPage() {
     );
     if (isTaken) return alert("Այս անվանումով և աստիճանով մասնագիտություն արդեն կա։");
     const specialty = { ...values, name };
-    const current = readDatabase();
-
-    if (editing.id) {
-      // Groups copy their specialty's level, so keep them in step.
-      updateDatabase({
-        specialties: current.specialties.map((other) => (other.id === editing.id ? { ...other, ...specialty } : other)),
-        groups: current.groups.map((group) =>
-          group.specialtyId === editing.id ? { ...group, level: specialty.level } : group,
-        ),
-      });
-    } else {
-      addItem("specialties", { id: newId("sp"), ...specialty });
-    }
+    if (editing.id) updateItem("specialties", editing.id, specialty);
+    else addItem("specialties", { id: newId("sp"), ...specialty });
     setEditing(null);
   };
 
@@ -94,9 +83,8 @@ export default function SpecialtiesPage() {
 
   const moveAndDelete = (targetId) => {
     const current = readDatabase();
-    const target = findById(current.specialties, targetId);
     const groups = current.groups.map((group) =>
-      group.specialtyId === deleting.id ? { ...group, specialtyId: target.id, level: target.level } : group,
+      group.specialtyId === deleting.id ? { ...group, specialtyId: targetId } : group,
     );
     deleteSpecialty(current, deleting.id, groups);
     setDeleting(null);
@@ -131,12 +119,8 @@ export default function SpecialtiesPage() {
       className: "table__actions",
       render: (specialty) => (
         <div className="row-actions">
-          <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(specialty)}>
-            <EditIcon />
-          </button>
-          <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(specialty)}>
-            <TrashIcon />
-          </button>
+          <EditButton onClick={() => setEditing(specialty)} />
+          <DeleteButton onClick={() => remove(specialty)} />
         </div>
       ),
     },
@@ -168,15 +152,7 @@ export default function SpecialtiesPage() {
           <StructureFilters filter={structureFilter} showSpecialty={false} />
         </div>
         <div className="filter-row filter-row--end">
-          <ToggleButtons
-            label="Աստիճան"
-            value={level}
-            onChange={setLevel}
-            options={[
-              { value: "", label: "Բոլորը" },
-              ...Object.entries(DEGREE_LEVELS).map(([value, degree]) => ({ value, label: degree.label })),
-            ]}
-          />
+          <DegreeLevelFilter value={level} onChange={setLevel} />
           <button type="button" className="link-btn" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>

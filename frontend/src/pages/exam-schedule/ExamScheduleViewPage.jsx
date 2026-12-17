@@ -3,40 +3,28 @@
 //   դեկանատ, ամբիոն members → all of them (filters: Ամբիոն → Մասնագիտություն → Խումբ)
 //   students                → only their own group
 
-import { useState } from "react";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
-import { FilterBar, DropdownFilter } from "../../components/common/Filters.jsx";
+import { FilterBar } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { findById, examinersText } from "../../data/lookups.js";
-import { CURRENT_TERM, CURRENT_YEAR } from "../../data/constants.js";
-import { semesterKey, semesterLabel } from "../../helpers/semesters.js";
+import { CURRENT_SEMESTER, semesterLabel } from "../../helpers/semesters.js";
 import { formatDate } from "../../helpers/format.js";
 
 export default function ExamScheduleViewPage() {
   const data = useVisibleData();
   const { student } = useCurrentUser();
   const structureFilter = useStructureFilter(data);
-  const [groupId, setGroupId] = useState("");
   const { exams, isPublished } = data.examSchedule;
 
-  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
-  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
   const rows = student
     ? exams.filter((exam) => exam.groupId === student.groupId)
-    : exams.filter(
-        (exam) =>
-          groupChoices.some((group) => group.id === exam.groupId) &&
-          (!selectedGroupId || exam.groupId === selectedGroupId),
-      );
+    : exams.filter((exam) => structureFilter.groupMatches(exam.groupId));
 
   return (
     <>
-      <PageTitle
-        title="Քննատախտակ"
-        subtitle={`${semesterLabel(semesterKey(CURRENT_YEAR, CURRENT_TERM))} · եզրափակիչ քննություններ`}
-      />
+      <PageTitle title="Քննատախտակ" subtitle={`${semesterLabel(CURRENT_SEMESTER)} · եզրափակիչ քննություններ`} />
 
       {!isPublished ? (
         <p className="empty">Քննատախտակը դեռ հրապարակված չէ։</p>
@@ -45,14 +33,7 @@ export default function ExamScheduleViewPage() {
           {!student && (
             <FilterBar>
               <div className="filter-row">
-                <StructureFilters filter={structureFilter} />
-                <DropdownFilter
-                  label="Խումբ"
-                  value={selectedGroupId}
-                  onChange={setGroupId}
-                  allOptionLabel="Բոլոր խմբերը"
-                  options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
-                />
+                <StructureFilters filter={structureFilter} showGroup />
               </div>
             </FilterBar>
           )}

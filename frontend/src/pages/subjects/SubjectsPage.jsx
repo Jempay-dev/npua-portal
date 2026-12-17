@@ -11,7 +11,8 @@ import FormDialog from "../../components/common/FormDialog.jsx";
 import Badge from "../../components/common/Badge.jsx";
 import { FilterBar, SearchBox, DropdownFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
-import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { readDatabase, newId, removeItem, updateDatabase } from "../../data/database.js";
 import { findById } from "../../data/lookups.js";
@@ -171,10 +172,7 @@ export default function SubjectsPage() {
       render: (row) =>
         canEdit && (
           <div className="row-actions">
-            <button
-              type="button"
-              className="icon-btn"
-              title="Խմբագրել"
+            <EditButton
               onClick={() =>
                 setEditing({
                   ...row,
@@ -183,17 +181,8 @@ export default function SubjectsPage() {
                   semesterNumber: String(row.semesterNumber),
                 })
               }
-            >
-              <EditIcon />
-            </button>
-            <button
-              type="button"
-              className="icon-btn icon-btn--danger"
-              title="Հանել պլանից"
-              onClick={() => remove(row)}
-            >
-              <TrashIcon />
-            </button>
+            />
+            <DeleteButton title="Հանել պլանից" onClick={() => remove(row)} />
           </div>
         ),
     },

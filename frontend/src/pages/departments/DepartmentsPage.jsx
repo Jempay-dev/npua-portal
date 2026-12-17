@@ -9,15 +9,17 @@ import { useNavigate } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import MoveAndDeleteDialog from "../../components/common/MoveAndDeleteDialog.jsx";
+import LinkCard, { CardButtons } from "../../components/common/LinkCard.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
 import { FilterBar, DropdownFilter } from "../../components/common/Filters.jsx";
-import { EditIcon, GroupIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { GroupIcon, PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, readDatabase, newId, removeItem, updateDatabase, updateItem } from "../../data/database.js";
 import {
   findById,
   instituteShortNameOf,
   specialtiesOfDepartment,
-  studentsOfGroup,
+  studentsOfSpecialty,
   teachersOfDepartment,
 } from "../../data/lookups.js";
 import { fullName } from "../../helpers/format.js";
@@ -52,8 +54,10 @@ export default function DepartmentsPage() {
   // What is still inside an ամբիոն, as short texts ("2 մասնագիտություն (40 ուսանող)", …).
   const contentsOf = (department) => {
     const specialties = specialtiesOfDepartment(data, department.id);
-    const groups = data.groups.filter((group) => specialties.some((specialty) => specialty.id === group.specialtyId));
-    const studentCount = groups.reduce((sum, group) => sum + studentsOfGroup(data, group.id).length, 0);
+    const studentCount = specialties.reduce(
+      (sum, specialty) => sum + studentsOfSpecialty(data, specialty.id).length,
+      0,
+    );
     const teacherCount = teachersOfDepartment(data, department.id).length;
     const subjectCount = data.subjects.filter((subject) => subject.departmentId === department.id).length;
     const roomCount = data.rooms.filter((room) => room.departmentId === department.id).length;
@@ -98,8 +102,6 @@ export default function DepartmentsPage() {
     },
   ];
 
-  const openDepartment = (department) => navigate(`/departments/${department.id}`);
-
   return (
     <>
       <PageTitle
@@ -132,53 +134,32 @@ export default function DepartmentsPage() {
         {departments.map((department, index) => {
           const head = findById(data.users, department.headId);
           return (
-            // The whole card opens the ամբիոն's page.
-            <article
+            <LinkCard
               key={department.id}
-              className="group-card"
-              role="link"
-              tabIndex={0}
-              onClick={() => openDepartment(department)}
-              onKeyDown={(event) => event.key === "Enter" && openDepartment(department)}
-            >
-              <header
-                className={`group-card__head group-card__head--${DEPARTMENT_COLORS[index % DEPARTMENT_COLORS.length]}`}
-              >
-                <h2 className="department-card__name">{department.name}</h2>
-              </header>
-              <div className="group-card__body">
-                {isAcademicOffice && <p className="group-card__department">{instituteShortNameOf(data, department)}</p>}
-                <p className="group-card__department">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
-                <div className="chips">
-                  <span className="chip">{specialtiesOfDepartment(data, department.id).length} մասնագիտություն</span>
-                </div>
-              </div>
-              <footer className="group-card__foot">
-                <span>
-                  <GroupIcon size={16} /> {teachersOfDepartment(data, department.id).length} դասախոս
-                </span>
-                {canEdit && (
-                  // Buttons inside the card must not also open the ամբիոն page.
-                  <span
-                    className="row-actions"
-                    onClick={(event) => event.stopPropagation()}
-                    onKeyDown={(event) => event.stopPropagation()}
-                  >
-                    <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(department)}>
-                      <EditIcon size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="icon-btn icon-btn--danger"
-                      title="Ջնջել"
-                      onClick={() => remove(department)}
-                    >
-                      <TrashIcon size={16} />
-                    </button>
+              color={DEPARTMENT_COLORS[index % DEPARTMENT_COLORS.length]}
+              title={department.name}
+              smallTitle
+              onOpen={() => navigate(`/departments/${department.id}`)}
+              footer={
+                <>
+                  <span>
+                    <GroupIcon size={16} /> {teachersOfDepartment(data, department.id).length} դասախոս
                   </span>
-                )}
-              </footer>
-            </article>
+                  {canEdit && (
+                    <CardButtons>
+                      <EditButton iconSize={16} onClick={() => setEditing(department)} />
+                      <DeleteButton iconSize={16} onClick={() => remove(department)} />
+                    </CardButtons>
+                  )}
+                </>
+              }
+            >
+              {isAcademicOffice && <p className="group-card__department">{instituteShortNameOf(data, department)}</p>}
+              <p className="group-card__department">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
+              <div className="chips">
+                <span className="chip">{specialtiesOfDepartment(data, department.id).length} մասնագիտություն</span>
+              </div>
+            </LinkCard>
           );
         })}
       </div>

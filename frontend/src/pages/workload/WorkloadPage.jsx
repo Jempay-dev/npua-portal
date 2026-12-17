@@ -8,14 +8,21 @@ import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
-import { FilterBar, DropdownFilter, SemesterFilter } from "../../components/common/Filters.jsx";
+import { FilterBar, SemesterFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
-import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { DeleteButton, EditButton } from "../../components/common/IconButtons.jsx";
+import { PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { readDatabase, newId, updateDatabase, updateItem } from "../../data/database.js";
-import { findById, subjectWithPlan, responsibleTeachersText, gradeSheetOf } from "../../data/lookups.js";
-import { CURRENT_TERM, CURRENT_YEAR, ASSESSMENT_TYPES } from "../../data/constants.js";
-import { groupSemesterNumber, semesterKey } from "../../helpers/semesters.js";
+import {
+  compareByGroupThenSubject,
+  findById,
+  subjectWithPlan,
+  responsibleTeachersText,
+  gradeSheetOf,
+} from "../../data/lookups.js";
+import { ASSESSMENT_TYPES } from "../../data/constants.js";
+import { CURRENT_SEMESTER, groupSemesterNumber } from "../../helpers/semesters.js";
 import { fullName } from "../../helpers/format.js";
 
 export default function WorkloadPage() {
@@ -24,31 +31,18 @@ export default function WorkloadPage() {
   const { hasPermission } = useCurrentUser();
   const canEdit = hasPermission("editStudyData");
 
-  const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
-  const [groupId, setGroupId] = useState("");
+  const [semester, setSemester] = useState(CURRENT_SEMESTER);
   const [editing, setEditing] = useState(null); // null = form closed, {} = a new one, a teaching assignment = edit it
 
-  const groupChoices = data.groups.filter((group) => structureFilter.specialtyMatches(group.specialtyId));
-  const selectedGroupId = groupChoices.some((group) => group.id === groupId) ? groupId : "";
-
   const rows = data.teachingAssignments
-    .filter(
-      (assignment) =>
-        assignment.semester === semester &&
-        groupChoices.some((group) => group.id === assignment.groupId) &&
-        (!selectedGroupId || assignment.groupId === selectedGroupId),
-    )
+    .filter((assignment) => assignment.semester === semester && structureFilter.groupMatches(assignment.groupId))
     .map((assignment) => ({
       ...assignment,
       group: findById(data.groups, assignment.groupId),
       subject: subjectWithPlan(data, assignment),
       gradeSheet: gradeSheetOf(data, assignment.id),
     }))
-    .sort(
-      (first, second) =>
-        first.group.code.localeCompare(second.group.code) ||
-        first.subject.name.localeCompare(second.subject.name, "hy"),
-    );
+    .sort(compareByGroupThenSubject);
 
   const groupOptions = data.groups.map((group) => ({ value: group.id, label: group.code }));
   const teacherOptions = data.users
@@ -144,12 +138,8 @@ export default function WorkloadPage() {
       render: (row) =>
         canEdit && (
           <div className="row-actions">
-            <button type="button" className="icon-btn" title="Խմբագրել" onClick={() => setEditing(row)}>
-              <EditIcon />
-            </button>
-            <button type="button" className="icon-btn icon-btn--danger" title="Ջնջել" onClick={() => remove(row)}>
-              <TrashIcon />
-            </button>
+            <EditButton onClick={() => setEditing(row)} />
+            <DeleteButton onClick={() => remove(row)} />
           </div>
         ),
     },
@@ -171,14 +161,7 @@ export default function WorkloadPage() {
 
       <FilterBar>
         <div className="filter-row">
-          <StructureFilters filter={structureFilter} />
-          <DropdownFilter
-            label="Խումբ"
-            value={selectedGroupId}
-            onChange={setGroupId}
-            allOptionLabel="Բոլոր խմբերը"
-            options={groupChoices.map((group) => ({ value: group.id, label: group.code }))}
-          />
+          <StructureFilters filter={structureFilter} showGroup />
           <SemesterFilter value={semester} onChange={setSemester} />
         </div>
       </FilterBar>
