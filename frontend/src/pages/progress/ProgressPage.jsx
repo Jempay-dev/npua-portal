@@ -13,9 +13,10 @@ import { groupProgress } from "../../data/lookups.js";
 import { FUNDING_TYPES } from "../../data/constants.js";
 import { PROGRESS_CATEGORIES } from "../../rules/grading.js";
 import { formatNumber, fullName } from "../../helpers/format.js";
+import { CURRENT_SEMESTER, previousSemester } from "../../helpers/semesters.js";
 
 // The last fully finished semester — the current one has no approved grades yet.
-const DEFAULT_SEMESTER = "2025-2026/2";
+const DEFAULT_SEMESTER = previousSemester(CURRENT_SEMESTER);
 
 export default function ProgressPage() {
   const data = useVisibleData();

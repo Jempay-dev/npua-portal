@@ -9,7 +9,7 @@ import { FilterBar, SearchBox, ToggleButtons } from "../../components/common/Fil
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
 import { CalendarIcon, EditIcon, GroupIcon, PlusIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
-import { addItem, newId, updateItem } from "../../data/database.js";
+import { addItem, newId, readDatabase, updateItem } from "../../data/database.js";
 import {
   findById,
   departmentOfGroup,
@@ -60,7 +60,11 @@ export default function GroupsPage() {
   ];
 
   const save = (values) => {
-    const group = { ...values, level: findById(data.specialties, values.specialtyId).level };
+    const code = values.code.trim();
+    if (readDatabase().groups.some((other) => other.code === code && other.id !== editing.id)) {
+      return alert("Այս կոդով խումբ արդեն կա։");
+    }
+    const group = { ...values, code, level: findById(data.specialties, values.specialtyId).level };
     if (editing.id) updateItem("groups", editing.id, group);
     else addItem("groups", { id: newId("g"), ...group });
     setEditing(null);

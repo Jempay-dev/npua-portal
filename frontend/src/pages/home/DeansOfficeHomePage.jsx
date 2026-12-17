@@ -6,12 +6,11 @@ import DataTable from "../../components/common/DataTable.jsx";
 import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
 import { ArrowRightIcon } from "../../components/common/Icons.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
-import { resetToDemoData } from "../../data/database.js";
 import { gradeSheetDetails } from "../../data/lookups.js";
 
 export default function DeansOfficeHomePage() {
   const data = useVisibleData();
-  const { user, hasPermission } = useCurrentUser();
+  const { user } = useCurrentUser();
 
   const waitingSheets = data.gradeSheets
     .filter((gradeSheet) => gradeSheet.status === "deansOfficeReview")
@@ -29,23 +28,7 @@ export default function DeansOfficeHomePage() {
 
   return (
     <>
-      <PageTitle
-        title={`Բարև, ${user.firstName}`}
-        subtitle="Դեկանատի ընդհանուր պատկերը"
-        buttons={
-          hasPermission("manageAccounts") && (
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() =>
-                confirm("Ջնջե՞լ բոլոր փոփոխությունները և վերադարձնել դեմո տվյալները։") && resetToDemoData()
-              }
-            >
-              Վերականգնել դեմո տվյալները
-            </button>
-          )
-        }
-      />
+      <PageTitle title={`Բարև, ${user.firstName}`} subtitle="Դեկանատի ընդհանուր պատկերը" />
 
       <div className="stats">
         {totals.map((total) => (

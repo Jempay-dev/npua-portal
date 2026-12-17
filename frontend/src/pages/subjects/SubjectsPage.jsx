@@ -17,12 +17,13 @@ import { readDatabase, newId, removeItem, updateDatabase } from "../../data/data
 import { findById } from "../../data/lookups.js";
 import { ASSESSMENT_TYPES } from "../../data/constants.js";
 import { textMatches, toSelectOptions } from "../../helpers/format.js";
+import { ordinal } from "../../helpers/semesters.js";
 
 // The value of "+ Նոր առարկա" in the subject dropdown.
 const NEW_SUBJECT = "new";
 const SEMESTER_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8].map((number) => ({
   value: String(number),
-  label: `${number}-րդ կիսամյակ`,
+  label: `${ordinal(number)} կիսամյակ`,
 }));
 
 export default function SubjectsPage() {
@@ -102,6 +103,15 @@ export default function SubjectsPage() {
 
   const save = (values) => {
     const current = readDatabase();
+    // A subject is told apart by its name and its ամբիոն.
+    if (isTypingName(values)) {
+      const name = values.name.trim();
+      const isTaken = current.subjects.some(
+        (subject) =>
+          subject.name === name && subject.departmentId === values.departmentId && subject.id !== editing.subjectId,
+      );
+      if (isTaken) return alert("Այս ամբիոնն արդեն ունի այս անվանումով առարկա։");
+    }
     let subjects = current.subjects;
     let subjectId = isNew ? values.subjectId : editing.subjectId;
 

@@ -4,17 +4,19 @@
 // created by its դեկանատ. Ամբիոններ: view only, each opens its own page.
 
 import { useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
-import Badge from "../../components/common/Badge.jsx";
+import { AccountStatusBadge } from "../../components/common/Badge.jsx";
+import BackButton from "../../components/common/BackButton.jsx";
 import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
-import { ArrowLeftIcon, EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
+import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
 import { addItem, readDatabase, newId, removeItem, updateItem, useDatabase } from "../../data/database.js";
 import { findById, dataOfInstitute, specialtiesOfDepartment, teachersOfDepartment } from "../../data/lookups.js";
 import { PERMISSIONS } from "../../data/constants.js";
-import { newActivationCode } from "../../rules/accounts.js";
+import { newActivationCode, newCodeQuestion } from "../../rules/accounts.js";
+import { giveNewActivationCode } from "../../data/accounts.js";
 import { fullName, toSelectOptions } from "../../helpers/format.js";
 
 const DEANS_OFFICE_POSITIONS = ["Դեկան", "Փոխդեկան", "Մասնագետ"];
@@ -22,7 +24,6 @@ const DEFAULT_DEANS_OFFICE_PERMISSIONS = ["approveGradeSheet", "editStudyData", 
 
 export default function InstituteDetailsPage() {
   const params = useParams();
-  const navigate = useNavigate();
   const data = useDatabase();
   const [editing, setEditing] = useState(null); // the account in the form ({} = a new one)
   const [accountWithNewCode, setAccountWithNewCode] = useState(null); // whose activation code is shown
@@ -80,9 +81,8 @@ export default function InstituteDetailsPage() {
   };
 
   const giveNewCode = (account) => {
-    const activationCode = newActivationCode();
-    updateItem("users", account.id, { activationCode, isActive: false, password: null });
-    setAccountWithNewCode({ ...account, activationCode });
+    if (account.isActive && !confirm(newCodeQuestion(account))) return;
+    setAccountWithNewCode(giveNewActivationCode(account));
   };
 
   // The person can't sign in any more; "Նոր կոդ" turns the account back on.
@@ -96,17 +96,9 @@ export default function InstituteDetailsPage() {
     if (confirm(`Ջնջե՞լ հաշիվը՝ ${fullName(account)}։`)) removeItem("users", account.id);
   };
 
-  const statusBadge = (account) => {
-    if (account.isActive) return <Badge tone="success">Ակտիվ</Badge>;
-    if (account.activationCode) return <Badge tone="warning">Սպասում է ակտիվացման</Badge>;
-    return <Badge tone="neutral">Ապաակտիվացված</Badge>;
-  };
-
   return (
     <>
-      <button type="button" className="link-btn back-btn" onClick={() => navigate("/institutes")}>
-        <ArrowLeftIcon size={16} /> Հետ
-      </button>
+      <BackButton to="/institutes" />
 
       <PageTitle
         title={institute.name}
@@ -144,7 +136,7 @@ export default function InstituteDetailsPage() {
                 </div>
               ),
             },
-            { key: "status", label: "Կարգավիճակ", render: statusBadge },
+            { key: "status", label: "Կարգավիճակ", render: (account) => <AccountStatusBadge account={account} /> },
             {
               key: "actions",
               label: "",

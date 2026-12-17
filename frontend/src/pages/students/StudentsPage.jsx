@@ -8,7 +8,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
-import Badge from "../../components/common/Badge.jsx";
+import { AccountStatusBadge } from "../../components/common/Badge.jsx";
 import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
 import { FilterBar, SearchBox, ToggleButtons, DropdownFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
@@ -18,6 +18,7 @@ import { addItem, readDatabase, newId, updateDatabase, updateItem } from "../../
 import { findById, departmentOfGroup, instituteShortNameOf, specialtyOfGroup } from "../../data/lookups.js";
 import { CURRENT_YEAR, FUNDING_TYPES, GENDERS, DEGREE_LEVELS } from "../../data/constants.js";
 import { newActivationCode } from "../../rules/accounts.js";
+import { giveNewActivationCode } from "../../data/accounts.js";
 import { studyYearLabel, groupStudyYear } from "../../helpers/semesters.js";
 import { formatDate, fullName, textMatches, toSelectOptions } from "../../helpers/format.js";
 
@@ -113,6 +114,9 @@ export default function StudentsPage() {
     // Emails are unique in the whole university, not only in this ինստիտուտ.
     const isTaken = readDatabase().users.some((account) => account.email === email && account.id !== ownAccount?.id);
     if (isTaken) return alert("Այս էլ. հասցեով հաշիվ արդեն կա։");
+    if (readDatabase().students.some((other) => other.email === email && other.id !== editing.id)) {
+      return alert("Այս էլ. հասցեն արդեն նշված է մեկ այլ ուսանողի համար։");
+    }
     const student = { ...values, email };
 
     if (editing.id) {
@@ -166,11 +170,7 @@ export default function StudentsPage() {
     setAccountWithNewCode(account);
   };
 
-  const giveNewCode = (account) => {
-    const activationCode = newActivationCode();
-    updateItem("users", account.id, { activationCode, isActive: false, password: null });
-    setAccountWithNewCode({ ...account, activationCode });
-  };
+  const giveNewCode = (account) => setAccountWithNewCode(giveNewActivationCode(account));
 
   const columns = [
     { key: "group", label: "Խումբ", render: (student) => findById(data.groups, student.groupId)?.code },
@@ -214,8 +214,8 @@ export default function StudentsPage() {
       className: "nowrap",
       render: (student) => {
         const account = accountOf(student);
-        if (account?.isActive) return <Badge tone="success">Ակտիվ</Badge>;
-        if (!canManageAccounts) return account ? <Badge tone="warning">Սպասում է</Badge> : "—";
+        if (account?.isActive) return <AccountStatusBadge account={account} />;
+        if (!canManageAccounts) return account ? <AccountStatusBadge account={account} /> : "—";
         return account ? (
           <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
             Նոր կոդ

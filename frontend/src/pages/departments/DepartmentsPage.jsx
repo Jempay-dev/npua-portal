@@ -29,7 +29,7 @@ export default function DepartmentsPage() {
   const navigate = useNavigate();
   const data = useVisibleData();
   const { hasPermission, isAcademicOffice, userInstituteId } = useCurrentUser();
-  const canEdit = hasPermission("manageAccounts");
+  const canEdit = hasPermission("editStudyData");
   const [editing, setEditing] = useState(null); // null = form closed, {} = a new ամբիոն, an ամբիոն = edit it
   const [deleting, setDeleting] = useState(null); // a non-empty ամբիոն waiting for "move to"
   const [chosenInstituteId, setChosenInstituteId] = useState(""); // the Ուսումնական մաս's filter
@@ -39,7 +39,11 @@ export default function DepartmentsPage() {
   );
 
   const save = (values) => {
-    const department = { name: values.name, headId: values.headId || null };
+    const name = values.name.trim();
+    if (data.departments.some((other) => other.name === name && other.id !== editing.id)) {
+      return alert("Այս անվանումով ամբիոն արդեն կա։");
+    }
+    const department = { name, headId: values.headId || null };
     if (editing.id) updateItem("departments", editing.id, department);
     else addItem("departments", { id: newId("d"), instituteId: userInstituteId, ...department });
     setEditing(null);

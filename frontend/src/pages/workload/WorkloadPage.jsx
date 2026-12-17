@@ -22,7 +22,7 @@ export default function WorkloadPage() {
   const data = useVisibleData();
   const structureFilter = useStructureFilter(data);
   const { hasPermission } = useCurrentUser();
-  const canEdit = hasPermission("manageAccounts");
+  const canEdit = hasPermission("editStudyData");
 
   const [semester, setSemester] = useState(semesterKey(CURRENT_YEAR, CURRENT_TERM));
   const [groupId, setGroupId] = useState("");
@@ -58,13 +58,21 @@ export default function WorkloadPage() {
       label: `${fullName(teacher)} (${findById(data.departments, teacher.departmentId)?.name})`,
     }));
 
-  // Only subjects of the group's study plan for its semester of study in the chosen semester.
+  // Only subjects of the group's study plan for its semester of study in the chosen semester,
+  // and only those the group doesn't have yet (a subject is taught to a group once a semester).
   const subjectOptionsFor = (chosenGroupId) => {
     const group = findById(data.groups, chosenGroupId);
+    const isAlreadyTaught = (subjectId) =>
+      data.teachingAssignments.some(
+        (assignment) =>
+          assignment.groupId === group.id && assignment.semester === semester && assignment.subjectId === subjectId,
+      );
     return data.studyPlan
       .filter(
         (planRow) =>
-          planRow.specialtyId === group.specialtyId && planRow.semesterNumber === groupSemesterNumber(group, semester),
+          planRow.specialtyId === group.specialtyId &&
+          planRow.semesterNumber === groupSemesterNumber(group, semester) &&
+          !isAlreadyTaught(planRow.subjectId),
       )
       .map((planRow) => ({ value: planRow.subjectId, label: findById(data.subjects, planRow.subjectId).name }));
   };
@@ -207,7 +215,11 @@ function TeachingAssignmentForm({ editing, groupOptions, teacherOptions, subject
         fields={[
           { name: "groupId", label: "Խումբ", type: "select", required: true, fullWidth: true, options: groupOptions },
         ]}
-        onSubmit={(values) => setGroupId(values.groupId)}
+        onSubmit={(values) =>
+          subjectOptionsFor(values.groupId).length > 0
+            ? setGroupId(values.groupId)
+            : alert("Այս խմբի բոլոր առարկաներն այս կիսամյակում արդեն ունեն դասախոս։")
+        }
         onClose={onClose}
       />
     );
@@ -243,8 +255,10 @@ function TeachingAssignmentForm({ editing, groupOptions, teacherOptions, subject
     },
   ];
 
+  // `key` makes this a new form: otherwise it would keep the group step's values and miss its own fields.
   return (
     <FormDialog
+      key="subject-and-teachers"
       title={isNew ? "Նոր կապ" : "Խմբագրել կապը"}
       fields={fields}
       initialValues={editing}

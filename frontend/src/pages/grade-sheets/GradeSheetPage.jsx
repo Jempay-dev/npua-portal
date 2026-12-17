@@ -2,13 +2,14 @@
 // Who may see, fill in, send, sign it at each step is decided in rules/gradeSheetSteps.js.
 // The sheet is read through the user's ինստիտուտ, so a sheet of another ինստիտուտ is simply "not found".
 
-import { useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useParams } from "react-router-dom";
 import ScrollableTable from "../../components/common/ScrollableTable.jsx";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import Dialog from "../../components/common/Dialog.jsx";
 import { GradeSheetStatusBadge } from "../../components/common/Badge.jsx";
-import { ArrowLeftIcon, PrintIcon } from "../../components/common/Icons.jsx";
+import { PrintIcon } from "../../components/common/Icons.jsx";
+import BackButton from "../../components/common/BackButton.jsx";
 import { checkPassword } from "../../server/login.js";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { updateItem } from "../../data/database.js";
@@ -34,7 +35,6 @@ export default function GradeSheetPage() {
 }
 
 function GradeSheetEditor({ details }) {
-  const navigate = useNavigate();
   const data = useVisibleData();
   const currentUser = useCurrentUser();
   const { gradeSheet, teachingAssignment, group, subject, department, students } = details;
@@ -44,6 +44,14 @@ function GradeSheetEditor({ details }) {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [message, setMessage] = useState(null); // { tone, text }
   const [isSigning, setIsSigning] = useState(false); // the password dialog is open
+
+  // Closing or reloading the tab with unsaved grades makes the browser ask first.
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+    const askBeforeLeaving = (event) => event.preventDefault();
+    window.addEventListener("beforeunload", askBeforeLeaving);
+    return () => window.removeEventListener("beforeunload", askBeforeLeaving);
+  }, [hasUnsavedChanges]);
 
   if (!allowed.canView) return <Navigate to="/" replace />;
 
@@ -98,9 +106,9 @@ function GradeSheetEditor({ details }) {
   return (
     <>
       <div className="no-print">
-        <button type="button" className="link-btn back-btn" onClick={() => navigate(-1)}>
-          <ArrowLeftIcon size={16} /> Հետ
-        </button>
+        <BackButton
+          askFirst={hasUnsavedChanges ? "Կան չպահպանված փոփոխություններ։ Դուրս գա՞լ առանց պահպանելու։" : null}
+        />
         <PageTitle
           title={`Տեղեկագիր · ${group.code}`}
           subtitle={subject.name}

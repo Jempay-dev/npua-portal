@@ -61,4 +61,4 @@ export const GRADE_SHEET_STATUSES = {
 };
 
 // Job titles a staff account can have.
-export const POSITIONS = ["Պրոֆեսոր", "Դոցենտ", "Ավագ դասախոս", "Ասիստենտ", "Մասնագետ"];
+export const POSITIONS = ["Պրոֆեսոր", "Դոցենտ", "Ավագ դասախոս", "Դասախոս", "Ասիստենտ", "Մասնագետ"];

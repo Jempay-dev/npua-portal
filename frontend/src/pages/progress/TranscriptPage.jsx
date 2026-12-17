@@ -5,8 +5,9 @@
 //   /students/:id/transcript  → the դեկանատ opens a student of its ինստիտուտ, the Ուսումնական մաս any student
 //   /my-progress              → a student sees their own (studentId is given by App.jsx)
 
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeftIcon, DownloadIcon } from "../../components/common/Icons.jsx";
+import { Navigate, useParams } from "react-router-dom";
+import { DownloadIcon } from "../../components/common/Icons.jsx";
+import BackButton from "../../components/common/BackButton.jsx";
 import { useVisibleData } from "../../CurrentUser.jsx";
 import { findById, specialtyOfGroup, studentTranscript } from "../../data/lookups.js";
 import { semesterLabel } from "../../helpers/semesters.js";
@@ -14,7 +15,6 @@ import { formatNumber, fullName } from "../../helpers/format.js";
 
 export default function TranscriptPage({ studentId }) {
   const params = useParams();
-  const navigate = useNavigate();
   const data = useVisibleData();
   const isOwnTranscript = Boolean(studentId);
   const student = findById(data.students, studentId ?? params.id);
@@ -27,13 +27,7 @@ export default function TranscriptPage({ studentId }) {
   return (
     <>
       <div className="transcript-toolbar no-print">
-        {isOwnTranscript ? (
-          <h1 className="page-header__title">Առաջադիմություն</h1>
-        ) : (
-          <button type="button" className="link-btn back-btn" onClick={() => navigate(-1)}>
-            <ArrowLeftIcon size={16} /> Հետ
-          </button>
-        )}
+        {isOwnTranscript ? <h1 className="page-header__title">Առաջադիմություն</h1> : <BackButton />}
         <button type="button" className="btn btn--primary" onClick={() => window.print()}>
           <DownloadIcon /> Ներբեռնել PDF
         </button>

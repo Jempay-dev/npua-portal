@@ -1,10 +1,10 @@
 // One ամբիոն (/departments/:id): its members (teachers, վարիչ first) and the specialties it runs,
 // each with its groups and number of students. Opened from a card on the Ամբիոններ page.
 
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import PageTitle from "../../components/common/PageTitle.jsx";
 import Badge from "../../components/common/Badge.jsx";
-import { ArrowLeftIcon } from "../../components/common/Icons.jsx";
+import BackButton from "../../components/common/BackButton.jsx";
 import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { findById, specialtiesOfDepartment, studentsOfGroup, teachersOfDepartment } from "../../data/lookups.js";
 import { DEGREE_LEVELS } from "../../data/constants.js";
@@ -12,7 +12,6 @@ import { fullName } from "../../helpers/format.js";
 
 export default function DepartmentDetailsPage() {
   const params = useParams();
-  const navigate = useNavigate();
   const data = useVisibleData();
   const { isAcademicOffice } = useCurrentUser();
   const department = findById(data.departments, params.id);
@@ -27,9 +26,7 @@ export default function DepartmentDetailsPage() {
 
   return (
     <>
-      <button type="button" className="link-btn back-btn" onClick={() => navigate("/departments")}>
-        <ArrowLeftIcon size={16} /> Հետ
-      </button>
+      <BackButton to="/departments" />
 
       <PageTitle
         title={department.name}

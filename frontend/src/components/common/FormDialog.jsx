@@ -30,7 +30,7 @@ export default function FormDialog({ title, fields, initialValues = {}, submitLa
   const save = (event) => {
     event.preventDefault();
     const emptyRequiredField = visibleFields.find(
-      (field) => field.required && String(values[field.name]).trim() === "",
+      (field) => field.required && String(values[field.name] ?? "").trim() === "",
     );
     if (emptyRequiredField) return setError(`Լրացրեք «${emptyRequiredField.label}» դաշտը։`);
 

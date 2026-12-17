@@ -7,7 +7,7 @@ import PageTitle from "../../components/common/PageTitle.jsx";
 import DataTable from "../../components/common/DataTable.jsx";
 import FormDialog from "../../components/common/FormDialog.jsx";
 import ActivationCodeDialog from "../../components/common/ActivationCodeDialog.jsx";
-import Badge from "../../components/common/Badge.jsx";
+import { AccountStatusBadge } from "../../components/common/Badge.jsx";
 import { FilterBar, SearchBox, DropdownFilter } from "../../components/common/Filters.jsx";
 import StructureFilters, { useStructureFilter } from "../../components/common/StructureFilters.jsx";
 import { EditIcon, PlusIcon, TrashIcon } from "../../components/common/Icons.jsx";
@@ -15,7 +15,8 @@ import { useCurrentUser, useVisibleData } from "../../CurrentUser.jsx";
 import { addItem, readDatabase, newId, removeItem, updateItem } from "../../data/database.js";
 import { findById, instituteShortNameOf } from "../../data/lookups.js";
 import { PERMISSIONS, POSITIONS, STAFF_ACCOUNT_TYPES } from "../../data/constants.js";
-import { newActivationCode } from "../../rules/accounts.js";
+import { newActivationCode, newCodeQuestion } from "../../rules/accounts.js";
+import { giveNewActivationCode } from "../../data/accounts.js";
 import { fullName, textMatches, toSelectOptions } from "../../helpers/format.js";
 
 export default function UsersPage() {
@@ -103,14 +104,26 @@ export default function UsersPage() {
   };
 
   const giveNewCode = (account) => {
-    const activationCode = newActivationCode();
-    updateItem("users", account.id, { activationCode, isActive: false, password: null });
-    setAccountWithNewCode({ ...account, activationCode });
+    if (account.isActive && !confirm(newCodeQuestion(account))) return;
+    setAccountWithNewCode(giveNewActivationCode(account));
   };
 
   const remove = (account) => {
     if (data.departments.some((department) => department.headId === account.id)) {
       return alert("Սա ամբիոնի վարիչ է։ Նախ նշանակեք այլ վարիչ։");
+    }
+    // A teacher named in the workload (also of past semesters) stays, so the grade sheets keep their name.
+    const teachingCount = readDatabase().teachingAssignments.filter(
+      (assignment) =>
+        assignment.lecturerId === account.id ||
+        assignment.labTeacherId === account.id ||
+        assignment.responsibleTeacherIds.includes(account.id),
+    ).length;
+    if (teachingCount > 0) {
+      return alert(
+        `Այս դասախոսը նշված է բեռնվածության մեջ (${teachingCount} կապ)։ ` +
+          "Նրան հնարավոր չէ ջնջել, որպեսզի տեղեկագրերում նրա անունը պահպանվի։",
+      );
     }
     if (confirm(`Ջնջե՞լ ${fullName(account)} օգտատիրոջը։`)) removeItem("users", account.id);
   };
@@ -149,8 +162,7 @@ export default function UsersPage() {
     {
       key: "status",
       label: "Կարգավիճակ",
-      render: (account) =>
-        account.isActive ? <Badge tone="success">Ակտիվ</Badge> : <Badge tone="warning">Սպասում է ակտիվացման</Badge>,
+      render: (account) => <AccountStatusBadge account={account} />,
     },
     canEdit && {
       key: "actions",
