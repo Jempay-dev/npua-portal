@@ -22,10 +22,10 @@ export default function DarkModeSwitch() {
       aria-checked={isDark}
       aria-label="Մուգ թեմա"
       title={isDark ? "Բաց թեմա" : "Մուգ թեմա"}
-      className={`theme-switch ${isDark ? "is-active" : ""}`}
+      className={`dark-mode-switch ${isDark ? "is-active" : ""}`}
       onClick={() => setIsDark(!isDark)}
     >
-      <span className="theme-switch__knob">{isDark ? <MoonIcon size={14} /> : <SunIcon size={14} />}</span>
+      <span className="dark-mode-switch__knob">{isDark ? <MoonIcon size={14} /> : <SunIcon size={14} />}</span>
     </button>
   );
 }

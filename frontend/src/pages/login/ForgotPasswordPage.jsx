@@ -30,14 +30,14 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <header className="auth__header">
-        <h1 className="auth__title">Վերականգնեք գաղտնաբառը</h1>
-        <p className="auth__subtitle auth__subtitle--sm">
+      <header className="login__header">
+        <h1 className="login__title">Վերականգնեք գաղտնաբառը</h1>
+        <p className="login__subtitle login__subtitle--small">
           Մուտքագրեք ձեր համալսարանական էլ. հասցեն, և մենք կուղարկենք վերականգնման հղում։
         </p>
       </header>
 
-      <form className="auth__form auth__form--spaced" onSubmit={sendForm} noValidate>
+      <form className="login__form login__form--spaced" onSubmit={sendForm} noValidate>
         <div>
           <TextField
             label="Համալսարանական էլ. հասցե"
@@ -50,22 +50,22 @@ export default function ForgotPasswordPage() {
             error={error}
           />
           {!error && (
-            <p className="hint hint--below">
+            <p className="login-hint login-hint--below">
               Եթե այս էլ. հասցեով հաշիվ գոյություն ունի, մենք կուղարկենք գաղտնաբառի վերականգնման հրահանգներ։
             </p>
           )}
         </div>
 
-        <button type="submit" className="btn-primary" disabled={isLoading}>
+        <button type="submit" className="login-button" disabled={isLoading}>
           {isLoading ? "Ուղարկվում է…" : "Ուղարկել հղումը"}
         </button>
       </form>
 
       <BackToSignInLink />
 
-      <p className="auth__footer auth__footer--center auth__footer--far">
+      <p className="login__footer login__footer--center login__footer--far">
         Օգնության կարիք ունե՞ք
-        <a href="mailto:admin@polytech.am" className="link">
+        <a href="mailto:admin@polytech.am" className="login-link">
           Կապվեք ադմինիստրացիայի հետ
         </a>
       </p>

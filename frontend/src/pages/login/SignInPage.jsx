@@ -40,12 +40,12 @@ export default function SignInPage() {
 
   return (
     <>
-      <header className="auth__header">
-        <h1 className="auth__title">Բարի վերադարձ</h1>
-        <p className="auth__subtitle">Մուտք գործեք ձեր համալսարանական հաշիվ</p>
+      <header className="login__header">
+        <h1 className="login__title">Բարի վերադարձ</h1>
+        <p className="login__subtitle">Մուտք գործեք ձեր համալսարանական հաշիվ</p>
       </header>
 
-      <form className="auth__form" onSubmit={sendForm} noValidate>
+      <form className="login__form" onSubmit={sendForm} noValidate>
         <TextField
           label="Էլ. հասցե"
           icon={MailIcon}
@@ -65,13 +65,13 @@ export default function SignInPage() {
           onChange={updateField("password")}
         />
 
-        <div className="auth__row">
-          <label className="checkbox">
+        <div className="login__row">
+          <label className="login-checkbox">
             <input type="checkbox" checked={form.rememberMe} onChange={updateField("rememberMe")} />
-            <span className="checkbox__box" aria-hidden="true" />
+            <span className="login-checkbox__box" aria-hidden="true" />
             Հիշել ինձ
           </label>
-          <Link to="/forgot-password" className="link">
+          <Link to="/forgot-password" className="login-link">
             Մոռացե՞լ եք գաղտնաբառը
           </Link>
         </div>
@@ -82,14 +82,14 @@ export default function SignInPage() {
           </p>
         )}
 
-        <button type="submit" className="btn-primary" disabled={isLoading}>
+        <button type="submit" className="login-button" disabled={isLoading}>
           {isLoading ? "Մուտք…" : "Մուտք"}
         </button>
       </form>
 
-      <p className="auth__footer auth__footer--center">
+      <p className="login__footer login__footer--center">
         Առաջին անգա՞մ եք այստեղ
-        <Link to="/activate" className="link">
+        <Link to="/activate" className="login-link">
           Ակտիվացրեք ձեր հաշիվը
         </Link>
       </p>

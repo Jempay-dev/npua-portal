@@ -4,10 +4,10 @@ import { Outlet } from "react-router-dom";
 
 export default function LoginLayout() {
   return (
-    <div className="auth">
-      <aside className="auth__brand" aria-label="National Polytechnic University of Armenia" />
-      <main className="auth__main">
-        <div className="auth__card">
+    <div className="login">
+      <aside className="login__picture" aria-label="National Polytechnic University of Armenia" />
+      <main className="login__main">
+        <div className="login__card">
           <Outlet />
         </div>
       </main>

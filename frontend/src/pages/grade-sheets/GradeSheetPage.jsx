@@ -113,7 +113,7 @@ function GradeSheetEditor({ details }) {
           title={`Տեղեկագիր · ${group.code}`}
           subtitle={subject.name}
           buttons={
-            <button type="button" className="btn btn--ghost" onClick={() => window.print()}>
+            <button type="button" className="button button--plain" onClick={() => window.print()}>
               <PrintIcon /> Տպել / PDF
             </button>
           }
@@ -121,12 +121,12 @@ function GradeSheetEditor({ details }) {
       </div>
 
       {/* Only visible on paper */}
-      <div className="print-only print-title">
+      <div className="print-only grade-sheet__print-title">
         <p>ՀԱՅԱՍՏԱՆԻ ԱԶԳԱՅԻՆ ՊՈԼԻՏԵԽՆԻԿԱԿԱՆ ՀԱՄԱԼՍԱՐԱՆ</p>
         <h1>ՔՆՆԱԿԱՆ ՏԵՂԵԿԱԳԻՐ</h1>
       </div>
 
-      <section className="card sheet-info">
+      <section className="card grade-sheet__info">
         <InfoItem label="Խումբ" value={group.code} />
         <InfoItem label="Առարկա" value={subject.name} />
         <InfoItem label="Տեսակ" value={`${ASSESSMENT_TYPES[subject.assessment]} · ${subject.credits} կրեդիտ`} />
@@ -136,26 +136,26 @@ function GradeSheetEditor({ details }) {
         <InfoItem label="Լաբ. / գործնական" value={teacherName(teachingAssignment.labTeacherId)} />
         <InfoItem label="Պատասխանատու" value={details.responsibleTeachersText} />
         <div className="no-print">
-          <span className="info__label">Կարգավիճակ</span>
+          <span className="grade-sheet__label">Կարգավիճակ</span>
           <GradeSheetStatusBadge status={gradeSheet.status} />
         </div>
       </section>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <ScrollableTable>
-          <table className="table sheet-table">
+          <table className="table grade-sheet__table">
             <thead>
               <tr>
-                <th className="num">Հ/Հ</th>
+                <th className="number">Հ/Հ</th>
                 <th>Ազգանուն Անուն Հայրանուն</th>
                 {isExam ? (
                   <>
-                    <th className="num">Մ1 (0–{MAX_POINTS.midterm1})</th>
-                    <th className="num">Մ2 (0–{MAX_POINTS.midterm2})</th>
-                    <th className="num">Եզրափ. (0–{MAX_POINTS.finalExam})</th>
-                    <th className="num">Ընդհանուր</th>
-                    <th className="num">Գնահատական</th>
-                    <th className="num">Թվանիշ</th>
+                    <th className="number">Մ1 (0–{MAX_POINTS.midterm1})</th>
+                    <th className="number">Մ2 (0–{MAX_POINTS.midterm2})</th>
+                    <th className="number">Եզրափ. (0–{MAX_POINTS.finalExam})</th>
+                    <th className="number">Ընդհանուր</th>
+                    <th className="number">Գնահատական</th>
+                    <th className="number">Թվանիշ</th>
                   </>
                 ) : (
                   <th>Արդյունք</th>
@@ -168,12 +168,12 @@ function GradeSheetEditor({ details }) {
                 const result = subjectResult(subject, studentGrades);
                 return (
                   <tr key={student.id} className={result.isComplete && !result.hasPassed ? "is-failed" : undefined}>
-                    <td className="num">{index + 1}</td>
-                    <td className="nowrap">{fullName(student)}</td>
+                    <td className="number">{index + 1}</td>
+                    <td className="one-line">{fullName(student)}</td>
                     {isExam ? (
                       <>
                         {EXAM_GRADE_FIELDS.map((field) => (
-                          <td key={field} className="num">
+                          <td key={field} className="number">
                             <ScoreInput
                               value={studentGrades[field]}
                               max={MAX_POINTS[field]}
@@ -182,14 +182,14 @@ function GradeSheetEditor({ details }) {
                             />
                           </td>
                         ))}
-                        <td className="num strong">{result.total ?? "—"}</td>
-                        <td className="num">{result.letter ?? "—"}</td>
-                        <td className="num">{result.isComplete ? formatNumber(result.points) : "—"}</td>
+                        <td className="number bold">{result.total ?? "—"}</td>
+                        <td className="number">{result.letter ?? "—"}</td>
+                        <td className="number">{result.isComplete ? formatNumber(result.points) : "—"}</td>
                       </>
                     ) : (
                       <td>
                         <select
-                          className="input input--sm"
+                          className="input input--small"
                           value={studentGrades.hasPassed === undefined ? "" : String(studentGrades.hasPassed)}
                           disabled={!allowed.canEdit}
                           onChange={(event) =>
@@ -213,7 +213,7 @@ function GradeSheetEditor({ details }) {
             </tbody>
           </table>
         </ScrollableTable>
-        <p className="sheet-summary">
+        <p className="grade-sheet__summary">
           Գնահատված՝ {gradedStudents.length}/{students.length} · Անցել՝ {passedStudents.length} · Չի անցել՝{" "}
           {gradedStudents.length - passedStudents.length}
         </p>
@@ -222,31 +222,31 @@ function GradeSheetEditor({ details }) {
       {gradeSheet.signature && <SignatureStamp signature={gradeSheet.signature} />}
 
       {/* Signature lines, only on paper */}
-      <div className="print-only signatures">
+      <div className="print-only grade-sheet__signature-lines">
         <p>Քննող՝ ____________________ {details.responsibleTeachersText}</p>
         <p>Ամբիոնի վարիչ՝ ____________________</p>
       </div>
 
-      {message && <p className={`notice notice--${message.tone} no-print`}>{message.text}</p>}
+      {message && <p className={`message message--${message.tone} no-print`}>{message.text}</p>}
 
-      <div className="sheet-actions no-print">
+      <div className="grade-sheet__buttons no-print">
         {allowed.canRemoveSignature && (
-          <button type="button" className="btn btn--ghost" onClick={removeSignature}>
+          <button type="button" className="button button--plain" onClick={removeSignature}>
             Չեղարկել ստորագրությունը
           </button>
         )}
         {allowed.canEdit && (
-          <button type="button" className="btn btn--ghost" onClick={save} disabled={!hasUnsavedChanges}>
+          <button type="button" className="button button--plain" onClick={save} disabled={!hasUnsavedChanges}>
             Պահպանել
           </button>
         )}
         {allowed.canSendBack && (
-          <button type="button" className="btn btn--ghost" onClick={() => moveToStep("draft", false)}>
+          <button type="button" className="button button--plain" onClick={() => moveToStep("draft", false)}>
             Վերադարձնել դասախոսին
           </button>
         )}
         {allowed.nextStep && (
-          <button type="button" className="btn btn--primary" onClick={goToNextStep}>
+          <button type="button" className="button button--main" onClick={goToNextStep}>
             {allowed.nextStep.label}
           </button>
         )}
@@ -263,8 +263,8 @@ function GradeSheetEditor({ details }) {
 function SignatureStamp({ signature }) {
   const signedAt = new Date(signature.signedAt);
   return (
-    <div className="signature-stamp">
-      <p className="signature-stamp__title">Էլեկտրոնային ստորագրություն · ՀԱՊՀ Դեկանատ</p>
+    <div className="grade-sheet__signature">
+      <p className="grade-sheet__signature-title">Էլեկտրոնային ստորագրություն · ՀԱՊՀ Դեկանատ</p>
       <p>
         Ստորագրեց՝ <strong>{signature.name}</strong>
       </p>
@@ -297,17 +297,17 @@ function SignDialog({ userId, onSigned, onClose }) {
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          <button type="button" className="button button--plain" onClick={onClose}>
             Չեղարկել
           </button>
-          <button type="submit" form="sign-form" className="btn btn--primary">
+          <button type="submit" form="sign-form" className="button button--main">
             Ստորագրել և հաստատել
           </button>
         </>
       }
     >
       <form id="sign-form" className="form-field" onSubmit={sign}>
-        <p className="muted">
+        <p className="secondary-text">
           Տեղեկագիրը կստորագրվի դեկանատի էլեկտրոնային ստորագրությամբ։ Հաստատելու համար մուտքագրեք ձեր գաղտնաբառը։
         </p>
         <input
@@ -329,8 +329,8 @@ function SignDialog({ userId, onSigned, onClose }) {
 function InfoItem({ label, value }) {
   return (
     <div>
-      <span className="info__label">{label}</span>
-      <span className="info__value">{value}</span>
+      <span className="grade-sheet__label">{label}</span>
+      <span className="grade-sheet__value">{value}</span>
     </div>
   );
 }
@@ -343,7 +343,7 @@ function ScoreInput({ value, max, disabled, onChange }) {
       type="number"
       min="0"
       max={max}
-      className={`grade-input ${isWrong ? "is-invalid" : ""}`}
+      className={`grade-sheet__score ${isWrong ? "is-invalid" : ""}`}
       value={value ?? ""}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value === "" ? null : Number(event.target.value))}

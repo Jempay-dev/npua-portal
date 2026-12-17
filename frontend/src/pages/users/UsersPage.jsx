@@ -122,7 +122,7 @@ export default function UsersPage() {
   };
 
   const columns = [
-    { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (account) => fullName(account) },
+    { key: "name", label: "Անուն Ազգանուն", className: "one-line", render: (account) => fullName(account) },
     { key: "email", label: "Էլ. հասցե" },
     { key: "type", label: "Տեսակ", render: (account) => STAFF_ACCOUNT_TYPES[account.type] },
     isAcademicOffice && {
@@ -152,10 +152,10 @@ export default function UsersPage() {
     canEdit && {
       key: "actions",
       label: "",
-      className: "table__actions",
+      className: "table__buttons",
       render: (account) => (
-        <div className="row-actions">
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
+        <div className="row-buttons">
+          <button type="button" className="button button--plain button--small" onClick={() => giveNewCode(account)}>
             Նոր կոդ
           </button>
           <EditButton onClick={() => setEditing(account)} />
@@ -174,7 +174,7 @@ export default function UsersPage() {
           canEdit && (
             <button
               type="button"
-              className="btn btn--primary"
+              className="button button--main"
               onClick={() => setEditing({ type: "teacher", permissions: ["enterGrades", "sendGradeSheet"] })}
             >
               <PlusIcon /> Նոր հաշիվ
@@ -197,7 +197,7 @@ export default function UsersPage() {
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={accounts} emptyText="Օգտատերեր չեն գտնվել" />
       </section>
 

@@ -19,11 +19,16 @@ export default function MoveAndDeleteDialog({ title, itemName, contents, targetL
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          <button type="button" className="button button--plain" onClick={onClose}>
             Չեղարկել
           </button>
           {targets.length > 0 && (
-            <button type="button" className="btn btn--danger" disabled={!targetId} onClick={() => onConfirm(targetId)}>
+            <button
+              type="button"
+              className="button button--danger"
+              disabled={!targetId}
+              onClick={() => onConfirm(targetId)}
+            >
               Տեղափոխել և ջնջել
             </button>
           )}
@@ -34,10 +39,10 @@ export default function MoveAndDeleteDialog({ title, itemName, contents, targetL
         «<strong>{itemName}</strong>» դատարկ չէ․ {contents.join(", ")}։
       </p>
       {targets.length === 0 ? (
-        <p className="notice notice--warning">Տեղափոխելու տեղ չկա։ Նախ ստեղծեք ևս մեկը, հետո ջնջեք այս մեկը։</p>
+        <p className="message message--warning">Տեղափոխելու տեղ չկա։ Նախ ստեղծեք ևս մեկը, հետո ջնջեք այս մեկը։</p>
       ) : (
         <>
-          <p className="muted">Ջնջելուց առաջ ամբողջը կտեղափոխվի ձեր ընտրածին։</p>
+          <p className="secondary-text">Ջնջելուց առաջ ամբողջը կտեղափոխվի ձեր ընտրածին։</p>
           <label className="form-field">
             <span className="form-label">{targetLabel}</span>
             <select className="input" value={targetId} onChange={(event) => setTargetId(event.target.value)}>

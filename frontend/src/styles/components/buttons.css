@@ -1,0 +1,102 @@
+/* Buttons: normal ones, small icon buttons (IconButtons.jsx), link-like ones, "Հետ" (BackButton.jsx). */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button--main {
+  background: var(--green-600);
+  color: #fff;
+}
+
+.button--main:hover:not(:disabled) {
+  background: var(--green-700);
+}
+
+.button--plain {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.button--plain:hover:not(:disabled) {
+  background: var(--surface-muted);
+}
+
+/* Red button: deleting things */
+.button--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.button--danger:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.button--small {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.icon-button--danger:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue-600);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.back-button {
+  margin-bottom: 12px;
+}
+
+:is(.button, .icon-button, .link-button, .input):focus-visible {
+  outline: 3px solid rgba(15, 122, 92, 0.35);
+  outline-offset: 2px;
+}

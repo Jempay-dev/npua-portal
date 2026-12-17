@@ -72,13 +72,13 @@ export default function InstitutesPage() {
         title="Ինստիտուտներ"
         subtitle={`${data.institutes.length} ինստիտուտ`}
         buttons={
-          <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+          <button type="button" className="button button--main" onClick={() => setEditing({})}>
             <PlusIcon /> Ավելացնել ինստիտուտ
           </button>
         }
       />
 
-      <div className="group-grid">
+      <div className="link-card-grid">
         {data.institutes.map((institute, index) => {
           const instituteData = dataOfInstitute(data, institute.id);
           const deansOfficeAccounts = deansOfficeAccountsOf(data, institute.id);
@@ -101,7 +101,7 @@ export default function InstitutesPage() {
                 </>
               }
             >
-              <p className="group-card__department">
+              <p className="link-card__text">
                 Դեկանատ՝{" "}
                 {deansOfficeAccounts.length
                   ? deansOfficeAccounts.map((account) => fullName(account)).join(", ")
@@ -117,7 +117,7 @@ export default function InstitutesPage() {
         })}
       </div>
 
-      {data.institutes.length === 0 && <p className="empty">Ինստիտուտներ չկան</p>}
+      {data.institutes.length === 0 && <p className="empty-message">Ինստիտուտներ չկան</p>}
 
       {editing && (
         <FormDialog

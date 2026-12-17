@@ -44,7 +44,7 @@ export default function AcademicOfficeHomePage() {
         buttons={
           <button
             type="button"
-            className="btn btn--ghost btn--sm"
+            className="button button--plain button--small"
             onClick={() => confirm("Ջնջե՞լ բոլոր փոփոխությունները և վերադարձնել դեմո տվյալները։") && resetToDemoData()}
           >
             Վերականգնել դեմո տվյալները
@@ -68,11 +68,11 @@ export default function AcademicOfficeHomePage() {
               render: (row) =>
                 row.deansOfficeAccounts ? `${row.deansOfficeAccounts} հաշիվ` : <Badge tone="warning">Չկա</Badge>,
             },
-            { key: "departments", label: "Ամբիոններ", className: "num" },
-            { key: "specialties", label: "Մասնագիտություններ", className: "num" },
-            { key: "groups", label: "Խմբեր", className: "num" },
-            { key: "students", label: "Ուսանողներ", className: "num" },
-            { key: "teachers", label: "Դասախոսներ", className: "num" },
+            { key: "departments", label: "Ամբիոններ", className: "number" },
+            { key: "specialties", label: "Մասնագիտություններ", className: "number" },
+            { key: "groups", label: "Խմբեր", className: "number" },
+            { key: "students", label: "Ուսանողներ", className: "number" },
+            { key: "teachers", label: "Դասախոսներ", className: "number" },
           ]}
         />
       </section>

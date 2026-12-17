@@ -35,12 +35,12 @@ export default function ResetPasswordPage() {
 
   return (
     <>
-      <header className="auth__header">
-        <h1 className="auth__title">Ստեղծեք նոր գաղտնաբառ</h1>
-        <p className="auth__subtitle auth__subtitle--sm">Ընտրեք նոր գաղտնաբառ ձեր համալսարանական հաշվի համար։</p>
+      <header className="login__header">
+        <h1 className="login__title">Ստեղծեք նոր գաղտնաբառ</h1>
+        <p className="login__subtitle login__subtitle--small">Ընտրեք նոր գաղտնաբառ ձեր համալսարանական հաշվի համար։</p>
       </header>
 
-      <form className="auth__form auth__form--tight" onSubmit={sendForm} noValidate>
+      <form className="login__form login__form--tight" onSubmit={sendForm} noValidate>
         <TextField
           label="Նոր գաղտնաբառ"
           icon={LockIcon}
@@ -59,11 +59,11 @@ export default function ResetPasswordPage() {
           value={repeatedPassword}
           onChange={(event) => setRepeatedPassword(event.target.value)}
         />
-        <p className={error ? "form-error" : "hint"} role={error ? "alert" : undefined}>
+        <p className={error ? "form-error" : "login-hint"} role={error ? "alert" : undefined}>
           {error || PASSWORD_HINT}
         </p>
 
-        <button type="submit" className="btn-primary" disabled={isLoading}>
+        <button type="submit" className="login-button" disabled={isLoading}>
           {isLoading ? "Պահպանվում է…" : "Վերականգնել գաղտնաբառը"}
         </button>
       </form>

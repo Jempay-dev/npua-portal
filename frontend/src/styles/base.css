@@ -40,24 +40,24 @@ a {
 }
 
 /* ---------- Helpers ---------- */
-.muted {
+.secondary-text {
   color: var(--muted);
 }
 
-.strong {
+.bold {
   font-weight: 600;
 }
 
-.nowrap {
+.one-line {
   white-space: nowrap;
 }
 
-.num {
+.number {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-.center {
+.centered {
   text-align: center;
 }
 

@@ -110,20 +110,20 @@ export default function ExamScheduleEditorPage() {
         title="Քննատախտակ"
         subtitle={`${semesterLabel(CURRENT_SEMESTER)} · եզրափակիչ քննություններ`}
         buttons={
-          <button type="button" className="btn btn--ghost" onClick={exportToExcel} disabled={!shownExams.length}>
+          <button type="button" className="button button--plain" onClick={exportToExcel} disabled={!shownExams.length}>
             <DownloadIcon /> Արտահանել Excel
           </button>
         }
       />
 
       <section className="card">
-        <div className="schedule-settings__head">
+        <div className="card__head">
           <h2 className="card__title">Կարգավորումներ</h2>
-          <button type="button" className="btn btn--primary" onClick={makeSchedule}>
+          <button type="button" className="button button--main" onClick={makeSchedule}>
             <WandIcon /> Կազմել քննատախտակը
           </button>
         </div>
-        <div className="schedule-settings">
+        <div className="exam-schedule__settings">
           <label className="form-field">
             <span className="form-label">Սկիզբ</span>
             <input
@@ -171,15 +171,15 @@ export default function ExamScheduleEditorPage() {
             />
           </label>
         </div>
-        <p className="hint-text">
+        <p className="hint-message">
           Շաբաթ և կիրակի օրերը բաց են թողնվում։ Խումբն օրական ունի առավելագույնը մեկ քննություն։ Լսարանը ընտրվում է
           առարկայի ամբիոնի, նրա ինստիտուտի ընդհանուր կամ համալսարանային լսարաններից։
         </p>
-        {error && <p className="notice notice--danger">{error}</p>}
+        {error && <p className="message message--danger">{error}</p>}
       </section>
 
       {notPlaced.length > 0 && (
-        <div className="notice notice--warning">
+        <div className="message message--warning">
           {notPlaced.length} քննություն չտեղավորվեց ժամանակահատվածում․{" "}
           {notPlaced
             .map(
@@ -193,26 +193,26 @@ export default function ExamScheduleEditorPage() {
 
       {exams.length > 0 && (
         <>
-          <section className="card publish-bar">
+          <section className="card exam-schedule__publish-bar">
             {isPublished ? (
               <>
                 <Badge tone="success">Հրապարակված</Badge>
-                <span className="muted">
+                <span className="secondary-text">
                   {data.examSchedule.publishedBy} · {formatDate(data.examSchedule.publishedAt?.slice(0, 10))} · տեսանելի
                   է դեկանատներին, ամբիոններին և ուսանողներին
                 </span>
-                <button type="button" className="btn btn--ghost btn--sm" onClick={unpublish}>
+                <button type="button" className="button button--plain button--small" onClick={unpublish}>
                   Հանել հրապարակումից
                 </button>
               </>
             ) : (
               <>
                 <Badge tone="warning">Չհրապարակված</Badge>
-                <span className="muted">
+                <span className="secondary-text">
                   {problemCount ? `${problemCount} խնդիր (նշված են կարմիրով)` : "Խնդիրներ չկան"} · միայն Ուսումնական
                   մասն է տեսնում
                 </span>
-                <button type="button" className="btn btn--primary btn--sm" onClick={publish}>
+                <button type="button" className="button button--main button--small" onClick={publish}>
                   Հաստատել և հրապարակել
                 </button>
               </>
@@ -225,9 +225,9 @@ export default function ExamScheduleEditorPage() {
             </div>
           </FilterBar>
 
-          <section className="card card--flush">
+          <section className="card card--no-padding">
             <ScrollableTable>
-              <table className="table schedule-table">
+              <table className="table exam-schedule__table">
                 <thead>
                   <tr>
                     <th>Ինստ.</th>
@@ -241,17 +241,17 @@ export default function ExamScheduleEditorPage() {
                 </thead>
                 <tbody>
                   {shownExams.map((exam) => (
-                    <tr key={exam.id} className={problems[exam.id] ? "is-conflict" : undefined}>
+                    <tr key={exam.id} className={problems[exam.id] ? "has-problem" : undefined}>
                       <td>{instituteOf(exam)}</td>
-                      <td className="nowrap">{findById(data.groups, exam.groupId)?.code}</td>
+                      <td className="one-line">{findById(data.groups, exam.groupId)?.code}</td>
                       <td>
                         {findById(data.subjects, exam.subjectId)?.name}
-                        {problems[exam.id] && <span className="conflict-text">{problems[exam.id]}</span>}
+                        {problems[exam.id] && <span className="exam-schedule__problem">{problems[exam.id]}</span>}
                       </td>
                       <td>
                         <input
                           type="date"
-                          className="input input--sm"
+                          className="input input--small"
                           value={exam.date}
                           onChange={(event) => changeExam(exam.id, { date: event.target.value })}
                           aria-label="Օր"
@@ -259,7 +259,7 @@ export default function ExamScheduleEditorPage() {
                       </td>
                       <td>
                         <select
-                          className="input input--sm"
+                          className="input input--small"
                           value={exam.startTime}
                           onChange={(event) => changeExam(exam.id, { startTime: event.target.value })}
                           aria-label="Ժամ"
@@ -271,7 +271,7 @@ export default function ExamScheduleEditorPage() {
                       </td>
                       <td>
                         <select
-                          className="input input--sm"
+                          className="input input--small"
                           value={exam.roomId}
                           onChange={(event) => changeExam(exam.id, { roomId: event.target.value })}
                           aria-label="Լսարան"
@@ -297,7 +297,7 @@ export default function ExamScheduleEditorPage() {
       )}
 
       {exams.length === 0 && (
-        <p className="empty">Քննատախտակը դեռ կազմված չէ։ Լրացրեք կարգավորումները և սեղմեք «Կազմել»։</p>
+        <p className="empty-message">Քննատախտակը դեռ կազմված չէ։ Լրացրեք կարգավորումները և սեղմեք «Կազմել»։</p>
       )}
     </>
   );

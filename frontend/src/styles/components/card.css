@@ -1,0 +1,35 @@
+/* White boxes (cards) that hold a part of a page. */
+
+.card {
+  margin-bottom: 20px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.card--no-padding {
+  padding: 0;
+  overflow: hidden;
+}
+
+.card__title {
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* A card's title row: the title on the left, buttons on the right (wraps on phones) */
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card__head .card__title {
+  margin-bottom: 0;
+}

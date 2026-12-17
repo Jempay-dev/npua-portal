@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from "./LoginIcons.jsx";
 
 export default function BackToSignInLink() {
   return (
-    <Link to="/login" className="back-link">
+    <Link to="/login" className="login-back-link">
       <ArrowLeftIcon />
       Վերադառնալ մուտքի էջ
     </Link>

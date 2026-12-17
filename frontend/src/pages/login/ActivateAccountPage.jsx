@@ -32,14 +32,14 @@ export default function ActivateAccountPage() {
 
   return (
     <>
-      <header className="auth__header">
-        <h1 className="auth__title">Ակտիվացրեք ձեր հաշիվը</h1>
-        <p className="auth__subtitle auth__subtitle--sm">
+      <header className="login__header">
+        <h1 className="login__title">Ակտիվացրեք ձեր հաշիվը</h1>
+        <p className="login__subtitle login__subtitle--small">
           Մուտքագրեք ձեր համալսարանական էլ. հասցեն և ադմինիստրացիայից ստացված մեկանգամյա կոդը։
         </p>
       </header>
 
-      <form className="auth__form" onSubmit={sendForm} noValidate>
+      <form className="login__form" onSubmit={sendForm} noValidate>
         <TextField
           label="Համալսարանական էլ. հասցե"
           icon={MailIcon}
@@ -57,14 +57,14 @@ export default function ActivateAccountPage() {
           </p>
         )}
 
-        <button type="submit" className="btn-primary" disabled={isLoading}>
+        <button type="submit" className="login-button" disabled={isLoading}>
           {isLoading ? "Ստուգվում է…" : "Ստուգել կոդը"}
         </button>
       </form>
 
-      <p className="auth__footer">
+      <p className="login__footer">
         Նոր կոդի կարիք ունե՞ք
-        <a href="mailto:admin@polytech.am" className="link">
+        <a href="mailto:admin@polytech.am" className="login-link">
           Կապվեք ադմինիստրացիայի հետ
         </a>
       </p>

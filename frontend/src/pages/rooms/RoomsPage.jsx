@@ -104,7 +104,7 @@ export default function RoomsPage() {
   const rowButtons = (room) => {
     if (isAcademicOffice) {
       return (
-        <div className="row-actions">
+        <div className="row-buttons">
           <EditButton onClick={() => setEditing(room)} />
           <DeleteButton onClick={() => remove(room)} />
         </div>
@@ -113,7 +113,7 @@ export default function RoomsPage() {
     // University-wide rooms belong to no ինստիտուտ, so a դեկանատ can't give them to an ամբիոն.
     if (!canChooseDepartment || room.instituteId !== userInstituteId) return null;
     return (
-      <div className="row-actions">
+      <div className="row-buttons">
         <EditButton title="Կապել ամբիոնի հետ" onClick={() => setEditing(room)} />
       </div>
     );
@@ -121,7 +121,7 @@ export default function RoomsPage() {
 
   const columns = [
     ...roomTableColumns(data, { showInstitute: isAcademicOffice }),
-    { key: "actions", label: "", className: "table__actions", render: rowButtons },
+    { key: "actions", label: "", className: "table__buttons", render: rowButtons },
   ];
 
   return (
@@ -135,7 +135,7 @@ export default function RoomsPage() {
         }
         buttons={
           isAcademicOffice && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+            <button type="button" className="button button--main" onClick={() => setEditing({})}>
               <PlusIcon /> Ավելացնել լսարան
             </button>
           )
@@ -174,13 +174,13 @@ export default function RoomsPage() {
           <NumberFilter label="Առավելագույն տեղեր" value={maxSeats} onChange={setMaxSeats} placeholder="օր.՝ 100" />
         </div>
         <div className="filter-row--end">
-          <button type="button" className="link-btn" onClick={clearFilters}>
+          <button type="button" className="link-button" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={rooms} emptyText="Լսարաններ չեն գտնվել" />
       </section>
 

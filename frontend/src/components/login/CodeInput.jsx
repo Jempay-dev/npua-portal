@@ -46,16 +46,16 @@ export default function CodeInput({ value, onChange, label }) {
   };
 
   return (
-    <div className="field">
-      <span className="field__label" id={labelId}>
+    <div className="login-field">
+      <span className="login-field__label" id={labelId}>
         {label}
       </span>
-      <div className="otp" role="group" aria-labelledby={labelId}>
+      <div className="login-code" role="group" aria-labelledby={labelId}>
         {value.map((digit, index) => (
           <input
             key={index}
             ref={(box) => (boxes.current[index] = box)}
-            className="otp__box"
+            className="login-code__box"
             inputMode="numeric"
             autoComplete={index === 0 ? "one-time-code" : "off"}
             maxLength={1}

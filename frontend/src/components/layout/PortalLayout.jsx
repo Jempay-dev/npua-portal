@@ -11,11 +11,11 @@ export default function PortalLayout() {
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <div className="app">
+    <div className="portal">
       <TopBar />
-      <div className="app__body">
+      <div className="portal__body">
         <Sidebar />
-        <main className="app__content">
+        <main className="portal__content">
           <Outlet />
         </main>
       </div>

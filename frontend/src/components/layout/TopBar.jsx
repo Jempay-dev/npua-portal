@@ -33,29 +33,29 @@ export default function TopBar() {
   };
 
   return (
-    <header className="topbar">
-      <div className="topbar__brand">
-        <img src="/logo.png" alt="" className="topbar__logo" />
-        <div className="topbar__brand-text">
-          <p className="topbar__title" title={title}>
+    <header className="top-bar">
+      <div className="top-bar__brand">
+        <img src="/logo.png" alt="" className="top-bar__logo" />
+        <div className="top-bar__brand-text">
+          <p className="top-bar__title" title={title}>
             {title}
           </p>
-          <p className="topbar__subtitle">{whereUserBelongs}</p>
+          <p className="top-bar__subtitle">{whereUserBelongs}</p>
         </div>
       </div>
 
-      <div className="topbar__user">
+      <div className="top-bar__user">
         <DarkModeSwitch />
         <span className="avatar" aria-hidden="true">
           {initials}
         </span>
-        <div className="topbar__user-text">
-          <p className="topbar__name">
+        <div className="top-bar__user-text">
+          <p className="top-bar__name">
             {user.firstName} {user.lastName}
           </p>
-          <p className="topbar__role">{role}</p>
+          <p className="top-bar__role">{role}</p>
         </div>
-        <button type="button" className="icon-btn" onClick={signOut} aria-label="Ելք" title="Ելք">
+        <button type="button" className="icon-button" onClick={signOut} aria-label="Ելք" title="Ելք">
           <LogoutIcon />
         </button>
       </div>

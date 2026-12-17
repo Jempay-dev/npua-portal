@@ -1,0 +1,41 @@
+/* Phones and small tablets: the whole portal frame (top bar, sidebar, page title). */
+
+/* Phones & small tablets: sidebar becomes a scrollable row under the top bar */
+@media (max-width: 900px) {
+  .portal__body {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar__section {
+    display: none;
+  }
+
+  .portal__content {
+    padding: 20px 16px 40px;
+  }
+
+  .top-bar {
+    padding: 0 16px;
+  }
+
+  .top-bar__user-text {
+    display: none;
+  }
+
+  .page-title {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

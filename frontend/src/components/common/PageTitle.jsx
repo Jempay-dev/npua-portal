@@ -2,12 +2,12 @@
 
 export default function PageTitle({ title, subtitle, buttons }) {
   return (
-    <header className="page-header">
+    <header className="page-title">
       <div>
-        <h1 className="page-header__title">{title}</h1>
-        {subtitle && <p className="page-header__subtitle">{subtitle}</p>}
+        <h1 className="page-title__heading">{title}</h1>
+        {subtitle && <p className="page-title__subtitle">{subtitle}</p>}
       </div>
-      {buttons && <div className="page-header__actions">{buttons}</div>}
+      {buttons && <div className="page-title__buttons">{buttons}</div>}
     </header>
   );
 }

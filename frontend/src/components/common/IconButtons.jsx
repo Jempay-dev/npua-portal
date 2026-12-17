@@ -5,7 +5,7 @@ import { EditIcon, TrashIcon } from "./Icons.jsx";
 
 export function EditButton({ onClick, title = "Խմբագրել", iconSize }) {
   return (
-    <button type="button" className="icon-btn" title={title} onClick={onClick}>
+    <button type="button" className="icon-button" title={title} onClick={onClick}>
       <EditIcon size={iconSize} />
     </button>
   );
@@ -13,7 +13,7 @@ export function EditButton({ onClick, title = "Խմբագրել", iconSize }) {
 
 export function DeleteButton({ onClick, title = "Ջնջել", iconSize }) {
   return (
-    <button type="button" className="icon-btn icon-btn--danger" title={title} onClick={onClick}>
+    <button type="button" className="icon-button icon-button--danger" title={title} onClick={onClick}>
       <TrashIcon size={iconSize} />
     </button>
   );

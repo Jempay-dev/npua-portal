@@ -74,12 +74,12 @@ export function ToggleButtons({ label, value, onChange, options }) {
   return (
     <div className="form-field">
       <span className="form-label">{label}</span>
-      <div className="segmented" role="group" aria-label={label}>
+      <div className="toggle-buttons" role="group" aria-label={label}>
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
-            className={`segmented__item ${value === option.value ? "is-active" : ""}`}
+            className={`toggle-buttons__item ${value === option.value ? "is-active" : ""}`}
             onClick={() => onChange(option.value)}
           >
             {option.label}

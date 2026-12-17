@@ -27,23 +27,23 @@ export default function TranscriptPage({ studentId }) {
   return (
     <>
       <div className="transcript-toolbar no-print">
-        {isOwnTranscript ? <h1 className="page-header__title">Առաջադիմություն</h1> : <BackButton />}
-        <button type="button" className="btn btn--primary" onClick={() => window.print()}>
+        {isOwnTranscript ? <h1 className="page-title__heading">Առաջադիմություն</h1> : <BackButton />}
+        <button type="button" className="button button--main" onClick={() => window.print()}>
           <DownloadIcon /> Ներբեռնել PDF
         </button>
       </div>
 
-      <article className="paper">
-        <header className="paper__header">
+      <article className="transcript">
+        <header className="transcript__header">
           <p>ՀԱՅԱՍՏԱՆԻ ԱԶԳԱՅԻՆ ՊՈԼԻՏԵԽՆԻԿԱԿԱՆ ՀԱՄԱԼՍԱՐԱՆ</p>
           <h1>ԱԿԱԴԵՄԻԱԿԱՆ ՏԵՂԵԿԱՆՔ</h1>
         </header>
 
-        <table className="paper-table paper-table--info">
+        <table className="transcript-table transcript-table--info">
           <tbody>
             <tr>
               <th>Ազգանուն Անուն Հայրանուն</th>
-              <td className="strong">{fullName(student)}</td>
+              <td className="bold">{fullName(student)}</td>
             </tr>
             <tr>
               <th>Մասնագիտություն</th>
@@ -60,27 +60,29 @@ export default function TranscriptPage({ studentId }) {
           </tbody>
         </table>
 
-        {semesters.length === 0 && <p className="empty">Հաստատված գնահատականներ դեռ չկան։</p>}
+        {semesters.length === 0 && <p className="empty-message">Հաստատված գնահատականներ դեռ չկան։</p>}
 
         {semesters.map(({ semester, results, summary, cumulative }) => (
-          <section key={semester} className="paper__semester">
+          <section key={semester} className="transcript__semester">
             <h2>{semesterLabel(semester)}</h2>
-            <table className="paper-table">
+            <table className="transcript-table">
               <thead>
                 <tr>
                   <th>Դասընթացի անվանում</th>
-                  <th className="num">Կրեդիտ</th>
-                  <th className="num">Գնահատական</th>
-                  <th className="num">Թվանիշ</th>
+                  <th className="number">Կրեդիտ</th>
+                  <th className="number">Գնահատական</th>
+                  <th className="number">Թվանիշ</th>
                 </tr>
               </thead>
               <tbody>
                 {results.map(({ subject, result }) => (
                   <tr key={subject.id}>
                     <td>{subject.name}</td>
-                    <td className="num">{subject.credits}</td>
-                    <td className="num">{result.assessment === "passFail" ? result.label : (result.total ?? "—")}</td>
-                    <td className="num">
+                    <td className="number">{subject.credits}</td>
+                    <td className="number">
+                      {result.assessment === "passFail" ? result.label : (result.total ?? "—")}
+                    </td>
+                    <td className="number">
                       {result.assessment === "exam" && result.isComplete
                         ? `${formatNumber(result.points)} (${result.letter})`
                         : "—"}
@@ -92,7 +94,7 @@ export default function TranscriptPage({ studentId }) {
 
             <SummaryRow title="Կիսամյակային արդյունքներ" summary={summary} />
             <SummaryRow title="Կուտակային արդյունքներ" summary={cumulative} />
-            <p className="paper__category">
+            <p className="transcript__category">
               Կիսամյակային առաջադիմություն՝ <strong>{summary.progressCategory}</strong>
             </p>
           </section>
@@ -105,7 +107,7 @@ export default function TranscriptPage({ studentId }) {
 /** The credits, scores and ՄՈԳ of one semester, or of all semesters so far (cumulative). */
 function SummaryRow({ title, summary }) {
   return (
-    <table className="paper-table paper-table--summary">
+    <table className="transcript-table transcript-table--summary">
       <caption>{title}</caption>
       <thead>
         <tr>
@@ -122,7 +124,7 @@ function SummaryRow({ title, summary }) {
           <td>{summary.qualityCredits}</td>
           <td>{formatNumber(summary.weightedScore)}</td>
           <td>{formatNumber(summary.averageScore)}</td>
-          <td className="strong">{formatNumber(summary.gpa)}</td>
+          <td className="bold">{formatNumber(summary.gpa)}</td>
         </tr>
       </tbody>
     </table>

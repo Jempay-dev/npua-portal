@@ -36,13 +36,13 @@ export default function DepartmentRoomsPage() {
           <NumberFilter label="Առավելագույն տեղեր" value={maxSeats} onChange={setMaxSeats} placeholder="օր.՝ 100" />
         </div>
         <div className="filter-row--end">
-          <button type="button" className="link-btn" onClick={clearFilters}>
+          <button type="button" className="link-button" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable
           columns={roomTableColumns(data, { showDepartment: false })}
           rows={rooms}

@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 
 export default function StatCards({ cards }) {
   return (
-    <div className="stats">
+    <div className="stat-cards">
       {cards.map((card) => (
         <Link key={card.label} to={card.path} className="stat-card">
           <span className="stat-card__value">{card.value}</span>

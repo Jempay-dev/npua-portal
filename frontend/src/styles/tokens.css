@@ -40,10 +40,10 @@
   --font: "Noto Sans Armenian", "Segoe UI", system-ui, sans-serif;
 }
 
-/* Neutrals. Also set on .paper (transcript / grade sheet), which always looks like white paper,
+/* Neutrals. Also set on .transcript (the transcript's A4 paper), which always looks like white paper,
    even in the dark theme. */
 :root,
-.paper {
+.transcript {
   color-scheme: light;
   --bg: #f4f6f8;
   --surface: #ffffff;

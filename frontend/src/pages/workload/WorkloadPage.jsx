@@ -134,10 +134,10 @@ export default function WorkloadPage() {
     {
       key: "actions",
       label: "",
-      className: "table__actions",
+      className: "table__buttons",
       render: (row) =>
         canEdit && (
-          <div className="row-actions">
+          <div className="row-buttons">
             <EditButton onClick={() => setEditing(row)} />
             <DeleteButton onClick={() => remove(row)} />
           </div>
@@ -152,7 +152,7 @@ export default function WorkloadPage() {
         subtitle="Դասախոս ↔ առարկա ↔ խումբ կապեր"
         buttons={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+            <button type="button" className="button button--main" onClick={() => setEditing({})}>
               <PlusIcon /> Նոր կապ
             </button>
           )
@@ -166,7 +166,7 @@ export default function WorkloadPage() {
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={rows} emptyText="Այս կիսամյակի համար կապեր չկան" />
       </section>
 

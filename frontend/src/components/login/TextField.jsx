@@ -11,25 +11,24 @@ export default function TextField({ label, icon: Icon, type = "text", verified =
   const inputType = isPassword && isPasswordVisible ? "text" : type;
 
   const controlClasses = [
-    "field__control",
-    Icon && "field__control--icon",
-    verified && "field__control--verified",
-    error && "field__control--error",
+    "login-field__box",
+    verified && "login-field__box--verified",
+    error && "login-field__box--error",
   ]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className="field">
-      <label className="field__label" htmlFor={inputId}>
+    <div className="login-field">
+      <label className="login-field__label" htmlFor={inputId}>
         {label}
       </label>
       <div className={controlClasses}>
-        {Icon && <Icon className="field__icon" />}
+        {Icon && <Icon className="login-field__icon" />}
         <input
           id={inputId}
           type={inputType}
-          className="field__input"
+          className="login-field__input"
           readOnly={verified}
           aria-invalid={Boolean(error)}
           {...inputProps}
@@ -37,7 +36,7 @@ export default function TextField({ label, icon: Icon, type = "text", verified =
         {isPassword && (
           <button
             type="button"
-            className="field__toggle"
+            className="login-field__show-password"
             onClick={() => setIsPasswordVisible((shown) => !shown)}
             aria-label={isPasswordVisible ? "Թաքցնել գաղտնաբառը" : "Ցույց տալ գաղտնաբառը"}
           >
@@ -45,12 +44,12 @@ export default function TextField({ label, icon: Icon, type = "text", verified =
           </button>
         )}
         {verified && (
-          <span className="field__verified" aria-label="Հաստատված է">
+          <span className="login-field__check" aria-label="Հաստատված է">
             <CheckIcon />
           </span>
         )}
       </div>
-      {error && <p className="field__error">{error}</p>}
+      {error && <p className="login-field__error">{error}</p>}
     </div>
   );
 }

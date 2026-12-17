@@ -8,18 +8,18 @@
 export default function LinkCard({ color, title, subtitle, smallTitle = false, onOpen, children, footer }) {
   return (
     <article
-      className="group-card"
+      className="link-card"
       role="link"
       tabIndex={0}
       onClick={onOpen}
       onKeyDown={(event) => event.key === "Enter" && onOpen()}
     >
-      <header className={`group-card__head group-card__head--${color}`}>
-        <h2 className={smallTitle ? "department-card__name" : "group-card__code"}>{title}</h2>
-        {subtitle && <p className="group-card__specialty">{subtitle}</p>}
+      <header className={`link-card__head link-card__head--${color}`}>
+        <h2 className={smallTitle ? "link-card__title link-card__title--small" : "link-card__title"}>{title}</h2>
+        {subtitle && <p className="link-card__subtitle">{subtitle}</p>}
       </header>
-      <div className="group-card__body">{children}</div>
-      <footer className="group-card__foot">{footer}</footer>
+      <div className="link-card__body">{children}</div>
+      <footer className="link-card__footer">{footer}</footer>
     </article>
   );
 }
@@ -28,7 +28,7 @@ export default function LinkCard({ color, title, subtitle, smallTitle = false, o
 export function CardButtons({ children }) {
   const stopHere = (event) => event.stopPropagation();
   return (
-    <span className="row-actions" onClick={stopHere} onKeyDown={stopHere}>
+    <span className="row-buttons" onClick={stopHere} onKeyDown={stopHere}>
       {children}
     </span>
   );

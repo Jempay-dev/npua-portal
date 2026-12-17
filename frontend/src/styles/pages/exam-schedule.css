@@ -1,0 +1,31 @@
+/* pages/exam-schedule: making the Քննատախտակ (ExamScheduleEditorPage.jsx). */
+
+.exam-schedule__settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 16px;
+}
+
+/* Status line: badge, note, and the publish button on the right (wraps on phones) */
+.exam-schedule__publish-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.exam-schedule__publish-bar .button {
+  margin-left: auto;
+}
+
+.exam-schedule__table tr.has-problem td {
+  background: var(--danger-bg);
+}
+
+.exam-schedule__problem {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--danger);
+}

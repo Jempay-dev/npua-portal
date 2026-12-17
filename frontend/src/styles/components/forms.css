@@ -1,0 +1,85 @@
+/* Form pieces: text boxes, dropdowns, labels, check boxes, errors (FormDialog.jsx and the filters). */
+
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+
+.input:focus {
+  border-color: var(--green-600);
+  outline: none;
+}
+
+.input:disabled {
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.input--small {
+  height: 34px;
+  min-width: 120px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+/* Form layout (inside dialogs and filter boxes) */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-field--full-width {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.form-required {
+  color: var(--danger);
+}
+
+.form-checkboxes {
+  display: grid;
+  gap: 8px;
+}
+
+.form-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.form-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green-600);
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* A red error message (in dialogs and on the login pages) */
+.form-error {
+  font-size: 14px;
+  color: var(--danger);
+}

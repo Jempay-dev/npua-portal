@@ -1,0 +1,25 @@
+/* The top of every page: title on the left, buttons on the right (PageTitle.jsx). */
+
+.page-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.page-title__heading {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.page-title__subtitle {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.page-title__buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}

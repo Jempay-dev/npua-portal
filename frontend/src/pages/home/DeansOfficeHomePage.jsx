@@ -51,9 +51,9 @@ export default function DeansOfficeHomePage() {
             {
               key: "open",
               label: "",
-              className: "table__actions",
+              className: "table__buttons",
               render: (row) => (
-                <Link to={`/sheets/${row.gradeSheet.id}`} className="btn btn--ghost btn--sm">
+                <Link to={`/sheets/${row.gradeSheet.id}`} className="button button--plain button--small">
                   Բացել <ArrowRightIcon size={16} />
                 </Link>
               ),

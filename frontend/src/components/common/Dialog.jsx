@@ -12,16 +12,16 @@ export default function Dialog({ title, onClose, children, footer }) {
   }, [onClose]);
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
-        <header className="modal__header">
-          <h2 className="modal__title">{title}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Փակել">
+    <div className="dialog-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <div className="dialog" role="dialog" aria-modal="true" aria-label={title}>
+        <header className="dialog__header">
+          <h2 className="dialog__title">{title}</h2>
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Փակել">
             <CloseIcon />
           </button>
         </header>
-        <div className="modal__body">{children}</div>
-        {footer && <footer className="modal__footer">{footer}</footer>}
+        <div className="dialog__body">{children}</div>
+        {footer && <footer className="dialog__footer">{footer}</footer>}
       </div>
     </div>
   );

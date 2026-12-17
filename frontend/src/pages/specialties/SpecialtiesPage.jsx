@@ -91,7 +91,7 @@ export default function SpecialtiesPage() {
   };
 
   const columns = [
-    { key: "name", label: "Մասնագիտություն", className: "strong" },
+    { key: "name", label: "Մասնագիտություն", className: "bold" },
     { key: "level", label: "Աստիճան", render: (specialty) => DEGREE_LEVELS[specialty.level].label },
     { key: "qualification", label: "Որակավորում" },
     isAcademicOffice && {
@@ -112,13 +112,13 @@ export default function SpecialtiesPage() {
           .map((group) => group.code)
           .join(", ") || "—",
     },
-    { key: "students", label: "Ուսանողներ", className: "num", render: studentCountOf },
+    { key: "students", label: "Ուսանողներ", className: "number", render: studentCountOf },
     canEdit && {
       key: "actions",
       label: "",
-      className: "table__actions",
+      className: "table__buttons",
       render: (specialty) => (
-        <div className="row-actions">
+        <div className="row-buttons">
           <EditButton onClick={() => setEditing(specialty)} />
           <DeleteButton onClick={() => remove(specialty)} />
         </div>
@@ -139,7 +139,7 @@ export default function SpecialtiesPage() {
         subtitle={`${rows.length} մասնագիտություն`}
         buttons={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({ level: "bachelor" })}>
+            <button type="button" className="button button--main" onClick={() => setEditing({ level: "bachelor" })}>
               <PlusIcon /> Ավելացնել մասնագիտություն
             </button>
           )
@@ -153,13 +153,13 @@ export default function SpecialtiesPage() {
         </div>
         <div className="filter-row filter-row--end">
           <DegreeLevelFilter value={level} onChange={setLevel} />
-          <button type="button" className="link-btn" onClick={clearFilters}>
+          <button type="button" className="link-button" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={rows} emptyText="Մասնագիտություններ չեն գտնվել" />
       </section>
 

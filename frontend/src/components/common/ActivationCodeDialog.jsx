@@ -9,7 +9,7 @@ export default function ActivationCodeDialog({ user, onClose }) {
       title="Ակտիվացման կոդ"
       onClose={onClose}
       footer={
-        <button type="button" className="btn btn--primary" onClick={onClose}>
+        <button type="button" className="button button--main" onClick={onClose}>
           Լավ
         </button>
       }
@@ -18,7 +18,7 @@ export default function ActivationCodeDialog({ user, onClose }) {
         Փոխանցեք այս կոդը <strong>{fullName(user)}</strong>-ին ({user.email})։ Նա այն կմուտքագրի «Ակտիվացրեք ձեր հաշիվը»
         էջում և կստեղծի իր գաղտնաբառը։
       </p>
-      <p className="activation-code">{user.activationCode}</p>
+      <p className="dialog__code">{user.activationCode}</p>
     </Dialog>
   );
 }

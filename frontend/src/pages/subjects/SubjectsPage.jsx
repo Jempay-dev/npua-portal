@@ -156,8 +156,8 @@ export default function SubjectsPage() {
       label: "Դասավանդող ամբիոն",
       render: (row) => findById(data.departments, row.subject.departmentId)?.name,
     },
-    { key: "semesterNumber", label: "Կիսամյակ", className: "num" },
-    { key: "credits", label: "Կրեդիտ", className: "num" },
+    { key: "semesterNumber", label: "Կիսամյակ", className: "number" },
+    { key: "credits", label: "Կրեդիտ", className: "number" },
     {
       key: "assessment",
       label: "Տեսակ",
@@ -168,10 +168,10 @@ export default function SubjectsPage() {
     {
       key: "actions",
       label: "",
-      className: "table__actions",
+      className: "table__buttons",
       render: (row) =>
         canEdit && (
-          <div className="row-actions">
+          <div className="row-buttons">
             <EditButton
               onClick={() =>
                 setEditing({
@@ -198,7 +198,7 @@ export default function SubjectsPage() {
           specialty && (
             <button
               type="button"
-              className="btn btn--primary"
+              className="button button--main"
               onClick={() => setEditing({ subjectId: NEW_SUBJECT, assessment: "exam" })}
             >
               <PlusIcon /> Ավելացնել առարկա
@@ -221,7 +221,7 @@ export default function SubjectsPage() {
         <SearchBox value={search} onChange={setSearch} placeholder="Որոնել ըստ անվանման" />
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={rows} emptyText="Առարկաներ չեն գտնվել" />
       </section>
 

@@ -85,7 +85,7 @@ export default function HeadOfDepartmentPage() {
       key: "responsible",
       label: "Պատասխանատու",
       render: (row) => (
-        <div className="responsible-cell">
+        <div className="responsible-teachers">
           <span>{responsibleTeachersText(data, row)}</span>
           {row.gradeSheet?.status !== "approved" && (
             <EditButton title="Փոխել պատասխանատուներին" iconSize={16} onClick={() => setEditing(row)} />
@@ -101,10 +101,10 @@ export default function HeadOfDepartmentPage() {
     {
       key: "open",
       label: "",
-      className: "table__actions",
+      className: "table__buttons",
       render: (row) =>
         row.gradeSheet && (
-          <Link to={`/sheets/${row.gradeSheet.id}`} className="btn btn--ghost btn--sm">
+          <Link to={`/sheets/${row.gradeSheet.id}`} className="button button--plain button--small">
             Բացել <ArrowRightIcon size={16} />
           </Link>
         ),
@@ -133,7 +133,7 @@ export default function HeadOfDepartmentPage() {
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={rows} emptyText="Այս կիսամյակում առարկաներ չկան" />
       </section>
 

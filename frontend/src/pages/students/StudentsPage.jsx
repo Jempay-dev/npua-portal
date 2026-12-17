@@ -179,7 +179,7 @@ export default function StudentsPage() {
 
   const columns = [
     { key: "group", label: "Խումբ", render: (student) => groupOf(student)?.code },
-    { key: "name", label: "Ազգանուն Անուն Հայրանուն", className: "nowrap", render: (student) => fullName(student) },
+    { key: "name", label: "Ազգանուն Անուն Հայրանուն", className: "one-line", render: (student) => fullName(student) },
     { key: "gender", label: "Սեռ", render: (student) => GENDERS[student.gender] },
     { key: "birthDate", label: "Ծննդյան ամսաթիվ", render: (student) => formatDate(student.birthDate) },
     {
@@ -209,24 +209,24 @@ export default function StudentsPage() {
       render: (student) => specialtyOfGroup(data, groupOf(student))?.qualification,
     },
     { key: "passport", label: "Անձնագիր" },
-    { key: "phone", label: "Հեռախոս", className: "nowrap" },
+    { key: "phone", label: "Հեռախոս", className: "one-line" },
     { key: "email", label: "Էլ. հասցե" },
     { key: "address", label: "Հասցե" },
     { key: "admissionScore", label: "Ընդ. միավոր" },
     {
       key: "account",
       label: "Հաշիվ",
-      className: "nowrap",
+      className: "one-line",
       render: (student) => {
         const account = accountOf(student);
         if (account?.isActive) return <AccountStatusBadge account={account} />;
         if (!canManageAccounts) return account ? <AccountStatusBadge account={account} /> : "—";
         return account ? (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
+          <button type="button" className="button button--plain button--small" onClick={() => giveNewCode(account)}>
             Նոր կոդ
           </button>
         ) : (
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => createAccount(student)}>
+          <button type="button" className="button button--plain button--small" onClick={() => createAccount(student)}>
             Ստեղծել հաշիվ
           </button>
         );
@@ -235,10 +235,10 @@ export default function StudentsPage() {
     {
       key: "actions",
       label: "",
-      className: "table__actions",
+      className: "table__buttons",
       render: (student) => (
-        <div className="row-actions">
-          <Link to={`/students/${student.id}/transcript`} className="icon-btn" title="Ակադեմիական տեղեկանք">
+        <div className="row-buttons">
+          <Link to={`/students/${student.id}/transcript`} className="icon-button" title="Ակադեմիական տեղեկանք">
             <ChartIcon />
           </Link>
           {canEdit && (
@@ -259,7 +259,7 @@ export default function StudentsPage() {
         subtitle={`${students.length} ուսանող`}
         buttons={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+            <button type="button" className="button button--main" onClick={() => setEditing({})}>
               <PlusIcon /> Ավելացնել ուսանող
             </button>
           )
@@ -288,13 +288,13 @@ export default function StudentsPage() {
         <div className="filter-row filter-row--end">
           <DegreeLevelFilter value={level} onChange={setLevel} />
           <StudyYearFilter value={studyYear} onChange={setStudyYear} />
-          <button type="button" className="link-btn" onClick={clearFilters}>
+          <button type="button" className="link-button" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns.filter(Boolean)} rows={students} emptyText="Ուսանողներ չեն գտնվել" />
       </section>
 

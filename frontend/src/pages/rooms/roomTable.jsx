@@ -18,8 +18,8 @@ export const roomOwnerName = (data, room) =>
 
 export function roomTableColumns(data, { showDepartment = true, showInstitute = false } = {}) {
   return [
-    { key: "name", label: "Լսարան", className: "strong" },
-    { key: "seats", label: "Տեղեր", className: "num" },
+    { key: "name", label: "Լսարան", className: "bold" },
+    { key: "seats", label: "Տեղեր", className: "number" },
     showInstitute && {
       key: "institute",
       label: "Ինստիտուտ",

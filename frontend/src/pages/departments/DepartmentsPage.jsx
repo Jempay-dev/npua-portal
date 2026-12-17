@@ -109,7 +109,7 @@ export default function DepartmentsPage() {
         subtitle={`${departments.length} ամբիոն`}
         buttons={
           canEdit && (
-            <button type="button" className="btn btn--primary" onClick={() => setEditing({})}>
+            <button type="button" className="button button--main" onClick={() => setEditing({})}>
               <PlusIcon /> Ավելացնել ամբիոն
             </button>
           )
@@ -130,7 +130,7 @@ export default function DepartmentsPage() {
         </FilterBar>
       )}
 
-      <div className="group-grid">
+      <div className="link-card-grid">
         {departments.map((department, index) => {
           const head = findById(data.users, department.headId);
           return (
@@ -154,8 +154,8 @@ export default function DepartmentsPage() {
                 </>
               }
             >
-              {isAcademicOffice && <p className="group-card__department">{instituteShortNameOf(data, department)}</p>}
-              <p className="group-card__department">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
+              {isAcademicOffice && <p className="link-card__text">{instituteShortNameOf(data, department)}</p>}
+              <p className="link-card__text">Վարիչ՝ {head ? fullName(head) : "նշանակված չէ"}</p>
               <div className="chips">
                 <span className="chip">{specialtiesOfDepartment(data, department.id).length} մասնագիտություն</span>
               </div>
@@ -164,7 +164,7 @@ export default function DepartmentsPage() {
         })}
       </div>
 
-      {departments.length === 0 && <p className="empty">Ամբիոններ չկան</p>}
+      {departments.length === 0 && <p className="empty-message">Ամբիոններ չկան</p>}
 
       {editing && (
         <FormDialog

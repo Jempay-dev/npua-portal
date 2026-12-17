@@ -99,11 +99,11 @@ export default function InstituteDetailsPage() {
       />
 
       <section className="card">
-        <div className="schedule-settings__head">
+        <div className="card__head">
           <h2 className="card__title">Դեկանատ ({deansOfficeAccounts.length})</h2>
           <button
             type="button"
-            className="btn btn--primary btn--sm"
+            className="button button--main button--small"
             onClick={() => setEditing({ position: "Դեկան", permissions: DEFAULT_DEANS_OFFICE_PERMISSIONS })}
           >
             <PlusIcon /> Ավելացնել հաշիվ
@@ -113,7 +113,7 @@ export default function InstituteDetailsPage() {
           rows={deansOfficeAccounts}
           emptyText="Դեկանատի հաշիվ դեռ չկա։ Ստեղծեք առաջինը․ մնացած բոլոր հաշիվները կստեղծի դեկանատը։"
           columns={[
-            { key: "name", label: "Անուն Ազգանուն", className: "nowrap", render: (account) => fullName(account) },
+            { key: "name", label: "Անուն Ազգանուն", className: "one-line", render: (account) => fullName(account) },
             { key: "email", label: "Էլ. հասցե" },
             { key: "position", label: "Պաշտոն" },
             {
@@ -125,14 +125,22 @@ export default function InstituteDetailsPage() {
             {
               key: "actions",
               label: "",
-              className: "table__actions",
+              className: "table__buttons",
               render: (account) => (
-                <div className="row-actions">
-                  <button type="button" className="btn btn--ghost btn--sm" onClick={() => giveNewCode(account)}>
+                <div className="row-buttons">
+                  <button
+                    type="button"
+                    className="button button--plain button--small"
+                    onClick={() => giveNewCode(account)}
+                  >
                     Նոր կոդ
                   </button>
                   {account.isActive && (
-                    <button type="button" className="btn btn--ghost btn--sm" onClick={() => deactivate(account)}>
+                    <button
+                      type="button"
+                      className="button button--plain button--small"
+                      onClick={() => deactivate(account)}
+                    >
                       Ապաակտիվացնել
                     </button>
                   )}
@@ -148,15 +156,15 @@ export default function InstituteDetailsPage() {
       <section className="card">
         <h2 className="card__title">Ամբիոններ ({instituteData.departments.length})</h2>
         {instituteData.departments.length === 0 ? (
-          <p className="empty">Ամբիոններ չկան։ Դրանք ստեղծում է ինստիտուտի դեկանատը։</p>
+          <p className="empty-message">Ամբիոններ չկան։ Դրանք ստեղծում է ինստիտուտի դեկանատը։</p>
         ) : (
-          <ul className="people">
+          <ul className="item-list">
             {instituteData.departments.map((department) => (
-              <li key={department.id} className="specialty-item">
-                <Link to={`/departments/${department.id}`} className="people__name">
+              <li key={department.id} className="item-list__item">
+                <Link to={`/departments/${department.id}`} className="item-list__name">
                   {department.name}
                 </Link>
-                <p className="people__meta">
+                <p className="item-list__meta">
                   Վարիչ՝ {fullName(findById(data.users, department.headId))} ·{" "}
                   {teachersOfDepartment(data, department.id).length} դասախոս ·{" "}
                   {specialtiesOfDepartment(data, department.id).length} մասնագիտություն

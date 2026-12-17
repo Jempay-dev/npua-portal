@@ -1,8 +1,8 @@
-/* ---------- Login / activation screens ---------- */
+/* The login pages (LoginLayout.jsx, pages/login, components/login). Every class here starts with "login". */
 /* Fits one screen without scrolling: the card is only as tall as its content, and the empty space
    grows / shrinks with the screen height (clamp + vh). Only very short screens and phones scroll. */
 
-.auth {
+.login {
   display: grid;
   /* The brand panel is as wide as the picture needs to show whole at full screen height
      (brand-panel.jpg is 798 × 1080), but never more than half the screen. */
@@ -11,19 +11,19 @@
   background: #f3f6f9;
 }
 
-.auth__brand {
+.login__picture {
   /* Temporary image cropped from the mockup (public/brand-panel.jpg). */
   background: var(--navy-800) url("/brand-panel.jpg") center top / cover no-repeat;
 }
 
-.auth__main {
+.login__main {
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(12px, 3vh, 48px) 24px;
 }
 
-.auth__card {
+.login__card {
   width: 100%;
   max-width: 640px;
   padding: clamp(28px, 6vh, 72px) clamp(32px, 4vw, 64px) clamp(24px, 5vh, 56px);
@@ -36,60 +36,60 @@
 }
 
 /* Text */
-.auth__header {
+.login__header {
   margin-bottom: clamp(24px, 5vh, 48px);
 }
 
-.auth__title {
+.login__title {
   font-size: 32px;
   line-height: 1.2;
   font-weight: 700;
   color: #0d1f3c;
 }
 
-.auth__subtitle {
+.login__subtitle {
   margin-top: 10px;
   font-size: 16px;
   color: var(--muted);
 }
 
-.auth__subtitle--sm {
+.login__subtitle--small {
   font-size: 15px;
 }
 
-.auth__subtitle--narrow {
+.login__subtitle--narrow {
   max-width: 380px;
   margin: 18px auto 0;
 }
 
 /* Form */
-.auth__form {
+.login__form {
   display: flex;
   flex-direction: column;
   gap: clamp(18px, 3vh, 28px);
 }
 
-.auth__form--tight {
+.login__form--tight {
   gap: 16px;
 }
 
-.auth__form--spaced {
+.login__form--spaced {
   gap: clamp(24px, 5vh, 44px);
 }
 
-.field {
+.login-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.field__label {
+.login-field__label {
   font-size: 15px;
   font-weight: 700;
   color: #0d1f3c;
 }
 
-.field__control {
+.login-field__box {
   display: flex;
   align-items: center;
   height: clamp(48px, 7vh, 54px); /* a bit lower on short screens */
@@ -102,31 +102,31 @@
     box-shadow 0.15s;
 }
 
-.field__control:focus-within {
+.login-field__box:focus-within {
   border-color: var(--link);
   box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.12);
 }
 
-.field__control--error {
+.login-field__box--error {
   border-color: var(--danger);
 }
 
-.field__control--verified {
+.login-field__box--verified {
   background: #eef4f8;
 }
 
-.field__control--verified:focus-within {
+.login-field__box--verified:focus-within {
   border-color: #d8dfe8;
   box-shadow: none;
 }
 
-.field__icon {
+.login-field__icon {
   flex-shrink: 0;
   margin-right: 14px;
   color: #6f7f95;
 }
 
-.field__input {
+.login-field__input {
   flex: 1;
   min-width: 0;
   height: 100%;
@@ -136,15 +136,15 @@
   font-size: 16px;
 }
 
-.field__input::placeholder {
+.login-field__input::placeholder {
   color: var(--placeholder);
 }
 
-.field__control--verified .field__input {
+.login-field__box--verified .login-field__input {
   color: #5d6b80;
 }
 
-.field__toggle {
+.login-field__show-password {
   display: grid;
   place-items: center;
   margin-left: 12px;
@@ -156,11 +156,11 @@
   cursor: pointer;
 }
 
-.field__toggle:hover {
+.login-field__show-password:hover {
   color: var(--text);
 }
 
-.field__verified {
+.login-field__check {
   display: grid;
   place-items: center;
   width: 26px;
@@ -171,30 +171,29 @@
   color: var(--success);
 }
 
-.field__error,
-.form-error {
+.login-field__error {
   font-size: 14px;
   color: var(--danger);
 }
 
-.hint {
+.login-hint {
   font-size: 13px;
   color: var(--muted);
 }
 
-.hint--below {
+.login-hint--below {
   margin-top: 16px;
 }
 
 /* One-time code boxes */
-.otp {
+.login-code {
   display: flex;
   justify-content: space-between;
   gap: 16px;
   padding: 0 14px;
 }
 
-.otp__box {
+.login-code__box {
   width: 84px;
   max-width: 15%;
   height: 60px;
@@ -207,18 +206,18 @@
   outline: 0;
 }
 
-.otp__box::placeholder {
+.login-code__box::placeholder {
   color: #b8c2cf;
   font-weight: 400;
 }
 
-.otp__box:focus {
+.login-code__box:focus {
   border-color: var(--link);
   box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.12);
 }
 
 /* Remember me + forgot link */
-.auth__row {
+.login__row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -226,7 +225,7 @@
   margin-top: 4px;
 }
 
-.checkbox {
+.login-checkbox {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -237,14 +236,14 @@
   user-select: none;
 }
 
-.checkbox input {
+.login-checkbox input {
   position: absolute;
   opacity: 0;
   width: 0;
   height: 0;
 }
 
-.checkbox__box {
+.login-checkbox__box {
   width: 22px;
   height: 22px;
   border: 1.5px solid #9aa7b8;
@@ -252,19 +251,19 @@
   background: var(--surface);
 }
 
-.checkbox input:checked + .checkbox__box {
+.login-checkbox input:checked + .login-checkbox__box {
   background: var(--navy-900)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
     center / 14px no-repeat;
   border-color: var(--navy-900);
 }
 
-.checkbox input:focus-visible + .checkbox__box {
+.login-checkbox input:focus-visible + .login-checkbox__box {
   box-shadow: 0 0 0 4px rgba(21, 101, 192, 0.2);
 }
 
 /* Buttons & links */
-.btn-primary {
+.login-button {
   height: clamp(48px, 7vh, 54px);
   width: 100%;
   border: 0;
@@ -277,27 +276,27 @@
   box-shadow: 0 12px 24px -10px rgba(2, 27, 58, 0.55);
 }
 
-.btn-primary:hover {
+.login-button:hover {
   background: #062a57;
 }
 
-.btn-primary:disabled {
+.login-button:disabled {
   opacity: 0.7;
   cursor: progress;
 }
 
-.link {
+.login-link {
   color: var(--link);
   font-weight: 700;
   font-size: 15px;
   text-decoration: none;
 }
 
-.link:hover {
+.login-link:hover {
   text-decoration: underline;
 }
 
-.back-link {
+.login-back-link {
   display: inline-flex;
   align-items: center;
   gap: 16px;
@@ -309,29 +308,29 @@
   text-decoration: none;
 }
 
-.back-link:hover {
+.login-back-link:hover {
   text-decoration: underline;
 }
 
-.auth__footer {
+.login__footer {
   margin-top: clamp(24px, 4vh, 44px);
   color: var(--muted);
 }
 
-.auth__footer .link {
+.login__footer .login-link {
   margin-left: 8px;
 }
 
-.auth__footer--center {
+.login__footer--center {
   text-align: center;
 }
 
-.auth__footer--far {
+.login__footer--far {
   margin-top: clamp(32px, 7vh, 72px);
 }
 
 /* "Check your email" screen */
-.auth__centered {
+.login__centered {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -341,11 +340,11 @@
   padding: clamp(8px, 3vh, 32px) 0;
 }
 
-.auth__centered .btn-primary {
+.login__centered .login-button {
   margin: clamp(28px, 5vh, 48px) 0 clamp(20px, 4vh, 36px);
 }
 
-.success-badge {
+.login-success-icon {
   display: grid;
   place-items: center;
   width: 76px;
@@ -358,39 +357,39 @@
 
 /* Smaller screens */
 @media (max-width: 900px) {
-  .auth {
+  .login {
     grid-template-columns: 1fr;
   }
 
-  .auth__brand {
+  .login__picture {
     height: 220px;
     background-position: center 8%;
     background-size: 100% auto;
   }
 
-  .auth__main {
+  .login__main {
     padding: 24px 16px 40px;
   }
 
-  .auth__card {
+  .login__card {
     padding: 40px 24px;
     border-radius: 20px;
   }
 
-  .auth__header {
+  .login__header {
     margin-bottom: 40px;
   }
 
-  .auth__title {
+  .login__title {
     font-size: 28px;
   }
 
-  .otp {
+  .login-code {
     padding: 0;
     gap: 8px;
   }
 
-  .otp__box {
+  .login-code__box {
     height: 54px;
   }
 }

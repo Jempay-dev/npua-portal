@@ -35,21 +35,21 @@ export default function DepartmentDetailsPage() {
         }
       />
 
-      <div className="department-detail">
+      <div className="department-details">
         <section className="card">
           <h2 className="card__title">Անդամներ ({members.length})</h2>
           {members.length === 0 ? (
-            <p className="empty">Դասախոսներ չկան</p>
+            <p className="empty-message">Դասախոսներ չկան</p>
           ) : (
-            <ul className="people">
+            <ul className="item-list">
               {members.map((teacher) => (
-                <li key={teacher.id} className="people__item">
-                  <span className="avatar avatar--sm">{teacher.firstName[0] + teacher.lastName[0]}</span>
+                <li key={teacher.id} className="item-list__person">
+                  <span className="avatar avatar--small">{teacher.firstName[0] + teacher.lastName[0]}</span>
                   <div>
-                    <p className="people__name">
+                    <p className="item-list__name">
                       {fullName(teacher)} {isHead(teacher) && <Badge tone="success">Վարիչ</Badge>}
                     </p>
-                    <p className="people__meta">
+                    <p className="item-list__meta">
                       {teacher.position} · {teacher.email}
                     </p>
                   </div>
@@ -62,16 +62,16 @@ export default function DepartmentDetailsPage() {
         <section className="card">
           <h2 className="card__title">Մասնագիտություններ ({specialties.length})</h2>
           {specialties.length === 0 ? (
-            <p className="empty">Մասնագիտություններ չկան</p>
+            <p className="empty-message">Մասնագիտություններ չկան</p>
           ) : (
-            <ul className="people">
+            <ul className="item-list">
               {specialties.map((specialty) => {
                 const groups = data.groups.filter((group) => group.specialtyId === specialty.id);
                 const studentCount = studentsOfSpecialty(data, specialty.id).length;
                 return (
-                  <li key={specialty.id} className="specialty-item">
-                    <p className="people__name">{specialty.name}</p>
-                    <p className="people__meta">
+                  <li key={specialty.id} className="item-list__item">
+                    <p className="item-list__name">{specialty.name}</p>
+                    <p className="item-list__meta">
                       {DEGREE_LEVELS[specialty.level].label} · {studentCount} ուսանող
                     </p>
                     <div className="chips">
@@ -81,7 +81,7 @@ export default function DepartmentDetailsPage() {
                           {group.code}
                         </Link>
                       ))}
-                      {groups.length === 0 && <span className="muted">Խմբեր չկան</span>}
+                      {groups.length === 0 && <span className="secondary-text">Խմբեր չկան</span>}
                     </div>
                   </li>
                 );

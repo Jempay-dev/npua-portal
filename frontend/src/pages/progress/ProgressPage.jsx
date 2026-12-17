@@ -53,7 +53,7 @@ export default function ProgressPage() {
       </FilterBar>
 
       {!progress ? (
-        <p className="empty">Այս կիսամյակում խմբեր չկան</p>
+        <p className="empty-message">Այս կիսամյակում խմբեր չկան</p>
       ) : (
         <>
           <ProgressTable progress={progress} />
@@ -69,19 +69,19 @@ function ProgressTable({ progress }) {
   const { subjects, rows } = progress;
 
   return (
-    <section className="card card--flush">
+    <section className="card card--no-padding">
       <ScrollableTable>
         <table className="table progress-table">
           <thead>
             <tr>
-              <th className="num">Հ/Հ</th>
+              <th className="number">Հ/Հ</th>
               <th>Ազգանուն Անուն Հայրանուն</th>
               {subjects.map((subject) => (
                 <th key={subject.id} className="progress-table__subject">
                   {subject.name}
                 </th>
               ))}
-              <th className="num">Կիս. ՄՈԳ</th>
+              <th className="number">Կիս. ՄՈԳ</th>
               <th>Կիս. առաջադիմություն</th>
               <th />
             </tr>
@@ -89,21 +89,24 @@ function ProgressTable({ progress }) {
           <tbody>
             {rows.map(({ student, results, summary }, index) => (
               <tr key={student.id}>
-                <td className="num">{index + 1}</td>
-                <td className="nowrap">
+                <td className="number">{index + 1}</td>
+                <td className="one-line">
                   {fullName(student)} ({FUNDING_TYPES[student.funding].short})
                 </td>
                 {results.map(({ subject, result }) => (
-                  <td key={subject.id} className={`num ${result && !result.hasPassed ? "cell--failed" : ""}`}>
+                  <td
+                    key={subject.id}
+                    className={`number ${result && !result.hasPassed ? "progress-table__failed" : ""}`}
+                  >
                     {result ? result.label : "—"}
                   </td>
                 ))}
-                <td className="num nowrap">
+                <td className="number one-line">
                   {summary ? `${formatNumber(summary.gpa)} (${formatNumber(summary.averageScore)})` : "—"}
                 </td>
                 <td>{summary?.progressCategory ?? "—"}</td>
-                <td className="table__actions">
-                  <Link to={`/students/${student.id}/transcript`} className="btn btn--ghost btn--sm">
+                <td className="table__buttons">
+                  <Link to={`/students/${student.id}/transcript`} className="button button--plain button--small">
                     Տեղեկանք
                   </Link>
                 </td>
@@ -132,13 +135,13 @@ function CategoryCountTable({ rows }) {
     rows.filter((row) => column.isCounted(row) && (!funding || row.student.funding === funding)).length;
 
   return (
-    <section className="card card--flush">
+    <section className="card card--no-padding">
       <ScrollableTable>
-        <table className="table summary-table">
+        <table className="table category-count-table">
           <thead>
             <tr>
               {columns.map((column) => (
-                <th key={column.label} colSpan={3} className="center">
+                <th key={column.label} colSpan={3} className="centered">
                   {column.label}
                 </th>
               ))}
@@ -146,7 +149,7 @@ function CategoryCountTable({ rows }) {
             <tr>
               {columns.flatMap((column) =>
                 ["Պ", "Վ", "Ը"].map((part) => (
-                  <th key={column.label + part} className="center">
+                  <th key={column.label + part} className="centered">
                     {part}
                   </th>
                 )),
@@ -156,13 +159,13 @@ function CategoryCountTable({ rows }) {
           <tbody>
             <tr>
               {columns.flatMap((column) => [
-                <td key={column.label + "Պ"} className="center">
+                <td key={column.label + "Պ"} className="centered">
                   {count(column, "state")}
                 </td>,
-                <td key={column.label + "Վ"} className="center">
+                <td key={column.label + "Վ"} className="centered">
                   {count(column, "paid")}
                 </td>,
-                <td key={column.label + "Ը"} className="center strong">
+                <td key={column.label + "Ը"} className="centered bold">
                   {count(column)}
                 </td>,
               ])}

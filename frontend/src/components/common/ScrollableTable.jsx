@@ -34,7 +34,7 @@ export default function ScrollableTable({ children }) {
     <>
       {isWiderThanBox && (
         <div
-          className="table-scroll-top"
+          className="scrollable-table__top-bar"
           ref={topScrollBarRef}
           onScroll={() => copyScrollPosition(topScrollBarRef, tableBoxRef)}
           aria-hidden="true"
@@ -42,7 +42,11 @@ export default function ScrollableTable({ children }) {
           <div style={{ width: tableWidth, height: 1 }} />
         </div>
       )}
-      <div className="table-wrap" ref={tableBoxRef} onScroll={() => copyScrollPosition(tableBoxRef, topScrollBarRef)}>
+      <div
+        className="scrollable-table"
+        ref={tableBoxRef}
+        onScroll={() => copyScrollPosition(tableBoxRef, topScrollBarRef)}
+      >
         {children}
       </div>
     </>

@@ -20,7 +20,7 @@ export default function BackButton({ to, askFirst }) {
   };
 
   return (
-    <button type="button" className="link-btn back-btn" onClick={goBack}>
+    <button type="button" className="link-button back-button" onClick={goBack}>
       <ArrowLeftIcon size={16} /> Հետ
     </button>
   );

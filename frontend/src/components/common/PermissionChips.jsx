@@ -6,7 +6,7 @@ export default function PermissionChips({ permissions }) {
   return (
     <div className="chips">
       {permissions.map((permission) => (
-        <span key={permission} className="chip chip--sm">
+        <span key={permission} className="chip chip--small">
           {PERMISSIONS[permission]}
         </span>
       ))}

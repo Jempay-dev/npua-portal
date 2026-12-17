@@ -87,7 +87,7 @@ export default function GroupsPage() {
           canEdit && (
             <button
               type="button"
-              className="btn btn--primary"
+              className="button button--main"
               onClick={() => setEditing({ admissionYear: Number(CURRENT_YEAR.slice(0, 4)) })}
             >
               <PlusIcon /> Ավելացնել խումբ
@@ -104,13 +104,13 @@ export default function GroupsPage() {
         <div className="filter-row filter-row--end">
           <DegreeLevelFilter value={level} onChange={setLevel} />
           <StudyYearFilter value={studyYear} onChange={setStudyYear} />
-          <button type="button" className="link-btn" onClick={clearFilters}>
+          <button type="button" className="link-button" onClick={clearFilters}>
             Մաքրել զտիչները
           </button>
         </div>
       </FilterBar>
 
-      <div className="group-grid">
+      <div className="link-card-grid">
         {groups.map((group) => {
           const specialty = specialtyOfGroup(data, group);
           const department = departmentOfGroup(data, group);
@@ -141,7 +141,7 @@ export default function GroupsPage() {
                 </>
               }
             >
-              <p className="group-card__department">
+              <p className="link-card__text">
                 {isAcademicOffice && `${instituteShortNameOf(data, department)} · `}
                 {department?.name}
               </p>
@@ -155,7 +155,7 @@ export default function GroupsPage() {
         })}
       </div>
 
-      {groups.length === 0 && <p className="empty">Խմբեր չեն գտնվել</p>}
+      {groups.length === 0 && <p className="empty-message">Խմբեր չեն գտնվել</p>}
 
       {editing && (
         <FormDialog

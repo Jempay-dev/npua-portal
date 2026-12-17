@@ -1,0 +1,119 @@
+/* The colored cards that open a page: ինստիտուտներ, ամբիոններ, խմբեր (LinkCard.jsx). */
+
+.link-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.link-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+
+.link-card:hover {
+  box-shadow: 0 8px 24px -8px rgba(16, 24, 40, 0.2);
+  transform: translateY(-2px);
+}
+
+.link-card:focus-visible {
+  outline: 3px solid rgba(15, 122, 92, 0.35);
+  outline-offset: 2px;
+}
+
+.link-card__head {
+  position: relative;
+  min-height: 96px;
+  padding: 16px 18px;
+  color: #fff;
+  overflow: hidden;
+}
+
+/* The soft ring in the corner, like in the design example */
+.link-card__head::after {
+  content: "";
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 140px;
+  height: 140px;
+  border: 22px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+}
+
+.link-card__head--blue {
+  background: var(--blue-600);
+}
+
+.link-card__head--green {
+  background: var(--green-600);
+}
+
+.link-card__head--teal {
+  background: var(--teal-600);
+}
+
+.link-card__head--purple {
+  background: var(--purple-600);
+}
+
+.link-card__title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.link-card__subtitle {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.link-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.link-card__text {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.link-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.link-card__footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.link-card__footer .row-buttons {
+  margin-left: auto;
+}
+
+/* Long titles (ամբիոն names): smaller */
+.link-card__title--small {
+  position: relative; /* stay above the corner ring */
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}

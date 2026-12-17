@@ -25,30 +25,30 @@ export default function StudentHomePage() {
 
   const columns = [
     { key: "subject", label: "Առարկա", render: (row) => row.subject.name },
-    { key: "credits", label: "Կրեդիտ", className: "num", render: (row) => row.subject.credits },
+    { key: "credits", label: "Կրեդիտ", className: "number", render: (row) => row.subject.credits },
     { key: "assessment", label: "Տեսակ", render: (row) => ASSESSMENT_TYPES[row.subject.assessment] },
     {
       key: "midterm1",
       label: "Մ1 (20)",
-      className: "num",
+      className: "number",
       render: (row) => (isExam(row) ? dashIfEmpty(row.midterm1) : ""),
     },
     {
       key: "midterm2",
       label: "Մ2 (20)",
-      className: "num",
+      className: "number",
       render: (row) => (isExam(row) ? dashIfEmpty(row.midterm2) : ""),
     },
     {
       key: "finalExam",
       label: "Եզրափ. (60)",
-      className: "num",
+      className: "number",
       render: (row) => (isExam(row) ? dashIfEmpty(row.finalExam) : ""),
     },
     {
       key: "total",
       label: "Ընդհանուր",
-      className: "num strong",
+      className: "number bold",
       render: (row) => (row.result?.assessment === "exam" ? row.result.total : ""),
     },
     {
@@ -82,7 +82,7 @@ export default function StudentHomePage() {
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable columns={columns} rows={rows} emptyText="Այս կիսամյակում առարկաներ չկան" />
       </section>
     </>

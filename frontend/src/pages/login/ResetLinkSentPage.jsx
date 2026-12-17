@@ -7,20 +7,20 @@ export default function ResetLinkSentPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="auth__centered">
-      <div className="success-badge">
+    <div className="login__centered">
+      <div className="login-success-icon">
         <MailCheckIcon />
       </div>
-      <h1 className="auth__title">Ստուգեք ձեր էլ. փոստը</h1>
-      <p className="auth__subtitle auth__subtitle--narrow">
+      <h1 className="login__title">Ստուգեք ձեր էլ. փոստը</h1>
+      <p className="login__subtitle login__subtitle--narrow">
         Եթե այս էլ. հասցեով հաշիվ գոյություն ունի, հրահանգներն արդեն ճանապարհին են։
       </p>
 
-      <button type="button" className="btn-primary" onClick={() => navigate("/login")}>
+      <button type="button" className="login-button" onClick={() => navigate("/login")}>
         Վերադառնալ մուտքի էջ
       </button>
 
-      <Link to="/forgot-password" className="link">
+      <Link to="/forgot-password" className="login-link">
         Օգտագործել այլ էլ. հասցե
       </Link>
     </div>

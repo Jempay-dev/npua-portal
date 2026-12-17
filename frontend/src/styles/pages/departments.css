@@ -1,0 +1,20 @@
+/* pages/departments: one ամբիոն's page and the վարիչ's page. */
+
+/* One ամբիոն: members and specialties side by side, stacked on small screens */
+.department-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.department-details .card {
+  margin-bottom: 0;
+}
+
+/* HeadOfDepartmentPage: the responsible teachers' names and the edit button */
+.responsible-teachers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

@@ -11,9 +11,9 @@
   }
 
   /* Hide the portal frame and buttons */
-  .topbar,
+  .top-bar,
   .sidebar,
-  .table-scroll-top,
+  .scrollable-table__top-bar,
   .no-print {
     display: none !important;
   }
@@ -22,19 +22,19 @@
     display: block;
   }
 
-  .app__content {
+  .portal__content {
     padding: 0;
   }
 
   .card,
-  .paper {
+  .transcript {
     padding: 0;
     border: 0;
     box-shadow: none;
     max-width: none;
   }
 
-  .table-wrap {
+  .scrollable-table {
     overflow: visible;
   }
 
@@ -46,7 +46,7 @@
     color: #000;
   }
 
-  .grade-input,
+  .grade-sheet__score,
   .input {
     border: 0;
     background: none;
@@ -54,18 +54,18 @@
     appearance: none;
   }
 
-  .print-title {
+  .grade-sheet__print-title {
     margin-bottom: 12px;
     text-align: center;
   }
 
-  .print-title h1 {
+  .grade-sheet__print-title h1 {
     margin-top: 4px;
     font-size: 18px;
     letter-spacing: 0.08em;
   }
 
-  .signatures {
+  .grade-sheet__signature-lines {
     margin-top: 32px;
     line-height: 2.4;
   }

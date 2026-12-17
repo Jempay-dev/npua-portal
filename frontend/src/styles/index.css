@@ -1,16 +1,45 @@
-/* All styles, in order. One file per area:
-   tokens      – colors, sizes, fonts (change the look here)
-   base        – reset and basic elements
-   auth        – login / activation screens
-   layout      – top bar, sidebar, page frame
-   components  – buttons, inputs, tables, cards, modal, badges…
-   pages       – styles used by only one page
-   print       – how pages look on paper / PDF */
+/* All the styles of the site, in the order they are loaded (when two rules clash, the later file wins).
+
+   Where is the style of something? Its class name starts with the name of its file:
+     .dialog__title        → components/dialog.css   (Dialog.jsx)
+     .exam-schedule__table → pages/exam-schedule.css (pages/exam-schedule/)
+   In the browser: right-click it → Inspect; the Styles panel shows the file and line (with npm run dev).
+
+   tokens.css     colors, sizes, fonts and the dark theme — change the look here
+   base.css       reset, basic elements, small helpers (.number, .bold, .one-line, .secondary-text …)
+   login.css      the login pages
+   layout/        the portal frame: portal layout, top bar, dark mode switch, sidebar, page title, phones
+   components/    pieces used on many pages (mostly components/common/)
+   pages/         styles of one page folder (pages/…)
+   print.css      paper / "Save as PDF" — last, so it wins */
 
 @import "./tokens.css";
 @import "./base.css";
-@import "./auth.css";
-@import "./layout.css";
-@import "./components.css";
-@import "./pages.css";
+@import "./login.css";
+
+@import "./layout/portal-layout.css";
+@import "./layout/top-bar.css";
+@import "./layout/dark-mode-switch.css";
+@import "./layout/sidebar.css";
+@import "./layout/page-title.css";
+@import "./layout/phone.css";
+
+@import "./components/card.css";
+@import "./components/buttons.css";
+@import "./components/forms.css";
+@import "./components/filters.css";
+@import "./components/table.css";
+@import "./components/badges-and-chips.css";
+@import "./components/avatar.css";
+@import "./components/dialog.css";
+@import "./components/messages.css";
+@import "./components/link-card.css";
+@import "./components/item-list.css";
+
+@import "./pages/home.css";
+@import "./pages/departments.css";
+@import "./pages/grade-sheets.css";
+@import "./pages/progress.css";
+@import "./pages/exam-schedule.css";
+
 @import "./print.css";

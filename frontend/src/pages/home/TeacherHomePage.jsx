@@ -57,7 +57,7 @@ export default function TeacherHomePage() {
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable
           rows={rows}
           emptyText="Այս կիսամյակում առարկաներ չունեք"

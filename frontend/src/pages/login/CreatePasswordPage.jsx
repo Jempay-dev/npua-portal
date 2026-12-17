@@ -37,14 +37,14 @@ export default function CreatePasswordPage() {
 
   return (
     <>
-      <header className="auth__header">
-        <h1 className="auth__title">Ստեղծեք ձեր գաղտնաբառը</h1>
-        <p className="auth__subtitle auth__subtitle--sm">
+      <header className="login__header">
+        <h1 className="login__title">Ստեղծեք ձեր գաղտնաբառը</h1>
+        <p className="login__subtitle login__subtitle--small">
           Ձեր էլ. հասցեն հաստատված է։ Ընտրեք գաղտնաբառ հետագա մուտքերի համար։
         </p>
       </header>
 
-      <form className="auth__form auth__form--tight" onSubmit={sendForm} noValidate>
+      <form className="login__form login__form--tight" onSubmit={sendForm} noValidate>
         <TextField label="Համալսարանական էլ. հասցե" type="email" value={email} verified />
         <TextField
           label="Նոր գաղտնաբառ"
@@ -64,18 +64,18 @@ export default function CreatePasswordPage() {
           value={repeatedPassword}
           onChange={(event) => setRepeatedPassword(event.target.value)}
         />
-        <p className={error ? "form-error" : "hint"} role={error ? "alert" : undefined}>
+        <p className={error ? "form-error" : "login-hint"} role={error ? "alert" : undefined}>
           {error || PASSWORD_HINT}
         </p>
 
-        <button type="submit" className="btn-primary" disabled={isLoading}>
+        <button type="submit" className="login-button" disabled={isLoading}>
           {isLoading ? "Ակտիվացվում է…" : "Ակտիվացնել հաշիվը"}
         </button>
       </form>
 
-      <p className="auth__footer auth__footer--center">
+      <p className="login__footer login__footer--center">
         Արդեն ակտիվացրե՞լ եք
-        <Link to="/login" className="link">
+        <Link to="/login" className="login-link">
           Մուտք
         </Link>
       </p>

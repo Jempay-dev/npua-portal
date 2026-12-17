@@ -48,18 +48,18 @@ export default function FormDialog({ title, fields, initialValues = {}, submitLa
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn--ghost" onClick={onClose}>
+          <button type="button" className="button button--plain" onClick={onClose}>
             Չեղարկել
           </button>
-          <button type="submit" form="form-modal" className="btn btn--primary">
+          <button type="submit" form="form-dialog" className="button button--main">
             {submitLabel}
           </button>
         </>
       }
     >
-      <form id="form-modal" className="form-grid" onSubmit={save} noValidate>
+      <form id="form-dialog" className="form-grid" onSubmit={save} noValidate>
         {visibleFields.map((field) => (
-          <div key={field.name} className={`form-field ${field.fullWidth ? "form-field--full" : ""}`}>
+          <div key={field.name} className={`form-field ${field.fullWidth ? "form-field--full-width" : ""}`}>
             <span className="form-label">
               {field.label}
               {field.required && <span className="form-required"> *</span>}
@@ -67,7 +67,7 @@ export default function FormDialog({ title, fields, initialValues = {}, submitLa
             <FieldInput field={field} value={values[field.name]} onChange={(value) => setValue(field.name, value)} />
           </div>
         ))}
-        {error && <p className="form-error form-field--full">{error}</p>}
+        {error && <p className="form-error form-field--full-width">{error}</p>}
       </form>
     </Dialog>
   );
@@ -111,9 +111,9 @@ function FieldInput({ field, value, onChange }) {
     const toggleChoice = (choice) =>
       onChange(value.includes(choice) ? value.filter((chosen) => chosen !== choice) : [...value, choice]);
     return (
-      <div className="checkbox-list">
+      <div className="form-checkboxes">
         {field.options.map((option) => (
-          <label key={option.value} className="checkbox-item">
+          <label key={option.value} className="form-checkbox">
             <input type="checkbox" checked={value.includes(option.value)} onChange={() => toggleChoice(option.value)} />
             {option.label}
           </label>

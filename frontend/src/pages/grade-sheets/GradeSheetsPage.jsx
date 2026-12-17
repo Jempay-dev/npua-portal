@@ -51,7 +51,7 @@ export default function GradeSheetsPage() {
         </div>
       </FilterBar>
 
-      <section className="card card--flush">
+      <section className="card card--no-padding">
         <DataTable
           rows={rows}
           emptyText="Տեղեկագրեր չեն գտնվել"

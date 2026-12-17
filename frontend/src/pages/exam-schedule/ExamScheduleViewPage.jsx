@@ -27,7 +27,7 @@ export default function ExamScheduleViewPage() {
       <PageTitle title="Քննատախտակ" subtitle={`${semesterLabel(CURRENT_SEMESTER)} · եզրափակիչ քննություններ`} />
 
       {!isPublished ? (
-        <p className="empty">Քննատախտակը դեռ հրապարակված չէ։</p>
+        <p className="empty-message">Քննատախտակը դեռ հրապարակված չէ։</p>
       ) : (
         <>
           {!student && (
@@ -38,12 +38,12 @@ export default function ExamScheduleViewPage() {
             </FilterBar>
           )}
 
-          <section className="card card--flush">
+          <section className="card card--no-padding">
             <DataTable
               rows={rows}
               emptyText="Քննություններ չկան"
               columns={[
-                { key: "date", label: "Օր", className: "nowrap", render: (exam) => formatDate(exam.date) },
+                { key: "date", label: "Օր", className: "one-line", render: (exam) => formatDate(exam.date) },
                 { key: "startTime", label: "Ժամ" },
                 { key: "group", label: "Խումբ", render: (exam) => findById(data.groups, exam.groupId)?.code },
                 { key: "subject", label: "Առարկա", render: (exam) => findById(data.subjects, exam.subjectId)?.name },
